@@ -69,6 +69,66 @@ final class ArtistRepository
         return $this->db->execute('DELETE FROM artists WHERE id = ?', [$id]) > 0;
     }
 
+    /**
+     * Marks the artist looked for, with the image found or null for a miss.
+     * A MusicBrainz id the lookup worked out is kept, unless one is already set.
+     */
+    public function recordImage(int $id, ?string $image, ?string $musicbrainzId): void
+    {
+        $this->db->execute(
+            'UPDATE artists SET image = ?, image_checked_at = CURRENT_TIMESTAMP,
+                    musicbrainz_id = COALESCE(musicbrainz_id, ?), updated_at = CURRENT_TIMESTAMP
+             WHERE id = ?',
+            [$image, $musicbrainzId, $id],
+        );
+    }
+
+    /**
+     * The artists of these tracks, performers and album artists both, that
+     * have never been looked for.
+     *
+     * @param list<int> $trackIds
+     * @return list<int>
+     */
+    public function uncheckedOfTracks(array $trackIds): array
+    {
+        $ids = [];
+
+        foreach (array_chunk($trackIds, 500) as $chunk) {
+            $in = implode(', ', array_fill(0, count($chunk), '?'));
+            $rows = $this->db->select(
+                "SELECT a.id FROM artists a
+                 WHERE a.image_checked_at IS NULL AND a.id IN (
+                     SELECT t.artist_id FROM tracks t WHERE t.id IN ({$in})
+                     UNION SELECT al.artist_id FROM tracks t JOIN albums al ON al.id = t.album_id WHERE t.id IN ({$in})
+                 )",
+                [...$chunk, ...$chunk],
+            );
+
+            foreach ($rows as $row) {
+                $ids[(int) $row['id']] = true;
+            }
+        }
+
+        return array_keys($ids);
+    }
+
+    /**
+     * Artists never looked for, or with $missing every artist without an
+     * image, looked for or not.
+     *
+     * @return list<int>
+     */
+    public function withoutImage(int $limit, bool $missing = false): array
+    {
+        $rows = $this->db->select(
+            'SELECT id FROM artists WHERE ' . ($missing ? 'image IS NULL' : 'image_checked_at IS NULL')
+            . ' ORDER BY id LIMIT ' . max(1, $limit),
+        );
+
+        return array_map(static fn (array $row): int => (int) $row['id'], $rows);
+    }
+
     /** Deletes the artists no album is by and no track is performed by. */
     public function pruneUnused(): int
     {

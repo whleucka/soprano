@@ -24,6 +24,7 @@ use App\Repositories\{ActivityRepository, ApiTokenRepository, AuditRepository, L
 use App\Tasks\PruneLockouts;
 use App\Tasks\PruneNotifications;
 use App\Tasks\PruneSentMail;
+use App\Tasks\QueueMissingArtistImages;
 use App\Tasks\QueueMissingLyrics;
 use App\Tasks\SyncLibrary;
 use App\Tasks\PruneSignIns;
@@ -639,6 +640,7 @@ final class AppServiceProvider extends ServiceProvider
         // minutes; the lock holds the next ticks off, and warnAfter says so.
         $schedule->run(SyncLibrary::class)->cron('*/5 * * * *')->warnAfter(60);
         $schedule->run(QueueMissingLyrics::class)->dailyAt('04:00');
+        $schedule->run(QueueMissingArtistImages::class)->dailyAt('04:30');
 
         // Who may listen to what: a topic registered nowhere is heard by
         // nobody. `demo` is the home page's example; any signed-in user.
@@ -687,7 +689,7 @@ final class AppServiceProvider extends ServiceProvider
             ($container->get(RecordSentMailListener::class))($event);
         });
 
-        // What a new track needs after the sync: lyrics, so far.
+        // What a new track needs after the sync: lyrics and artist images, so far.
         $listeners->listen(TracksAdded::class, static function (TracksAdded $event) use ($container): void {
             ($container->get(QueueEnrichmentListener::class))($event);
         });
