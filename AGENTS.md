@@ -1,5 +1,11 @@
 # AGENTS.md
 
+**This app is Soprano being rebuilt on Hydra.** The plan, its phases and the
+framework gaps are in `SPEC.md`: read it first. The old Echo app at
+~/projects/soprano is the live tree that production serves from: read it for
+reference, never edit it from here. A framework change is made in the hydra
+checkout beside this one, not worked around in `vendor/`.
+
 How to work in a Hydra application, for coding agents and the people working
 beside them. The wiki is the long form: https://hydra.williamhleucka.com/docs/.
 Every command and path in backticks below is checked by

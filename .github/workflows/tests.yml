@@ -2,9 +2,9 @@ name: Tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, hydra]
   pull_request:
-    branches: [main]
+    branches: [main, hydra]
 
 permissions:
   contents: read

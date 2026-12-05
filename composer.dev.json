@@ -1,6 +1,6 @@
 {
-    "name": "hydrakit/app",
-    "description": "Hydra PHP framework application skeleton",
+    "name": "whleucka/soprano",
+    "description": "Self-hosted music server with a web player. Music, radio, and podcasts.",
     "type": "project",
     "license": "MIT",
     "autoload": {
@@ -58,7 +58,8 @@
         "hydrakit/console": "*",
         "hydrakit/php-di": "*",
         "nyholm/psr7": "^1.8",
-        "hydrakit/symfony-console": "*"
+        "hydrakit/symfony-console": "*",
+        "james-heinrich/getid3": "^1.9"
     },
     "require-dev": {
         "ext-pdo_sqlite": "*",

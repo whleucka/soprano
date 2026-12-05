@@ -19,6 +19,8 @@ RUN apt-get update && apt-get install -y \
     libpng-dev \
     libwebp-dev \
     libtool \
+    # Soprano: transcoding to Opus and probing codecs.
+    ffmpeg \
     # GD reads JPEG, PNG, GIF and WebP and writes WebP: hydrakit/image's
     # variants. EXIF tells it which way up a phone photo is.
     && docker-php-ext-configure gd --with-jpeg --with-webp \
@@ -35,6 +37,14 @@ RUN apt-get update && apt-get install -y \
        gd \
        exif \
     && docker-php-ext-enable pdo_mysql
+
+# Soprano: Essentia extracts audio features (tempo, energy, loudness) for the
+# auto-playlists and replay gain. It lives in its own venv so pip never touches
+# the system Python; jobs find it at ESSENTIA_PYTHON, which defaults here.
+RUN apt-get update && apt-get install -y python3 python3-venv \
+    && python3 -m venv /opt/essentia \
+    && /opt/essentia/bin/pip install --no-cache-dir essentia \
+    && rm -rf /var/lib/apt/lists/*
 
 # PIE (PHP Installer for Extensions) replaces pecl, which the 8.6 images no
 # longer ship. Held to a major version, like Composer below.
