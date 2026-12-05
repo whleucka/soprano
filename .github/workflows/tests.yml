@@ -37,6 +37,11 @@ jobs:
       # Randomised order so leakage through the shared bootstrap, container and
       # $_ENV fails the build instead of depending on declaration order. The app
       # suite has more to leak than the framework's, not less.
+      # Soprano: the Opus cache tests run real ffmpeg on the fixture FLACs,
+      # and skip without it.
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
+
       - name: PHPUnit
         run: vendor/bin/phpunit --order-by=random
 
@@ -114,6 +119,11 @@ jobs:
         env:
           COMPOSER: composer.dev.json
         run: composer update --no-interaction --no-progress
+
+      # Soprano: the Opus cache tests run real ffmpeg on the fixture FLACs,
+      # and skip without it.
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
 
       - name: PHPUnit
         working-directory: app

@@ -16,6 +16,7 @@ use App\Listeners\AuditAccountEventsListener;
 use App\Listeners\AuditAdminEventsListener;
 use App\Library\TracksAdded;
 use App\Listeners\MailAddressChangesListener;
+use App\Library\Essentia;
 use App\Listeners\QueueEnrichmentListener;
 use App\Listeners\MailRecoveryCodeUseListener;
 use App\Listeners\PublishQueueChangesListener;
@@ -25,6 +26,7 @@ use App\Tasks\PruneLockouts;
 use App\Tasks\PruneNotifications;
 use App\Tasks\PruneSentMail;
 use App\Tasks\QueueMissingArtistImages;
+use App\Tasks\QueueMissingFeatures;
 use App\Tasks\RefreshTranscodes;
 use App\Tasks\QueueMissingLyrics;
 use App\Tasks\SyncLibrary;
@@ -228,6 +230,10 @@ final class AppServiceProvider extends ServiceProvider
 
         $container->singleton(LogConfig::class, function () use ($container) {
             return LogConfig::fromEnvironment($container->get(Environment::class));
+        });
+
+        $container->singleton(Essentia::class, function () use ($container) {
+            return Essentia::at($container->get(Environment::class)->string('ESSENTIA_PYTHON') ?: Essentia::DEFAULT_PYTHON);
         });
 
         $container->singleton(TranscodeConfig::class, function () use ($container) {
@@ -646,6 +652,7 @@ final class AppServiceProvider extends ServiceProvider
         $schedule->run(SyncLibrary::class)->cron('*/5 * * * *')->warnAfter(60);
         $schedule->run(QueueMissingLyrics::class)->dailyAt('04:00');
         $schedule->run(QueueMissingArtistImages::class)->dailyAt('04:30');
+        $schedule->run(QueueMissingFeatures::class)->dailyAt('02:00');
         $schedule->run(RefreshTranscodes::class)->dailyAt('03:00');
 
         // Who may listen to what: a topic registered nowhere is heard by
@@ -695,7 +702,7 @@ final class AppServiceProvider extends ServiceProvider
             ($container->get(RecordSentMailListener::class))($event);
         });
 
-        // What a new track needs after the sync: an encode, lyrics and artist images.
+        // What a new track needs after the sync: features, an encode, lyrics and artist images.
         $listeners->listen(TracksAdded::class, static function (TracksAdded $event) use ($container): void {
             ($container->get(QueueEnrichmentListener::class))($event);
         });

@@ -175,9 +175,10 @@ Order is chosen so the riskiest, most data-shaped work is proved first.
   and a sample of 100 tracks match the old DB exactly (write the comparison
   as a console command, keep it for P8).
 
-### P3 — Enrichment (in progress: `specs/p3-enrichment.md`; P3a lyrics ✅, P3b artist images ✅, P3c Opus cache ✅)
+### P3 — Enrichment ✅ 2026-12-05 (`specs/p3-enrichment.md`)
 - Lyrics (LRCLIB), artist images (MusicBrainz → Wikidata), transcode (Opus
-  cache), regain, features (Essentia), duplicates/trash, stations report.
+  cache), regain, features (Essentia). Duplicates/trash waits on a writable
+  library (§9); the stations report moved to P5.
 - Triggered by sync as queued jobs per track id, plus a scheduled backstop.
 - **Needs:** HTTP client, long jobs with progress (§7).
 - **Exit:** a fresh library fully enriched with no cron scripts.
@@ -268,7 +269,7 @@ Add to this table as gaps appear; link the hydra PR when one exists.
 - [x] P0 Bootstrap
 - [x] P1 Schema
 - [x] P2 Library sync
-- [ ] P3 Enrichment
+- [x] P3 Enrichment
 - [ ] P4 Streaming + player API
 - [ ] P5 Controllers
 - [ ] P6 Frontend

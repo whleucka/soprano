@@ -1,6 +1,6 @@
 # P3 — Enrichment
 
-Parent: `SPEC.md` §6. Status: **in progress**, 2026-12-05.
+Parent: `SPEC.md` §6. Status: **done**, 2026-12-05.
 
 ## Shape
 
@@ -21,7 +21,7 @@ PSR-18 in all but name (SPEC §7), with a User-Agent naming the app.
 | P3a | HTTP client; lyrics (embedded, then LRCLIB exact `/api/get`) | ✅ |
 | P3b | Artist images: MusicBrainz → Wikidata/Wikipedia | ✅ |
 | P3c | Opus transcode cache; ReplayGain re-encode | ✅ |
-| P3d | Essentia audio features | |
+| P3d | Essentia audio features | ✅ |
 
 Moved out of P3:
 
@@ -103,3 +103,32 @@ Moved out of P3:
   None of the 12 has a gain yet: the FLACs carry no ReplayGain tag, and
   Essentia comes in P3d, after which the nightly run re-encodes them.
 
+## P3d — Audio features ✅
+
+- `AnalyzeTrack(track)` runs `bin/essentia_extract.py` (Echo's extractor,
+  unchanged) in the venv the php image builds, one file per process, and
+  records tempo, danceability, key, energy, loudness, dynamic complexity and
+  zero-crossing rate in `track_features`. A file Essentia cannot decode is
+  recorded with its error and not tried again. An extractor that crashes
+  throws, and the queue retries it.
+- An untagged track's loudness is its gain, so the job queues the track's
+  encode check straight after. That is the case Echo's nightly `regain` job
+  existed for, and it no longer waits for the night.
+- The listener queues the analysis before the encode check. With the queue
+  taken in order, a new untagged FLAC is encoded once, with its gain.
+- `QueueMissingFeatures` (02:00, 200 a night) is the backstop, and runs
+  before `RefreshTranscodes` (03:00). `./hydra soprano:features` queues
+  every track never analysed.
+- Where Essentia is not installed (outside Docker, CI), the listener and the
+  nightly task leave it out, and the command and job say to set
+  `ESSENTIA_PYTHON`.
+- **Changed from Echo:** one process per track instead of one batch per run.
+  That costs about a second of Essentia loading per track, against ten or
+  more for the analysis, and in return each track is its own job: retried
+  alone and never holding the worker for 25 minutes.
+
+- **Real run:** 80 tracks analysed in 5½ minutes, about 3.3 seconds each on
+  this machine (Echo's server took about 15), with no errors and no failed
+  jobs. Tempos ran from 76 to 172 BPM. Each of the 12 FLACs, untagged, had
+  its encode check queued by the job and was re-encoded with its new gain
+  (−11.4 to +0.9 dB). A `soprano:transcode` afterwards finds nothing due.
