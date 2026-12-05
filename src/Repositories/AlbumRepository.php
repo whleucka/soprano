@@ -77,6 +77,32 @@ final class AlbumRepository
     }
 
     /**
+     * An artist's albums: their own first, newest first, then the ones they
+     * appear on (a track of theirs on someone else's album, a compilation).
+     *
+     * @return list<array{hash: string, title: string, year: ?int, cover: ?string, artist: string, appears_on: bool}>
+     */
+    public function discography(int $artistId): array
+    {
+        $rows = $this->db->select(
+            'SELECT al.hash, al.title, al.year, al.cover, ar.name AS artist, al.artist_id <> ? AS appears_on
+             FROM albums al JOIN artists ar ON ar.id = al.artist_id
+             WHERE al.artist_id = ? OR EXISTS (SELECT 1 FROM tracks t WHERE t.album_id = al.id AND t.artist_id = ?)
+             ORDER BY appears_on, COALESCE(al.year, 0) DESC, al.title, al.id',
+            [$artistId, $artistId, $artistId],
+        );
+
+        return array_map(static fn (array $row): array => [
+            'hash' => (string) $row['hash'],
+            'title' => (string) $row['title'],
+            'year' => $row['year'] === null ? null : (int) $row['year'],
+            'cover' => $row['cover'] === null ? null : (string) $row['cover'],
+            'artist' => (string) $row['artist'],
+            'appears_on' => (bool) $row['appears_on'],
+        ], $rows);
+    }
+
+    /**
      * Ids and current covers, of every album or of those with none.
      *
      * @return list<array{id: int, cover: ?string}>

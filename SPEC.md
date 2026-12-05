@@ -189,7 +189,7 @@ Order is chosen so the riskiest, most data-shaped work is proved first.
 - **Needs:** sendfile (§7).
 - **Exit:** integration tests for every `player.*` route; `curl -r` gets a 206.
 
-### P5 — Controllers (`specs/p5-controllers.md`, plan for review)
+### P5 — Controllers (`specs/p5-controllers.md`)
 - Home, search (`LIKE`, §9.5), album, artist, playlists (+ invites,
   members), radio/stations, mixes & auto-playlists, podcasts, profile,
   wrapped, API status.

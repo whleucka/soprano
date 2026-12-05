@@ -296,6 +296,91 @@ final class TrackRepository
     }
 
     /**
+     * What a track list on a page shows, for these tracks in this order: the
+     * disc and number, the length, who performs it, its album, and whether
+     * the listener likes it. Ids with no track are left out.
+     *
+     * @param list<int> $ids
+     * @return list<array{id: int, hash: string, title: string, disc: ?int, number: ?int, length_ms: ?int, artist: string, artist_hash: string, album: string, album_hash: string, liked: bool}>
+     */
+    public function rows(array $ids, int $userId): array
+    {
+        $found = [];
+
+        foreach (array_chunk(array_values(array_unique($ids)), 500) as $chunk) {
+            $in = implode(', ', array_fill(0, count($chunk), '?'));
+            $rows = $this->db->select(
+                "SELECT t.id, t.hash, t.title, t.disc_number, t.track_number, t.length_ms,
+                        ar.name AS artist, ar.hash AS artist_hash, al.title AS album, al.hash AS album_hash,
+                        EXISTS (SELECT 1 FROM track_likes tl WHERE tl.track_id = t.id AND tl.user_id = ?) AS liked
+                 FROM tracks t JOIN artists ar ON ar.id = t.artist_id JOIN albums al ON al.id = t.album_id
+                 WHERE t.id IN ({$in})",
+                [$userId, ...$chunk],
+            );
+
+            foreach ($rows as $row) {
+                $found[(int) $row['id']] = [
+                    'id' => (int) $row['id'],
+                    'hash' => (string) $row['hash'],
+                    'title' => (string) $row['title'],
+                    'disc' => $row['disc_number'] === null ? null : (int) $row['disc_number'],
+                    'number' => $row['track_number'] === null ? null : (int) $row['track_number'],
+                    'length_ms' => $row['length_ms'] === null ? null : (int) $row['length_ms'],
+                    'artist' => (string) $row['artist'],
+                    'artist_hash' => (string) $row['artist_hash'],
+                    'album' => (string) $row['album'],
+                    'album_hash' => (string) $row['album_hash'],
+                    'liked' => (bool) $row['liked'],
+                ];
+            }
+        }
+
+        return array_values(array_filter(array_map(static fn (int $id): ?array => $found[$id] ?? null, $ids)));
+    }
+
+    /**
+     * An artist's most played tracks, by everyone's plays, with the count. A
+     * play counts once it was closed and was not a skip; one still open, or
+     * left with no position, does not.
+     *
+     * @return array<int, int> track id => plays, most played first
+     */
+    public function topOfArtist(int $artistId, int $limit = 10): array
+    {
+        $rows = $this->db->select(
+            'SELECT t.id, COUNT(*) AS plays
+             FROM track_plays tp JOIN tracks t ON t.id = tp.track_id
+             WHERE t.artist_id = ? AND (tp.skipped = 0 OR (tp.skipped IS NULL AND tp.ms_played IS NOT NULL))
+             GROUP BY t.id, t.title
+             ORDER BY plays DESC, t.title, t.id
+             LIMIT ?',
+            [$artistId, $limit],
+        );
+
+        $top = [];
+
+        foreach ($rows as $row) {
+            $top[(int) $row['id']] = (int) $row['plays'];
+        }
+
+        return $top;
+    }
+
+    /**
+     * The tracks an artist performs, the set their heart likes. Echo's heart
+     * took the same set: an album they are only the album artist of, such as
+     * a compilation they curated, is not theirs to like wholesale.
+     *
+     * @return list<int>
+     */
+    public function idsPerformedBy(int $artistId): array
+    {
+        $rows = $this->db->select('SELECT id FROM tracks WHERE artist_id = ? ORDER BY id', [$artistId]);
+
+        return array_map(static fn (array $row): int => (int) $row['id'], $rows);
+    }
+
+    /**
      * The album's files, relative to the library root, in playing order: where
      * its cover is looked for. A missing disc number is disc 1, so it does not
      * sort ahead of a track that has one.

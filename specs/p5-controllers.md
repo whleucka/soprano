@@ -1,13 +1,13 @@
 # P5: Controllers
 
-Parent: `SPEC.md` §6. Status: **plan, for review**, 2026-12-05.
+Parent: `SPEC.md` §6. Status: **in progress**, started 2026-12-05.
 
 Echo has 14 listener-facing controllers and about 90 routes (`Soprano/*`,
 `Api/StatusController`). P5 gives each route a new one, or a written reason
 it is gone. The pages are on Bootstrap (§9.2). Echo's player, queue page and
 sidebar are P6.
 
-## Proposed decisions (for your OK)
+## Decisions (approved 2026-12-05)
 
 1. **Whole pages, not HTMX fragments.** Echo builds a page from small GET
    fragments (`/album/{hash}/actions`, `/like`, `/tracks`, sixteen `/home/*`
@@ -54,36 +54,42 @@ sidebar are P6.
 Each slice lands as its own commit with integration tests and `composer qa`,
 as in P4.
 
-### P5a: Library pages and likes
+### P5a: Library pages and likes ✅ 2026-12-05
 
-- **Layout:**
-  - A signed-in shell on `layouts/base`: a Bootstrap navbar (Home, Search,
-    Playlists, Radio, Podcasts), and the account menu.
-  - The home page's Hydra placeholder is replaced.
-- **Pages:**
-  - **Album:** the cover, the year, the artist link, and the tracks in
-    disc and track order. Each track has a heart and a play button. The
-    play button POSTs to P4's `/player/play/album/{hash}`.
-  - **Artist:** the image (P3's lookup), the discography, the top 10 tracks
-    by plays, and stats (tracks, albums, plays).
-  - **Track:** title, album, artist, duration and lyrics (P3).
-- **Likes:**
-  - `POST /track/{hash}/like`, `/album/{hash}/like` and `/artist/{hash}/like`
-    toggle the like.
-  - They live in a `TrackLikeRepository`: `toggle`, `toggleMany`, `liked`,
-    and `allLiked` for a hash list.
-- **Covers:**
-  - Served from the public disk by URL, with a placeholder when an album
-    has none.
-  - The image package's sizes and `srcset` stay P6's, as CoverArt's comment
-    says.
-- **Tests:**
-  - One flow per page: a guest is sent to sign in, an unknown hash is a
-    404, and the page shows what it should.
-  - Like toggles, with a like on another user left alone.
-  - An album heart that fills only when every track is liked.
-- **Route ledger:** starts in this file's appendix, filled in as each slice
-  lands.
+- **Layout:** `layouts/app` extends `layouts/base` with a Bootstrap navbar
+  and the account menu (Settings, Admin for an admin, Sign out). The nav
+  links only to pages that exist; each slice adds its own. The public front
+  page, and signing in landing on `/admin`, change with `/home` in P5b.
+- **Pages** (`LibraryController`), each one request:
+  - **Album:** cover, artist link, year, track count, running time, and the
+    tracks by disc then number, with a heading per disc when there are
+    several. On a compilation each track names its performer.
+  - **Artist:** picture, stats (albums, tracks performed, running time),
+    most played (the top 10 by everyone's finished, unskipped plays), their
+    albums newest first, then the albums they appear on.
+  - **Track:** artist, album, year, length and lyrics. Plain lyrics are
+    shown, or synced ones without timestamps, or why there are none.
+- **Hearts:**
+  - `POST /track/{hash}/like`, `/album/{hash}/like`, `/artist/{hash}/like`,
+    with CSRF, through `TrackLikeRepository::toggle()`. A part-liked album
+    fills up first. A like that was already there keeps its `created_at`,
+    which "recently liked" will order by.
+  - An artist's heart takes the tracks they perform, as Echo's did, not a
+    compilation they are only the album artist of.
+  - A form goes back to `back`, only when it is a path on this site; asked
+    for JSON, the answer is `{"liked": bool}`.
+- **Covers and pictures:** the public disk's URL through the shared
+  `App\View\Media`, or a drawn, labelled square. Sizes and `srcset` stay P6's.
+- **Not here:** the play buttons. They POST to the player API, which answers
+  JSON, and until P6's player there is nothing to play into: a click would
+  show the JSON. They come with the player.
+- **Tests:** `LibraryFlowTest` (16: guests, 404s, each page, disc order,
+  compilations, most played, lyrics, every heart, one listener's hearts not
+  another's, escaping, the `back` path), `LocalPathTest`, `MediaTest`.
+- **Real run, through nginx** on the dev library, as a throwaway user since
+  deleted: the album, artist and track pages answer 200, the cover is
+  served, the album heart likes its 17 tracks, and a POST without the CSRF
+  token is a 403.
 
 ### P5b: Home and search
 
@@ -193,3 +199,21 @@ as in P4.
 
 Every Echo route is listed here with its new route, or the reason it is gone.
 The rows are filled in as each slice lands.
+
+| Echo route | Now | Slice |
+|---|---|---|
+| `GET /album/{hash}` | `GET /album/{hash}` | P5a |
+| `GET /album/{hash}/actions` | Folded into the album page | P5a |
+| `GET /album/{hash}/like` | Folded into the album page (the heart's state) | P5a |
+| `GET /album/{hash}/like-toggle` | `POST /album/{hash}/like` | P5a |
+| `GET /album/{hash}/tracks` | Folded into the album page | P5a |
+| `GET /artist/{hash}` | `GET /artist/{hash}` | P5a |
+| `GET /artist/{hash}/actions` | Folded into the artist page | P5a |
+| `GET /artist/{hash}/like` | Folded into the artist page | P5a |
+| `GET /artist/{hash}/like-toggle` | `POST /artist/{hash}/like` | P5a |
+| `GET /artist/{hash}/discography` | Folded into the artist page | P5a |
+| `GET /artist/{hash}/top-tracks` | Folded into the artist page | P5a |
+| `GET /track/{hash}` | `GET /track/{hash}` | P5a |
+| `GET /track/{hash}/actions` | Folded into the track page | P5a |
+| `GET /track/{hash}/like` | Folded into the track page and every track list | P5a |
+| `GET /track/{hash}/like-toggle` | `POST /track/{hash}/like` | P5a |

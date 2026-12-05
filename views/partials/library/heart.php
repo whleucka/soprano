@@ -1,0 +1,13 @@
+<?php /** @var \App\View\Template $this */ ?>
+<?php /** @var string $action where the POST goes */ ?>
+<?php /** @var bool $liked */ ?>
+<?php /** @var string $label what is liked, for a screen reader: "Like Album A" */ ?>
+<?php /** @var string $back the page to come back to */ ?>
+<form class="lib-heart" method="post" action="<?= $this->e($action) ?>">
+    <?= $this->csrf() ?>
+    <input type="hidden" name="back" value="<?= $this->e($back) ?>">
+    <button type="submit" class="btn btn-sm <?= $liked ? 'btn-primary' : 'btn-outline-secondary' ?>" aria-pressed="<?= $liked ? 'true' : 'false' ?>" title="<?= $liked ? 'Unlike' : 'Like' ?>">
+        <i class="bi <?= $liked ? 'bi-heart-fill' : 'bi-heart' ?>" aria-hidden="true"></i>
+        <span class="visually-hidden"><?= $this->e(($liked ? 'Unlike ' : 'Like ') . $label) ?></span>
+    </button>
+</form>

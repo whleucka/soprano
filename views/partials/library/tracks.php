@@ -1,0 +1,35 @@
+<?php /** @var \App\View\Template $this */ ?>
+<?php /** @var list<array{id: int, hash: string, title: string, disc: ?int, number: ?int, length_ms: ?int, artist: string, artist_hash: string, album: string, album_hash: string, liked: bool}> $tracks */ ?>
+<?php /** @var string $back the page the hearts come back to */ ?>
+<?php /** @var string|null $albumArtist on an album page: a track by someone else names them */ ?>
+<?php /** @var bool $showAlbum a list across albums names each track's album */ ?>
+<?php /** @var bool $discs more than one disc: a heading before each */ ?>
+<?php /** @var array<int, int> $plays track id => plays, for a most-played list */ ?>
+<?php $albumArtist ??= null ?>
+<?php $showAlbum ??= false ?>
+<?php $discs ??= false ?>
+<?php $plays ??= [] ?>
+<?php $disc = null ?>
+<ol class="lib-tracks">
+    <?php foreach ($tracks as $i => $track): ?>
+    <?php if ($discs && ($track['disc'] ?? 1) !== $disc): $disc = $track['disc'] ?? 1 ?>
+    <li class="lib-disc">Disc <?= $this->e($disc) ?></li>
+    <?php endif ?>
+    <li class="lib-track">
+        <span class="lib-track-n"><?= $this->e($showAlbum || $plays !== [] ? $i + 1 : ($track['number'] ?? '')) ?></span>
+        <span class="lib-track-title">
+            <a href="/track/<?= $this->e($track['hash']) ?>"><?= $this->e($track['title']) ?></a>
+            <?php if ($albumArtist === null || $track['artist'] !== $albumArtist): ?>
+            <span class="lib-track-by"><a href="/artist/<?= $this->e($track['artist_hash']) ?>"><?= $this->e($track['artist']) ?></a><?php if ($showAlbum): ?> · <a href="/album/<?= $this->e($track['album_hash']) ?>"><?= $this->e($track['album']) ?></a><?php endif ?></span>
+            <?php elseif ($showAlbum): ?>
+            <span class="lib-track-by"><a href="/album/<?= $this->e($track['album_hash']) ?>"><?= $this->e($track['album']) ?></a></span>
+            <?php endif ?>
+        </span>
+        <?php if (isset($plays[$track['id']])): ?>
+        <span class="lib-track-plays"><?= $this->e($plays[$track['id']]) ?> <?= $plays[$track['id']] === 1 ? 'play' : 'plays' ?></span>
+        <?php endif ?>
+        <span class="lib-track-len"><?= $this->e(\App\View\Media::duration($track['length_ms'])) ?></span>
+        <?= $this->partial('partials/library/heart', ['action' => "/track/{$track['hash']}/like", 'liked' => $track['liked'], 'label' => $track['title'], 'back' => $back]) ?>
+    </li>
+    <?php endforeach ?>
+</ol>

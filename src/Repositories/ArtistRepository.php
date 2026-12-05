@@ -70,6 +70,30 @@ final class ArtistRepository
     }
 
     /**
+     * The numbers under an artist's name: albums (their own and the ones they
+     * appear on), the tracks they perform, and how long those run.
+     *
+     * @return array{albums: int, tracks: int, length_ms: int}
+     */
+    public function stats(int $artistId): array
+    {
+        $row = $this->db->selectOne(
+            'SELECT
+                (SELECT COUNT(*) FROM albums al
+                 WHERE al.artist_id = ? OR EXISTS (SELECT 1 FROM tracks t WHERE t.album_id = al.id AND t.artist_id = ?)) AS albums,
+                (SELECT COUNT(*) FROM tracks WHERE artist_id = ?) AS tracks,
+                (SELECT COALESCE(SUM(length_ms), 0) FROM tracks WHERE artist_id = ?) AS length_ms',
+            [$artistId, $artistId, $artistId, $artistId],
+        );
+
+        return [
+            'albums' => (int) ($row['albums'] ?? 0),
+            'tracks' => (int) ($row['tracks'] ?? 0),
+            'length_ms' => (int) ($row['length_ms'] ?? 0),
+        ];
+    }
+
+    /**
      * Marks the artist looked for, with the image found or null for a miss.
      * A MusicBrainz id the lookup worked out is kept, unless one is already set.
      */

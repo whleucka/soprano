@@ -8,6 +8,7 @@ use App\Admin\Actions\FlushCache;
 use App\Admin\Modules\{AccessModule, ActivityModule, AuditModule, DashboardModule, FailedJobsModule, FilesModule, JobsModule, LogsModule, MailModule, RateLimitsModule, ScheduledRunsModule, SchedulerModule, SessionsModule, SettingsModule, SystemHealthModule, UsersModule};
 use App\Config\{AppConfig, CspConfig, DbConfig, LibraryConfig, LogConfig, RouteConfig, TranscodeConfig};
 use App\Controllers\Api\MeController;
+use App\Controllers\LibraryController;
 use App\Controllers\PlayerController;
 use App\Controllers\StreamController;
 use App\Controllers\StreamTokenController;
@@ -32,7 +33,7 @@ use App\Tasks\RefreshTranscodes;
 use App\Tasks\QueueMissingLyrics;
 use App\Tasks\SyncLibrary;
 use App\Tasks\PruneSignIns;
-use App\View\{Avatars, ThemeResolver, Themes, TimezoneResolver, Timezones, VerificationBanner};
+use App\View\{Avatars, Media, ThemeResolver, Themes, TimezoneResolver, Timezones, VerificationBanner};
 use Hydra\Admin\AdminServiceProvider;
 use Hydra\Admin\Contracts\TimezoneInterface;
 use Hydra\Admin\Events\AdminEvent;
@@ -141,6 +142,7 @@ final class AppServiceProvider extends ServiceProvider
         StreamTokenController::class,
         StreamController::class,
         PlayerController::class,
+        LibraryController::class,
     ];
 
     /**
@@ -485,6 +487,8 @@ final class AppServiceProvider extends ServiceProvider
                     'updates' => $container->get(UpdateCheck::class),
                     'verification' => $container->get(VerificationBanner::class),
                     'avatars' => $container->get(Avatars::class),
+                    // Cover and picture URLs, and lengths, on the library pages.
+                    'media' => $container->get(Media::class),
                 ],
                 // The layout links its stylesheets and scripts through
                 // asset(), so their names carry their content's hash and nginx
