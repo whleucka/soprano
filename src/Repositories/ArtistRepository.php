@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repositories;
+
+use App\Entities\Artist;
+use Hydra\Database\Contracts\ConnectionInterface;
+
+/**
+ * The application's side of the artists table.
+ *
+ * Every value travels bound. Column names are interpolated because no
+ * driver binds an identifier, and they come from the two lists below
+ * rather than from anything a caller passed in.
+ *
+ * No upsert: MariaDB spells it ON DUPLICATE KEY and SQLite ON CONFLICT, and
+ * the delete-and-insert the skeleton uses for preferences would cascade
+ * away everything that points at the row. A caller finds by hash first.
+ */
+final class ArtistRepository
+{
+    /** What a read returns, spelled out rather than SELECT *. */
+    private const READS = [
+        'id', 'hash', 'name', 'musicbrainz_id', 'image', 'image_checked_at',
+        'created_at', 'updated_at',
+    ];
+
+    /** What a write sets. The key and the timestamps are the database's. */
+    private const COLUMNS = [
+        'hash', 'name', 'musicbrainz_id', 'image', 'image_checked_at',
+    ];
+
+    public function __construct(private readonly ConnectionInterface $db) {}
+
+    public function find(int $id): ?Artist
+    {
+        return $this->one('id', $id);
+    }
+
+    /** The public handle: what a URL carries. */
+    public function findByHash(string $hash): ?Artist
+    {
+        return $this->one('hash', $hash);
+    }
+
+    public function create(Artist $artist): int
+    {
+        $this->db->execute(
+            sprintf(
+                'INSERT INTO artists (%s) VALUES (%s)',
+                implode(', ', self::COLUMNS),
+                implode(', ', array_fill(0, count(self::COLUMNS), '?')),
+            ),
+            [
+                $artist->hash,
+                $artist->name,
+                $artist->musicbrainzId,
+                $artist->image,
+                $artist->imageCheckedAt,
+            ],
+        );
+
+        return (int) $this->db->lastInsertId();
+    }
+
+    public function delete(int $id): bool
+    {
+        return $this->db->execute('DELETE FROM artists WHERE id = ?', [$id]) > 0;
+    }
+
+    /** @param 'id'|'hash' $column */
+    private function one(string $column, int|string $value): ?Artist
+    {
+        $row = $this->db->selectOne(
+            sprintf('SELECT %s FROM artists WHERE %s = ?', implode(', ', self::READS), $column),
+            [$value],
+        );
+
+        return $row === null ? null : $this->hydrate($row);
+    }
+
+    /** @param array<string, mixed> $row */
+    private function hydrate(array $row): Artist
+    {
+        return new Artist(
+            hash: (string) $row['hash'],
+            name: (string) $row['name'],
+            musicbrainzId: $row['musicbrainz_id'] === null ? null : (string) $row['musicbrainz_id'],
+            image: $row['image'] === null ? null : (string) $row['image'],
+            imageCheckedAt: $row['image_checked_at'] === null ? null : (string) $row['image_checked_at'],
+            id: (int) $row['id'],
+            createdAt: (string) $row['created_at'],
+            updatedAt: (string) $row['updated_at'],
+        );
+    }
+}

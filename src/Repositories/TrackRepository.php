@@ -1,0 +1,123 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repositories;
+
+use App\Entities\Track;
+use Hydra\Database\Contracts\ConnectionInterface;
+
+/**
+ * The application's side of the tracks table.
+ *
+ * Every value travels bound. Column names are interpolated because no
+ * driver binds an identifier, and they come from the two lists below
+ * rather than from anything a caller passed in.
+ *
+ * No upsert: MariaDB spells it ON DUPLICATE KEY and SQLite ON CONFLICT, and
+ * the delete-and-insert the skeleton uses for preferences would cascade
+ * away everything that points at the row. A caller finds by hash first.
+ */
+final class TrackRepository
+{
+    /** What a read returns, spelled out rather than SELECT *. */
+    private const READS = [
+        'id', 'hash', 'album_id', 'artist_id', 'path', 'file_size', 'file_mtime',
+        'mime_type', 'title', 'disc_number', 'track_number', 'length_ms', 'bitrate',
+        'genre', 'year', 'replaygain_gain', 'replaygain_peak', 'created_at',
+        'updated_at',
+    ];
+
+    /** What a write sets. The key and the timestamps are the database's. */
+    private const COLUMNS = [
+        'hash', 'album_id', 'artist_id', 'path', 'file_size', 'file_mtime',
+        'mime_type', 'title', 'disc_number', 'track_number', 'length_ms', 'bitrate',
+        'genre', 'year', 'replaygain_gain', 'replaygain_peak',
+    ];
+
+    public function __construct(private readonly ConnectionInterface $db) {}
+
+    public function find(int $id): ?Track
+    {
+        return $this->one('id', $id);
+    }
+
+    /** The public handle: what a URL carries. */
+    public function findByHash(string $hash): ?Track
+    {
+        return $this->one('hash', $hash);
+    }
+
+    public function create(Track $track): int
+    {
+        $this->db->execute(
+            sprintf(
+                'INSERT INTO tracks (%s) VALUES (%s)',
+                implode(', ', self::COLUMNS),
+                implode(', ', array_fill(0, count(self::COLUMNS), '?')),
+            ),
+            [
+                $track->hash,
+                $track->albumId,
+                $track->artistId,
+                $track->path,
+                $track->fileSize,
+                $track->fileMtime,
+                $track->mimeType,
+                $track->title,
+                $track->discNumber,
+                $track->trackNumber,
+                $track->lengthMs,
+                $track->bitrate,
+                $track->genre,
+                $track->year,
+                $track->replaygainGain,
+                $track->replaygainPeak,
+            ],
+        );
+
+        return (int) $this->db->lastInsertId();
+    }
+
+    public function delete(int $id): bool
+    {
+        return $this->db->execute('DELETE FROM tracks WHERE id = ?', [$id]) > 0;
+    }
+
+    /** @param 'id'|'hash' $column */
+    private function one(string $column, int|string $value): ?Track
+    {
+        $row = $this->db->selectOne(
+            sprintf('SELECT %s FROM tracks WHERE %s = ?', implode(', ', self::READS), $column),
+            [$value],
+        );
+
+        return $row === null ? null : $this->hydrate($row);
+    }
+
+    /** @param array<string, mixed> $row */
+    private function hydrate(array $row): Track
+    {
+        return new Track(
+            hash: (string) $row['hash'],
+            albumId: (int) $row['album_id'],
+            artistId: (int) $row['artist_id'],
+            path: (string) $row['path'],
+            fileSize: (int) $row['file_size'],
+            fileMtime: (int) $row['file_mtime'],
+            mimeType: (string) $row['mime_type'],
+            title: (string) $row['title'],
+            discNumber: $row['disc_number'] === null ? null : (int) $row['disc_number'],
+            trackNumber: $row['track_number'] === null ? null : (int) $row['track_number'],
+            lengthMs: $row['length_ms'] === null ? null : (int) $row['length_ms'],
+            bitrate: $row['bitrate'] === null ? null : (int) $row['bitrate'],
+            genre: $row['genre'] === null ? null : (string) $row['genre'],
+            year: $row['year'] === null ? null : (int) $row['year'],
+            replaygainGain: $row['replaygain_gain'] === null ? null : (float) $row['replaygain_gain'],
+            replaygainPeak: $row['replaygain_peak'] === null ? null : (float) $row['replaygain_peak'],
+            id: (int) $row['id'],
+            createdAt: (string) $row['created_at'],
+            updatedAt: (string) $row['updated_at'],
+        );
+    }
+}

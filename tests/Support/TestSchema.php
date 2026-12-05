@@ -192,5 +192,210 @@ final class TestSchema
                 duration_ms INTEGER NULL
             )'
         );
+
+        // Soprano's tables, from here down: database/migrations/20261205_*.
+        // Keys and uniques are mirrored because behaviour hangs on them;
+        // foreign keys are not, like every table above: SQLite leaves them off.
+        $pdo->exec(
+            'CREATE TABLE artists (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                hash TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
+                musicbrainz_id TEXT NULL,
+                image TEXT NULL,
+                image_checked_at TEXT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )'
+        );
+
+        $pdo->exec(
+            'CREATE TABLE albums (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                hash TEXT NOT NULL UNIQUE,
+                artist_id INTEGER NOT NULL,
+                title TEXT NOT NULL,
+                year INTEGER NULL,
+                genre TEXT NULL,
+                cover TEXT NULL,
+                dominant_color TEXT NULL,
+                replaygain_gain REAL NULL,
+                replaygain_peak REAL NULL,
+                musicbrainz_id TEXT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )'
+        );
+
+        $pdo->exec(
+            'CREATE TABLE tracks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                hash TEXT NOT NULL UNIQUE,
+                album_id INTEGER NOT NULL,
+                artist_id INTEGER NOT NULL,
+                path TEXT NOT NULL,
+                file_size INTEGER NOT NULL,
+                file_mtime INTEGER NOT NULL,
+                mime_type TEXT NOT NULL,
+                title TEXT NOT NULL,
+                disc_number INTEGER NULL,
+                track_number INTEGER NULL,
+                length_ms INTEGER NULL,
+                bitrate INTEGER NULL,
+                genre TEXT NULL,
+                year INTEGER NULL,
+                replaygain_gain REAL NULL,
+                replaygain_peak REAL NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )'
+        );
+
+        $pdo->exec(
+            'CREATE TABLE track_lyrics (
+                track_id INTEGER PRIMARY KEY,
+                plain TEXT NULL,
+                synced TEXT NULL,
+                checked_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )'
+        );
+
+        $pdo->exec(
+            'CREATE TABLE track_features (
+                track_id INTEGER PRIMARY KEY,
+                bpm REAL NULL,
+                danceability REAL NULL,
+                energy REAL NULL,
+                avg_loudness_db REAL NULL,
+                dyn_complexity REAL NULL,
+                key_root TEXT NULL,
+                key_scale TEXT NULL,
+                key_strength REAL NULL,
+                zcr REAL NULL,
+                extractor TEXT NOT NULL,
+                error TEXT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )'
+        );
+
+        $pdo->exec(
+            'CREATE TABLE track_plays (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                track_id INTEGER NOT NULL,
+                user_id INTEGER NULL,
+                ms_played INTEGER NULL,
+                skipped INTEGER NULL,
+                source TEXT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )'
+        );
+
+        $pdo->exec(
+            'CREATE TABLE track_likes (
+                user_id INTEGER NOT NULL,
+                track_id INTEGER NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (user_id, track_id)
+            )'
+        );
+
+        $pdo->exec(
+            'CREATE TABLE playlists (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                hash TEXT NOT NULL UNIQUE,
+                user_id INTEGER NOT NULL,
+                name TEXT NOT NULL,
+                slot TEXT NULL,
+                invite_token TEXT NULL UNIQUE,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE (user_id, slot)
+            )'
+        );
+
+        $pdo->exec(
+            'CREATE TABLE playlist_tracks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                playlist_id INTEGER NOT NULL,
+                track_id INTEGER NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE (playlist_id, track_id)
+            )'
+        );
+
+        $pdo->exec(
+            'CREATE TABLE playlist_members (
+                playlist_id INTEGER NOT NULL,
+                user_id INTEGER NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (playlist_id, user_id)
+            )'
+        );
+
+        $pdo->exec(
+            'CREATE TABLE radio_stations (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                hash TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
+                cover TEXT NULL,
+                country TEXT NULL,
+                province TEXT NULL,
+                city TEXT NULL,
+                src TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )'
+        );
+
+        $pdo->exec(
+            'CREATE TABLE radio_station_likes (
+                user_id INTEGER NOT NULL,
+                radio_station_id INTEGER NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (user_id, radio_station_id)
+            )'
+        );
+
+        $pdo->exec(
+            'CREATE TABLE podcasts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                hash TEXT NOT NULL UNIQUE,
+                title TEXT NOT NULL,
+                publisher TEXT NULL,
+                description TEXT NULL,
+                image TEXT NULL,
+                thumbnail TEXT NULL,
+                total_episodes INTEGER NULL,
+                listennotes_url TEXT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )'
+        );
+
+        $pdo->exec(
+            'CREATE TABLE podcast_likes (
+                user_id INTEGER NOT NULL,
+                podcast_id INTEGER NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (user_id, podcast_id)
+            )'
+        );
+
+        $pdo->exec(
+            'CREATE TABLE podcast_progress (
+                user_id INTEGER NOT NULL,
+                episode_id TEXT NOT NULL,
+                podcast_hash TEXT NOT NULL,
+                podcast_title TEXT NOT NULL,
+                episode_title TEXT NOT NULL,
+                image TEXT NULL,
+                duration_sec INTEGER NULL,
+                position_ms INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (user_id, episode_id)
+            )'
+        );
     }
 }

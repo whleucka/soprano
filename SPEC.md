@@ -154,7 +154,7 @@ Order is chosen so the riskiest, most data-shaped work is proved first.
   redirects to `/login`, `composer qa` green (883 tests). First admin user:
   `./hydra make:user`.
 
-### P1 — Schema
+### P1 — Schema ✅ 2026-12-05 (`specs/p1-schema.md`)
 - Squashed SQL migrations for the library: `artists`, `albums`, `tracks`,
   `track_meta`, `track_features`, `file_info`; listening: `track_plays`,
   `track_likes`, `playlists`, `playlist_tracks`, `playlist_members`;
@@ -228,7 +228,11 @@ which names Soprano as the case for them.
 | Long jobs with progress over SSE | queue/broadcast | P3 | Log-only progress |
 | Remember me | auth | P5 | Longer session lifetime |
 | SQL helpers: `IN (?)` lists, row→entity, load related for ids | database | P1–P5 | Local helper, upstream when a 2nd repo wants it |
-| **MariaDB in tests** — integration tests are sqlite; Soprano has 27 `MATCH … AGAINST`, 24 window functions, 7 `REGEXP` | database / app testing | P5 | A `@group mariadb` suite run against the docker DB |
+| **MariaDB in tests**: integration tests run on SQLite. Soprano's MariaDB-only SQL is small: `RAND()`, `HOUR()`, `DAYOFWEEK`, `DATE_FORMAT`, `FIELD()`, 7 `REGEXP`. (No FULLTEXT: search is `LIKE`. Window functions work on SQLite.) | database / app testing | P5 | A `@group mariadb` suite run against the docker DB, or portable SQL where it costs nothing |
+| **Portable upsert**: MariaDB `ON DUPLICATE KEY` vs SQLite `ON CONFLICT`. The skeleton's delete-and-insert cascades away child rows, so library tables can't use it | database (SQL helper) | P2 | Find by hash, then insert or update |
+| **`make:entity` / `make:repository` read `hash` as a secret** (`Column::isSecret` matches `^hash$`), so a public route handle is left out | app skeleton | P1 | Add it by hand (done for artists, albums, tracks) |
+| **`make:entity` leaves out `id`**, but `find()` returns the entity, so a read can't link to the row. The skeleton's own `User` has `int $id` | app skeleton | P1 | `?int $id = null` added by hand |
+| **`./hydra make:*` writes root-owned files** (it runs inside the container as root) | app skeleton | P1 | `./bin/exec chown` afterwards |
 | Scheduled-run events (live Runs list) | scheduler | P7 | none needed |
 | Skeleton lock carries `symfony/filesystem` and `symfony/yaml` with open advisories (`composer audit`) | app skeleton | — | bump in the skeleton, then merge the tag |
 | App-wide rate limit (120/min) vs. a player that polls and prefetches | throttle (config) | P4 | raise `RATE_LIMIT` or exempt player routes; decide with real traffic |
@@ -240,7 +244,9 @@ Add to this table as gaps appear; link the hydra PR when one exists.
 - Unit: services (sync tag parsing, mix generation, station pools, wrapped
   stats) with no DB.
 - Integration: controllers on sqlite via `TestSchema`.
-- MariaDB group: search, analytics, anything with FULLTEXT/window functions.
+- MariaDB group: analytics and anything using the MariaDB-only functions in §7.
+- `TestSchemaMirrorTest` fails when a migration creates a table that
+  `TestSchema` does not have. Columns are not compared.
 - Fixture library: a handful of tiny generated audio files (ffmpeg, tagged)
   under `tests/Fixtures/music`, covering VA compilations, missing tags,
   duplicate suffixes, embedded covers.
@@ -259,7 +265,7 @@ Add to this table as gaps appear; link the hydra PR when one exists.
 
 - [x] Project folder from skeleton v0.32, `upstream` remote (fetch only)
 - [x] P0 Bootstrap
-- [ ] P1 Schema
+- [x] P1 Schema
 - [ ] P2 Library sync
 - [ ] P3 Enrichment
 - [ ] P4 Streaming + player API
