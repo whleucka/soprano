@@ -30,7 +30,8 @@ final class EncodeTrackTest extends TestCase
 
     private Transcoder $transcoder;
 
-    private string $cache;
+    /** Empty until setUp gets past the ffmpeg check; tearDown runs after a skip too. */
+    private string $cache = '';
 
     protected function setUp(): void
     {
@@ -51,6 +52,10 @@ final class EncodeTrackTest extends TestCase
 
     protected function tearDown(): void
     {
+        if ($this->cache === '') {
+            return;
+        }
+
         array_map('unlink', glob("{$this->cache}/*") ?: []);
         @rmdir($this->cache);
     }
