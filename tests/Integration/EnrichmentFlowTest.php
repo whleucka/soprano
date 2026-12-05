@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration;
 
+use App\Jobs\EncodeTrack;
 use App\Jobs\FindArtistImage;
 use App\Jobs\LookUpLyrics;
 use App\Library\TracksAdded;
@@ -23,8 +24,9 @@ final class EnrichmentFlowTest extends TestCase
         // Tracks 7 and 8 are not in the database, so no artist lookups: only lyrics.
         $app->get(EventDispatcherInterface::class)->dispatch(new TracksAdded([7, 8]));
 
-        $jobs = $app->db()->select('SELECT job, payload FROM jobs ORDER BY id');
-        $this->assertSame([LookUpLyrics::class, LookUpLyrics::class], array_column($jobs, 'job'));
+        $jobs = $app->db()->select('SELECT job, payload FROM jobs WHERE job = ? ORDER BY id', [LookUpLyrics::class]);
+        $this->assertCount(2, $jobs);
+        $this->assertSame(2, (int) $app->db()->selectOne('SELECT COUNT(*) AS n FROM jobs WHERE job = ?', [EncodeTrack::class])['n']);
         $this->assertSame([['track' => 7], ['track' => 8]], array_map(
             static fn (array $row): mixed => json_decode((string) $row['payload'], true),
             $jobs,

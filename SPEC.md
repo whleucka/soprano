@@ -175,7 +175,7 @@ Order is chosen so the riskiest, most data-shaped work is proved first.
   and a sample of 100 tracks match the old DB exactly (write the comparison
   as a console command, keep it for P8).
 
-### P3 — Enrichment (in progress: `specs/p3-enrichment.md`; P3a lyrics ✅, P3b artist images ✅)
+### P3 — Enrichment (in progress: `specs/p3-enrichment.md`; P3a lyrics ✅, P3b artist images ✅, P3c Opus cache ✅)
 - Lyrics (LRCLIB), artist images (MusicBrainz → Wikidata), transcode (Opus
   cache), regain, features (Essentia), duplicates/trash, stations report.
 - Triggered by sync as queued jobs per track id, plus a scheduled backstop.

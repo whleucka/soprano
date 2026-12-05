@@ -22,6 +22,7 @@ use App\Console\Commands\MakeUserCommand;
 use App\Console\Commands\NotifyDemoCommand;
 use App\Console\Commands\ArtistImagesCommand;
 use App\Console\Commands\LyricsCommand;
+use App\Console\Commands\TranscodeCommand;
 use App\Console\Commands\SyncCommand;
 use App\Console\Support\TableColumns;
 use Hydra\Admin\Console\AdminCheckCommand;
@@ -126,6 +127,7 @@ $application->addLazy([
     SyncCommand::class => static fn () => $container->get(SyncCommand::class),
     LyricsCommand::class => static fn () => $container->get(LyricsCommand::class),
     ArtistImagesCommand::class => static fn () => $container->get(ArtistImagesCommand::class),
+    TranscodeCommand::class => static fn () => $container->get(TranscodeCommand::class),
     QueueFailedCommand::class => static fn () => new QueueFailedCommand($container->get(DatabaseQueue::class)),
     QueueRetryCommand::class => static fn () => new QueueRetryCommand($container->get(DatabaseQueue::class)),
     QueueForgetCommand::class => static fn () => new QueueForgetCommand($container->get(DatabaseQueue::class)),

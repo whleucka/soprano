@@ -280,6 +280,17 @@ final class TestSchema
         );
 
         $pdo->exec(
+            'CREATE TABLE track_transcodes (
+                track_id INTEGER PRIMARY KEY,
+                needed INTEGER NOT NULL,
+                source_mtime INTEGER NOT NULL,
+                gain_db REAL NULL,
+                bytes INTEGER NULL,
+                encoded_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )'
+        );
+
+        $pdo->exec(
             'CREATE TABLE track_plays (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 track_id INTEGER NOT NULL,
