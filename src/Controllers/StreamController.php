@@ -6,7 +6,6 @@ namespace App\Controllers;
 
 use App\Library\Identity;
 use App\Entities\Track;
-use App\Http\Sendfile;
 use App\Player\Playback;
 use App\Player\Stream;
 use App\Repositories\TrackRepository;
@@ -33,7 +32,6 @@ final class StreamController extends Controller
         ViewInterface $view,
         private readonly TrackRepository $tracks,
         private readonly Playback $playback,
-        private readonly Sendfile $sendfile,
         private readonly GuardInterface $guard,
     ) {
         parent::__construct($respond, $view);
@@ -61,7 +59,7 @@ final class StreamController extends Controller
                 : "This track's file is not in the library.");
         }
 
-        return $this->sendfile->respond($request, $file, $type);
+        return $this->respond->file($request, $file, $type);
     }
 
     /** @return array{0: ?string, 1: string} */

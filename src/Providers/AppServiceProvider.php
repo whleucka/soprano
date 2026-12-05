@@ -12,13 +12,11 @@ use App\Controllers\PlayerController;
 use App\Controllers\StreamController;
 use App\Controllers\StreamTokenController;
 use App\Controllers\{AdminController, AuthController, EmailChangeController, EmailVerificationController, HomeController, PasswordResetController, TwoFactorChallengeController};
-use App\Http\Client\{CurlHttpClient, HttpClientInterface};
 use App\Http\Middleware\{RecordActivityMiddleware, RedirectUnauthenticatedMiddleware};
 use App\Listeners\AuditAccountEventsListener;
 use App\Listeners\AuditAdminEventsListener;
 use App\Library\TracksAdded;
 use App\Listeners\MailAddressChangesListener;
-use App\Http\Sendfile;
 use App\Library\Essentia;
 use App\Listeners\QueueEnrichmentListener;
 use App\Listeners\MailRecoveryCodeUseListener;
@@ -86,8 +84,10 @@ use Hydra\Http\{
     RequestLoggingMiddleware,
     Responder,
     SecurityHeadersMiddleware,
+    Sendfile,
     TrustedProxies,
 };
+use Hydra\HttpClient\{CurlClient, HttpClientOptions};
 use Hydra\Log\{ContextualLogger, FanOutLogger, RedactingLogger, StreamLogger};
 use Hydra\Mail\Events\MessageSent;
 use Hydra\Queue\Contracts\QueueInterface;
@@ -112,8 +112,7 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 use Hydra\Image\ImageOptions;
 use Hydra\Image\Preset;
 use Hydra\View\Contracts\ImagesInterface;
-use Nyholm\Psr7\Factory\Psr17Factory;
-use Psr\Http\Message\RequestFactoryInterface;
+use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Log\LoggerInterface;
@@ -243,13 +242,12 @@ final class AppServiceProvider extends ServiceProvider
 
         // SENDFILE=nginx hands audio to the internal locations in
         // docker/nginx/default.conf, which alias exactly these two paths as
-        // the containers see them; anything else is sent by PHP.
+        // the containers see them; anything else is sent by PHP. Responder
+        // takes this binding, so Responder::file() goes the same way.
         $container->singleton(Sendfile::class, function () use ($container) {
             return new Sendfile(
-                $container->get(ResponseFactoryInterface::class),
-                $container->get(StreamFactoryInterface::class),
-                $container->get(Environment::class)->string('SENDFILE') === 'nginx',
-                [
+                nginx: $container->get(Environment::class)->string('SENDFILE') === 'nginx',
+                locations: [
                     $container->get(LibraryConfig::class)->path => '/_sendfile/music',
                     $container->get(TranscodeConfig::class)->path => '/_sendfile/transcode',
                 ],
@@ -268,19 +266,17 @@ final class AppServiceProvider extends ServiceProvider
             return LibraryConfig::fromEnvironment($container->get(Environment::class));
         });
 
-        // hydrakit/nyholm binds the response, stream and server-request
-        // factories but not this one, which only an outgoing client needs.
-        $container->singleton(RequestFactoryInterface::class, fn () => $container->get(Psr17Factory::class));
-
         // The public music APIs (LRCLIB, MusicBrainz, Wikidata) ask each caller
         // to name itself; this names the app and where it lives, nothing more.
-        $container->singleton(HttpClientInterface::class, function () use ($container) {
+        // Bound here rather than through HttpClientServiceProvider, whose
+        // options are fixed before AppConfig can be read.
+        $container->singleton(ClientInterface::class, function () use ($container) {
             $app = $container->get(AppConfig::class);
 
-            return new CurlHttpClient(
+            return new CurlClient(
                 $container->get(ResponseFactoryInterface::class),
                 $container->get(StreamFactoryInterface::class),
-                sprintf('%s/1.0 (+%s)', preg_replace('/[^A-Za-z0-9.-]/', '', $app->name) ?: 'Soprano', $app->url),
+                new HttpClientOptions(sprintf('%s/1.0 (+%s)', preg_replace('/[^A-Za-z0-9.-]/', '', $app->name) ?: 'Soprano', $app->url)),
             );
         });
 

@@ -103,12 +103,12 @@ Rule of thumb: **Soprano never waits on a release.** Build the workaround in
 | `jobs/*.php` + `scheduler.php` (php-cron-scheduler) | `src/Tasks` (hydrakit/scheduler) + `src/Jobs` (queue) | `onlyOne` / stale lock → scheduler's own overlap handling. |
 | `email_jobs` table | hydrakit/queue + mail | Sent mail module comes free. |
 | `clients` + `users` + `clients.is_admin` | **one `users` table**, `Role` enum | Roadmap calls this out explicitly. |
-| `client_remember_tokens` | auth "Remember me" | Framework gap (§7). |
+| `client_remember_tokens` | auth "Remember me" | On the `sign_ins` row since hydrakit 0.33 (§7). |
 | `user_permissions`, `modules` | Abilities + admin modules in code | Drop both tables. |
 | `audits`, `activity` | skeleton's audit / activity | Drop Soprano's. |
 | `api_tokens` | skeleton's API tokens | |
-| `StreamResponse` (X-Accel-Redirect) | `Responder` sendfile | Framework gap (§7). |
-| curl / `file_get_contents` to LRCLIB, MusicBrainz, Wikidata, ListenNotes | PSR-18 HTTP client | Framework gap (§7). |
+| `StreamResponse` (X-Accel-Redirect) | `Responder::file()` + `Sendfile` | hydrakit 0.33 (§7). |
+| curl / `file_get_contents` to LRCLIB, MusicBrainz, Wikidata, ListenNotes | PSR-18 HTTP client | `hydrakit/http-client`, 0.33 (§7). |
 | Admin widgets (15) | Dashboard widgets | |
 | Hand-bumped `?v=` / `?d=` cache-busters + `sw.js` version | `$this->asset()` hashed names | Retires most of old CLAUDE.md. sw.js still needs a strategy. |
 | HTMX + Bootstrap | Keep HTMX (persistent player across navigation needs it); restyle on Hydra's CSS/themes | Decide in P6. |
@@ -224,12 +224,12 @@ which names Soprano as the case for them.
 
 | Gap | Package | Needed by | Workaround until released |
 |---|---|---|---|
-| Sendfile (`X-Accel-Redirect`, PHP 206 fallback) | http | P4 | **Upstreamed** (hydra#4, `Responder::file()` + `Sendfile`), unreleased. After the release: bind `Sendfile` with the two locations, swap `App\Http\Sendfile` for `Responder::file()`, delete it |
-| `Emitter` echoes the whole body (`echo $response->getBody()`), so a large file is read into memory | http | P4 | **Fixed upstream** (hydra#4: chunked emitter, `FileSlice`), unreleased. The 8 MiB range cap goes with `App\Http\Sendfile` |
-| HTTP client (PSR-18) | http-client | P3 | **Upstreamed** as the new `hydrakit/http-client` (hydra#2, on Packagist), unreleased. After the release: register its provider, swap `App\Http\Client\*` and `FakeHttpClient` for `ClientInterface` and `Testing\FakeClient` |
-| `hydrakit/nyholm` binds no `RequestFactoryInterface` (nor `UriFactoryInterface`), which any outgoing client needs | nyholm | P3 | **Fixed upstream** (hydra#1), unreleased. Delete the binding in `AppServiceProvider` after the release |
+| Sendfile (`X-Accel-Redirect`, PHP 206 fallback) | http | P4 | **Done in 0.33.** `Sendfile` is bound with the two locations; `StreamController` answers with `Responder::file()`. `App\Http\Sendfile` is gone |
+| `Emitter` echoes the whole body (`echo $response->getBody()`), so a large file is read into memory | http | P4 | **Done in 0.33** (chunked emitter, `FileSlice`). The 8 MiB range cap went with `App\Http\Sendfile` |
+| HTTP client (PSR-18) | http-client | P3 | **Done in 0.33**: `hydrakit/http-client`. `ClientInterface` is bound in `AppServiceProvider` (its User-Agent needs `AppConfig`); tests script `Testing\FakeClient` through `tests/Support/FakeHttp.php` |
+| `hydrakit/nyholm` binds no `RequestFactoryInterface` (nor `UriFactoryInterface`), which any outgoing client needs | nyholm | P3 | **Done in 0.33**; Soprano's own binding is deleted |
 | Long jobs with progress over SSE | queue/broadcast | P3 | Log-only progress |
-| Remember me | auth | P5 | **Upstreamed** (hydra#5, #7; skeleton app#4), unreleased. After the release: the sign_ins migration, `SignInRepository::remember()` and the prune rule, the login checkbox, `RememberMeMiddleware` |
+| Remember me | auth | P5 | **Done in 0.33**, merged in from the skeleton's v0.33.0 tag: the sign_ins migration, `SignInRepository::remember()` and the prune rule, the login checkbox, `RememberMeMiddleware` |
 | SQL helpers: `IN (?)` lists, row→entity, load related for ids | database | P1–P5 | Local helper, upstream when a 2nd repo wants it |
 | **MariaDB in tests**: integration tests run on SQLite. Soprano's MariaDB-only SQL is small: `RAND()`, `HOUR()`, `DAYOFWEEK`, `DATE_FORMAT`, `FIELD()`, 7 `REGEXP`. (No FULLTEXT: search is `LIKE`. Window functions work on SQLite.) | database / app testing | P5 | A `@group mariadb` suite run against the docker DB, or portable SQL where it costs nothing |
 | **Portable upsert**: MariaDB `ON DUPLICATE KEY` vs SQLite `ON CONFLICT`. The skeleton's delete-and-insert cascades away child rows, so library tables can't use it | database (SQL helper) | P2 | Find by hash, then insert or update |

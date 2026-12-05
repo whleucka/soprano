@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Library;
 
-use App\Http\Client\HttpClientInterface;
+use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 
 /**
@@ -23,7 +23,7 @@ final class MusicBrainz
     private static float $lastCall = 0.0;
 
     public function __construct(
-        private readonly HttpClientInterface $http,
+        private readonly ClientInterface $http,
         private readonly RequestFactoryInterface $requests,
         private readonly int $intervalUs = self::INTERVAL_US,
     ) {}

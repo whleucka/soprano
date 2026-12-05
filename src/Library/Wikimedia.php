@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Library;
 
-use App\Http\Client\HttpClientInterface;
+use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 
 /**
@@ -24,7 +24,7 @@ final class Wikimedia
     public const MAX_BYTES = 10 * 1024 * 1024;
 
     public function __construct(
-        private readonly HttpClientInterface $http,
+        private readonly ClientInterface $http,
         private readonly RequestFactoryInterface $requests,
     ) {}
 
