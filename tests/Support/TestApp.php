@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Support;
 
+use App\Config\LibraryConfig;
 use App\Entities\Role;
 use App\Providers\AppServiceProvider;
 use Hydra\Admin\AdminServiceProvider;
@@ -140,6 +141,14 @@ final class TestApp
         $container->instance(Maintenance::class, new Maintenance(
             sys_get_temp_dir() . '/hydra-app-maintenance-' . getmypid() . '-' . bin2hex(random_bytes(4)) . '.json',
         ));
+
+        // An empty library of its own. The default is /music, which in the
+        // php container is the real library: a scheduled tick on a multiple
+        // of five minutes would sync it into the test database. A test that
+        // wants tracks binds Fixtures/music itself.
+        $library = sys_get_temp_dir() . '/hydra-app-library-' . getmypid() . '-' . bin2hex(random_bytes(4));
+        mkdir($library);
+        $container->instance(LibraryConfig::class, new LibraryConfig($library));
 
         // The admin footer asks the release feed, and a suite must not.
         $container->instance(UpdateCheck::class, new UpdateCheck(new FakeReleaseFeed, new ArrayStore, '0.0.0'));
