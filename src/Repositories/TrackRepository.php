@@ -84,6 +84,102 @@ final class TrackRepository
         return $this->db->execute('DELETE FROM tracks WHERE id = ?', [$id]) > 0;
     }
 
+    /**
+     * Every track's hash with what sync compares a file against, in one
+     * query: a library of 50,000 tracks is a few megabytes here and saves
+     * 50,000 lookups.
+     *
+     * @return array<string, array{id: int, size: int, mtime: int}>
+     */
+    public function index(): array
+    {
+        $index = [];
+
+        foreach ($this->db->select('SELECT id, hash, file_size, file_mtime FROM tracks') as $row) {
+            $index[(string) $row['hash']] = [
+                'id' => (int) $row['id'],
+                'size' => (int) $row['file_size'],
+                'mtime' => (int) $row['file_mtime'],
+            ];
+        }
+
+        return $index;
+    }
+
+    /**
+     * Rewrites a track in place, so its id, and the plays, likes and
+     * playlists that point at it, are kept. The hash is not a column here:
+     * a different path is a different track.
+     */
+    public function update(int $id, Track $track): void
+    {
+        $columns = array_values(array_diff(self::COLUMNS, ['hash']));
+
+        $this->db->execute(
+            sprintf(
+                'UPDATE tracks SET %s, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+                implode(', ', array_map(static fn (string $c): string => "{$c} = ?", $columns)),
+            ),
+            [
+                $track->albumId,
+                $track->artistId,
+                $track->path,
+                $track->fileSize,
+                $track->fileMtime,
+                $track->mimeType,
+                $track->title,
+                $track->discNumber,
+                $track->trackNumber,
+                $track->lengthMs,
+                $track->bitrate,
+                $track->genre,
+                $track->year,
+                $track->replaygainGain,
+                $track->replaygainPeak,
+                $id,
+            ],
+        );
+    }
+
+    /**
+     * Deletes by hash, in chunks so the bound list stays under every
+     * driver's placeholder limit. Lyrics, features, plays, likes and
+     * playlist entries go with them.
+     *
+     * @param list<string> $hashes
+     */
+    public function deleteByHashes(array $hashes): int
+    {
+        $deleted = 0;
+
+        foreach (array_chunk($hashes, 500) as $chunk) {
+            $deleted += $this->db->execute(
+                sprintf('DELETE FROM tracks WHERE hash IN (%s)', implode(', ', array_fill(0, count($chunk), '?'))),
+                $chunk,
+            );
+        }
+
+        return $deleted;
+    }
+
+    /**
+     * The album's files, relative to the library root, in playing order: where
+     * its cover is looked for. A missing disc number is disc 1, so it does not
+     * sort ahead of a track that has one.
+     *
+     * @return list<string>
+     */
+    public function pathsOfAlbum(int $albumId): array
+    {
+        $rows = $this->db->select(
+            'SELECT path FROM tracks WHERE album_id = ?
+             ORDER BY COALESCE(disc_number, 1), COALESCE(track_number, 0), id',
+            [$albumId],
+        );
+
+        return array_map(static fn (array $row): string => (string) $row['path'], $rows);
+    }
+
     /** @param 'id'|'hash' $column */
     private function one(string $column, int|string $value): ?Track
     {

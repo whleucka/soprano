@@ -6,7 +6,7 @@ namespace App\Providers;
 
 use App\Admin\Actions\FlushCache;
 use App\Admin\Modules\{AccessModule, ActivityModule, AuditModule, DashboardModule, FailedJobsModule, FilesModule, JobsModule, LogsModule, MailModule, RateLimitsModule, ScheduledRunsModule, SchedulerModule, SessionsModule, SettingsModule, SystemHealthModule, UsersModule};
-use App\Config\{AppConfig, CspConfig, DbConfig, LogConfig, RouteConfig};
+use App\Config\{AppConfig, CspConfig, DbConfig, LibraryConfig, LogConfig, RouteConfig};
 use App\Controllers\Api\MeController;
 use App\Controllers\StreamTokenController;
 use App\Controllers\{AdminController, AuthController, EmailChangeController, EmailVerificationController, HomeController, PasswordResetController, TwoFactorChallengeController};
@@ -21,6 +21,7 @@ use App\Repositories\{ActivityRepository, ApiTokenRepository, AuditRepository, L
 use App\Tasks\PruneLockouts;
 use App\Tasks\PruneNotifications;
 use App\Tasks\PruneSentMail;
+use App\Tasks\SyncLibrary;
 use App\Tasks\PruneSignIns;
 use App\View\{Avatars, ThemeResolver, Themes, TimezoneResolver, Timezones, VerificationBanner};
 use Hydra\Admin\AdminServiceProvider;
@@ -218,6 +219,10 @@ final class AppServiceProvider extends ServiceProvider
 
         $container->singleton(LogConfig::class, function () use ($container) {
             return LogConfig::fromEnvironment($container->get(Environment::class));
+        });
+
+        $container->singleton(LibraryConfig::class, function () use ($container) {
+            return LibraryConfig::fromEnvironment($container->get(Environment::class));
         });
 
         $container->singleton(DbConfig::class, function () use ($container) {
@@ -607,6 +612,9 @@ final class AppServiceProvider extends ServiceProvider
         $schedule->run(PruneSentMail::class)->dailyAt('03:20');
         $schedule->run(PruneNotifications::class)->dailyAt('03:30');
         $schedule->drain(Worker::class)->everyMinute()->for(5);
+        // A first import of a large library takes far longer than five
+        // minutes; the lock holds the next ticks off, and warnAfter says so.
+        $schedule->run(SyncLibrary::class)->cron('*/5 * * * *')->warnAfter(60);
 
         // Who may listen to what: a topic registered nowhere is heard by
         // nobody. `demo` is the home page's example; any signed-in user.

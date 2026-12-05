@@ -76,6 +76,47 @@ final class AlbumRepository
         return $this->db->execute('DELETE FROM albums WHERE id = ?', [$id]) > 0;
     }
 
+    /**
+     * Ids and current covers, of every album or of those with none.
+     *
+     * @return list<array{id: int, cover: ?string}>
+     */
+    public function covers(bool $missingOnly): array
+    {
+        $rows = $this->db->select(
+            'SELECT id, cover FROM albums' . ($missingOnly ? ' WHERE cover IS NULL' : '') . ' ORDER BY id',
+        );
+
+        return array_map(
+            static fn (array $row): array => ['id' => (int) $row['id'], 'cover' => $row['cover'] === null ? null : (string) $row['cover']],
+            $rows,
+        );
+    }
+
+    public function setCover(int $id, ?string $cover, ?string $dominantColor): void
+    {
+        $this->db->execute(
+            'UPDATE albums SET cover = ?, dominant_color = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+            [$cover, $dominantColor, $id],
+        );
+    }
+
+    /**
+     * Deletes the albums no track belongs to any more, and returns their
+     * covers' keys: the files are the caller's to delete, after the rows are.
+     *
+     * @return list<string>
+     */
+    public function pruneEmpty(): array
+    {
+        $empty = 'FROM albums WHERE NOT EXISTS (SELECT 1 FROM tracks WHERE tracks.album_id = albums.id)';
+        $covers = $this->db->select("SELECT cover {$empty} AND cover IS NOT NULL");
+
+        $this->db->execute("DELETE {$empty}");
+
+        return array_map(static fn (array $row): string => (string) $row['cover'], $covers);
+    }
+
     /** @param 'id'|'hash' $column */
     private function one(string $column, int|string $value): ?Album
     {

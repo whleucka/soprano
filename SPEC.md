@@ -166,7 +166,7 @@ Order is chosen so the riskiest, most data-shaped work is proved first.
   `make:repository`.
 - **Exit:** migrate on empty DB; repository tests pass on sqlite.
 
-### P2 — Library sync  ← *first real milestone*
+### P2 — Library sync ✅ 2026-12-05 (`specs/p2-sync.md`)
 - Port `SyncService` + `CoverArtService` as plain services; `./hydra
   soprano:sync` command and a scheduled task.
 - Keep the Echo behaviour that is earned: Various Artists / track artist
@@ -266,7 +266,7 @@ Add to this table as gaps appear; link the hydra PR when one exists.
 - [x] Project folder from skeleton v0.32, `upstream` remote (fetch only)
 - [x] P0 Bootstrap
 - [x] P1 Schema
-- [ ] P2 Library sync
+- [x] P2 Library sync
 - [ ] P3 Enrichment
 - [ ] P4 Streaming + player API
 - [ ] P5 Controllers

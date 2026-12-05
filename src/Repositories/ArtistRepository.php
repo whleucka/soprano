@@ -69,6 +69,16 @@ final class ArtistRepository
         return $this->db->execute('DELETE FROM artists WHERE id = ?', [$id]) > 0;
     }
 
+    /** Deletes the artists no album is by and no track is performed by. */
+    public function pruneUnused(): int
+    {
+        return $this->db->execute(
+            'DELETE FROM artists
+             WHERE NOT EXISTS (SELECT 1 FROM albums WHERE albums.artist_id = artists.id)
+               AND NOT EXISTS (SELECT 1 FROM tracks WHERE tracks.artist_id = artists.id)',
+        );
+    }
+
     /** @param 'id'|'hash' $column */
     private function one(string $column, int|string $value): ?Artist
     {
