@@ -21,5 +21,7 @@ final readonly class Stream
         public float $clientGain,
         /** True when the track wants an Opus encode it does not have yet. */
         public bool $encodePending = false,
+        /** The encode wanted is a data saver one, of a lossy track. */
+        public bool $shrink = false,
     ) {}
 }

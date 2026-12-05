@@ -46,7 +46,7 @@ final class NowPlaying
         }
 
         if ($stream->encodePending) {
-            $this->queue->push(EncodeTrack::class, ['track' => $track->id]);
+            $this->queue->push(EncodeTrack::class, ['track' => $track->id] + ($stream->shrink ? ['shrink' => true] : []));
         }
 
         $source = $source !== null && preg_match(self::SOURCE, $source) === 1 ? $source : null;

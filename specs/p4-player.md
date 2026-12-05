@@ -1,6 +1,6 @@
 # P4 — Streaming and the player API
 
-Parent: `SPEC.md` §6. Status: **in progress**, 2026-12-05.
+Parent: `SPEC.md` §6. Status: **done**, 2026-12-05.
 
 ## Decisions (2026-12-05)
 
@@ -21,7 +21,7 @@ Parent: `SPEC.md` §6. Status: **in progress**, 2026-12-05.
 | P4a | Stream endpoint: Sendfile, the Opus-or-source choice, the gain | ✅ |
 | P4b | Now playing and play logging (start, finish, skip) | ✅ |
 | P4c | The queue: play album/artist/track, next/prev, shuffle, repeat | ✅ |
-| P4d | Podcast progress, the client playback log, data saver | |
+| P4d | Podcast progress, the client playback log, data saver | ✅ |
 
 ## P4a — Stream ✅
 
@@ -140,4 +140,53 @@ Parent: `SPEC.md` §6. Status: **in progress**, 2026-12-05.
     same answer and no extra play.
   - With shuffle on, the next track was the one `queue.next` had named.
   - The plays logged 186 s completed, and 3 s skipped.
+
+## P4d — Data saver, podcast progress, the playback log ✅
+
+- **Data saver** (the `data_saver` preference, `"1"` for on):
+  - It shrinks a lossy file when the file is at least 1.3 times the size of
+    its 128k encode. Size is measured from the file, not its tagged bitrate,
+    which VBR files misstate.
+  - The first play streams the source and queues `EncodeTrack` with
+    `shrink`, which records the encode with `needed = 0` and its size.
+  - Like Echo, whether the listener is entitled to the encode is decided
+    before the cache is looked at, so a lossy track's encode never reaches
+    a listener without data saver.
+  - Turning encodes off (`transcode = "0"`) outranks it.
+  - A shrunk encode with an older gain is kept, and the player makes up the
+    difference: a third lossy generation is worse than a gain correction.
+  - A retag clears the shrunk encode, as it clears any other.
+- **Podcast progress** (`PodcastProgressRepository`, Echo's rules):
+  - `touch` makes or refreshes an episode's row when it starts and answers
+    where to resume.
+  - Position reports only update a row, so a dismissed episode stays
+    dismissed.
+  - The last 30 seconds or 5% (whichever is longer) count as finished, and
+    the row goes.
+  - Continue listening starts at 30 seconds in.
+  - Routes: `POST /player/podcast/progress` and `/player/podcast/dismiss`.
+    Starting an episode needs ListenNotes, which comes in P5.
+- **The playback log:**
+  - `POST /player/log` takes the player's media and page events: a closed
+    list of 26, with clamped numbers, a checked hash and a cleaned note. It
+    always answers 204.
+  - It is sent with `sendBeacon()`, so the CSRF token rides in the form as
+    `_token`.
+  - Lines go to the app log, carrying the request id whose access line has
+    the IP and user agent. Echo copied both into every line, in a log of its
+    own.
+- **Real run:**
+  - A 327 kbps MP3 (3.1 MB, 75 s) first played from source at −6.36 dB,
+    with a shrink encode queued. The worker made a 1.28 MB Opus, and the
+    next play was the Opus at gain 0.
+  - A `stalled` event landed in the log with its request id, and with only
+    the fields allowed.
+
+## P4 exit
+
+The routes have integration tests (`StreamFlowTest`, `PlayerFlowTest`,
+`PlayQueueFlowTest`, `PlayerDiagnosticsFlowTest`), and a ranged request
+through nginx is a 206. Still open in SPEC §7: the app-wide 120/min rate
+limit against a player's requests. It is to be decided with real traffic,
+once P6 gives the player a page.
 

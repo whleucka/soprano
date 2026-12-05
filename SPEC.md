@@ -183,7 +183,7 @@ Order is chosen so the riskiest, most data-shaped work is proved first.
 - **Needs:** HTTP client, long jobs with progress (§7).
 - **Exit:** a fresh library fully enriched with no cron scripts.
 
-### P4 — Streaming + player API (in progress: `specs/p4-player.md`; P4a stream ✅, P4b plays ✅, P4c queue ✅)
+### P4 — Streaming + player API ✅ 2026-12-05 (`specs/p4-player.md`)
 - Stream endpoint (original or transcoded), Range support, play logging,
   next/prev/queue, replay gain, podcast progress.
 - **Needs:** sendfile (§7).
@@ -271,7 +271,7 @@ Add to this table as gaps appear; link the hydra PR when one exists.
 - [x] P1 Schema
 - [x] P2 Library sync
 - [x] P3 Enrichment
-- [ ] P4 Streaming + player API
+- [x] P4 Streaming + player API
 - [ ] P5 Controllers
 - [ ] P6 Frontend
 - [ ] P7 Admin

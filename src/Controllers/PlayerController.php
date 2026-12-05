@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Player\ClientLog;
 use App\Player\Outgoing;
 use App\Player\Player;
 use App\Repositories\AlbumRepository;
 use App\Repositories\ArtistRepository;
+use App\Repositories\PodcastProgressRepository;
 use App\Repositories\TrackPlayRepository;
 use App\Repositories\TrackRepository;
 use Hydra\Auth\AuthenticateMiddleware;
@@ -41,6 +43,8 @@ final class PlayerController extends Controller
         private readonly AlbumRepository $albums,
         private readonly ArtistRepository $artists,
         private readonly TrackPlayRepository $plays,
+        private readonly PodcastProgressRepository $podcasts,
+        private readonly ClientLog $clientLog,
         private readonly GuardInterface $guard,
     ) {
         parent::__construct($respond, $view);
@@ -168,6 +172,52 @@ final class PlayerController extends Controller
         if (!$found) {
             throw new NotFoundException('There is no such play of yours.');
         }
+
+        return $this->respond->noContent();
+    }
+
+    /**
+     * Where the player is in a podcast episode, every 15 seconds or so and
+     * when the page is hidden. Only an episode started here is recorded; the
+     * route to start one comes with podcasts, in P5.
+     */
+    #[Route('/podcast/progress', methods: ['POST'])]
+    public function podcastProgress(Request $request): Response
+    {
+        $episode = (string) self::field($request, 'episode');
+        $duration = self::field($request, 'duration');
+
+        if (self::isHash($episode)) {
+            $this->podcasts->save($this->userId(), $episode, (int) self::field($request, 'position'), $duration === null ? null : (int) $duration);
+        }
+
+        return $this->respond->noContent();
+    }
+
+    /** Takes an episode out of Continue listening. */
+    #[Route('/podcast/dismiss', methods: ['POST'])]
+    public function podcastDismiss(Request $request): Response
+    {
+        $episode = (string) self::field($request, 'episode');
+
+        if (self::isHash($episode)) {
+            $this->podcasts->dismiss($this->userId(), $episode);
+        }
+
+        return $this->respond->noContent();
+    }
+
+    /**
+     * A playback event from the player (see ClientLog). Sent with
+     * navigator.sendBeacon(), which can set no header, so the CSRF token
+     * rides in the form as `_token`. Always 204: the player does nothing
+     * with an answer.
+     */
+    #[Route('/log', methods: ['POST'])]
+    public function log(Request $request): Response
+    {
+        $body = $request->getParsedBody();
+        $this->clientLog->record($this->userId(), is_array($body) ? $body : []);
 
         return $this->respond->noContent();
     }

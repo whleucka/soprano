@@ -46,6 +46,7 @@ final class PlaybackTest extends TestCase
             $this->transcodes,
             new Transcoder(new TranscodeConfig($this->cache)),
             new PreferenceRepository($db),
+            new TranscodeConfig($this->cache, '128k'),
         );
 
         $this->pdo->exec("INSERT INTO users (id, username, email, password_hash) VALUES (1, 'u', 'u@example.com', 'x')");
@@ -118,6 +119,46 @@ final class PlaybackTest extends TestCase
         $this->transcodes->record(1, false, $track->fileMtime, null, null);
 
         $this->assertFalse($this->choose()->encodePending);
+    }
+
+    public function test_data_saver_shrinks_a_big_lossy_file_and_only_for_its_listener(): void
+    {
+        // A 320k MP3 of 100 s: 4 MB against an encode of 1.6 MB.
+        $this->pdo->exec("UPDATE tracks SET mime_type = 'audio/mpeg', file_size = 4000000, length_ms = 100000");
+        $track = $this->tracks->find(1);
+        $this->assertNotNull($track);
+        $this->transcodes->record(1, false, $track->fileMtime, null, null);
+        $prefs = new PreferenceRepository(new PdoConnection($this->pdo));
+        $prefs->set(1, Playback::DATA_SAVER, '1');
+
+        $before = $this->choose();
+        $this->assertSame(Stream::SOURCE, $before->variant);
+        $this->assertTrue($before->encodePending);
+        $this->assertTrue($before->shrink);
+
+        file_put_contents("{$this->cache}/{$track->hash}.opus", 'opus');
+        $this->transcodes->record(1, false, $track->fileMtime, -7.5, 4);
+        $this->assertSame(Stream::OPUS, $this->choose()->variant);
+
+        $prefs->set(1, Playback::DATA_SAVER, '0');
+        $without = $this->choose();
+        $this->assertSame(Stream::SOURCE, $without->variant, 'the encode is not for anyone else');
+        $this->assertFalse($without->encodePending);
+    }
+
+    public function test_data_saver_leaves_a_small_lossy_file_alone(): void
+    {
+        // A 96k MP3 of 100 s is already smaller than a 128k encode.
+        $this->pdo->exec("UPDATE tracks SET mime_type = 'audio/mpeg', file_size = 1200000, length_ms = 100000");
+        $track = $this->tracks->find(1);
+        $this->assertNotNull($track);
+        $this->transcodes->record(1, false, $track->fileMtime, null, null);
+        (new PreferenceRepository(new PdoConnection($this->pdo)))->set(1, Playback::DATA_SAVER, '1');
+
+        $stream = $this->choose();
+        $this->assertSame(Stream::SOURCE, $stream->variant);
+        $this->assertFalse($stream->encodePending);
+        $this->assertFalse($this->playback->worthShrinking($track));
     }
 
     private function choose(): Stream

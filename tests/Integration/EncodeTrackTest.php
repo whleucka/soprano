@@ -87,6 +87,25 @@ final class EncodeTrackTest extends TestCase
         $this->assertSame([1], $this->transcodes->due(10));
     }
 
+    public function test_shrink_encodes_a_lossy_track_without_calling_it_needed(): void
+    {
+        $this->job()->handle(['track' => 2]);
+        $this->job()->handle(['track' => 2, 'shrink' => true]);
+
+        $this->assertFileExists($this->transcoder->file('mp3'));
+        $state = $this->transcodes->find(2);
+        $this->assertFalse($state['needed'] ?? null);
+        $this->assertNotNull($state['bytes'] ?? null);
+        $this->assertSame([1], $this->transcodes->due(10), 'a shrunk encode is not the nightly run\'s to redo');
+
+        $this->job()->handle(['track' => 2]);
+        $this->assertFileExists($this->transcoder->file('mp3'), 'a plain check of the same file keeps it');
+
+        $this->pdo->exec('UPDATE tracks SET file_mtime = file_mtime + 1 WHERE id = 2');
+        $this->job()->handle(['track' => 2]);
+        $this->assertFileDoesNotExist($this->transcoder->file('mp3'), 'a retag clears it');
+    }
+
     public function test_a_gain_learned_after_the_encode_makes_it_due_again(): void
     {
         $this->job()->handle(['track' => 1]);
