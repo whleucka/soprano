@@ -224,17 +224,17 @@ which names Soprano as the case for them.
 
 | Gap | Package | Needed by | Workaround until released |
 |---|---|---|---|
-| Sendfile (`X-Accel-Redirect`, PHP 206 fallback) | http | P4 | **In use:** `App\Http\Sendfile`, shaped as a Responder method; propose upstream after P4 |
-| `Emitter` echoes the whole body (`echo $response->getBody()`), so a large file is read into memory | http | P4 | Sendfile's PHP fallback reads at most 8 MiB per range; nginx sends the rest |
-| HTTP client (PSR-18) | new | P3 | **In use:** `App\Http\Client\HttpClientInterface` (PSR-18's shape) + `CurlHttpClient`. Becomes `implements ClientInterface` when one lands |
-| `hydrakit/nyholm` binds no `RequestFactoryInterface` (nor `UriFactoryInterface`), which any outgoing client needs | nyholm | P3 | Bound in `AppServiceProvider` |
+| Sendfile (`X-Accel-Redirect`, PHP 206 fallback) | http | P4 | **Upstreamed** (hydra#4, `Responder::file()` + `Sendfile`), unreleased. After the release: bind `Sendfile` with the two locations, swap `App\Http\Sendfile` for `Responder::file()`, delete it |
+| `Emitter` echoes the whole body (`echo $response->getBody()`), so a large file is read into memory | http | P4 | **Fixed upstream** (hydra#4: chunked emitter, `FileSlice`), unreleased. The 8 MiB range cap goes with `App\Http\Sendfile` |
+| HTTP client (PSR-18) | http-client | P3 | **Upstreamed** as the new `hydrakit/http-client` (hydra#2, on Packagist), unreleased. After the release: register its provider, swap `App\Http\Client\*` and `FakeHttpClient` for `ClientInterface` and `Testing\FakeClient` |
+| `hydrakit/nyholm` binds no `RequestFactoryInterface` (nor `UriFactoryInterface`), which any outgoing client needs | nyholm | P3 | **Fixed upstream** (hydra#1), unreleased. Delete the binding in `AppServiceProvider` after the release |
 | Long jobs with progress over SSE | queue/broadcast | P3 | Log-only progress |
-| Remember me | auth | P5 | **Being built upstream** (§9.6), before P5 |
+| Remember me | auth | P5 | **Upstreamed** (hydra#5, #7; skeleton app#4), unreleased. After the release: the sign_ins migration, `SignInRepository::remember()` and the prune rule, the login checkbox, `RememberMeMiddleware` |
 | SQL helpers: `IN (?)` lists, row→entity, load related for ids | database | P1–P5 | Local helper, upstream when a 2nd repo wants it |
 | **MariaDB in tests**: integration tests run on SQLite. Soprano's MariaDB-only SQL is small: `RAND()`, `HOUR()`, `DAYOFWEEK`, `DATE_FORMAT`, `FIELD()`, 7 `REGEXP`. (No FULLTEXT: search is `LIKE`. Window functions work on SQLite.) | database / app testing | P5 | A `@group mariadb` suite run against the docker DB, or portable SQL where it costs nothing |
 | **Portable upsert**: MariaDB `ON DUPLICATE KEY` vs SQLite `ON CONFLICT`. The skeleton's delete-and-insert cascades away child rows, so library tables can't use it | database (SQL helper) | P2 | Find by hash, then insert or update |
-| **`make:entity` / `make:repository` read `hash` as a secret** (`Column::isSecret` matches `^hash$`), so a public route handle is left out | app skeleton | P1 | Add it by hand (done for artists, albums, tracks) |
-| **`make:entity` leaves out `id`**, but `find()` returns the entity, so a read can't link to the row. The skeleton's own `User` has `int $id` | app skeleton | P1 | `?int $id = null` added by hand |
+| **`make:entity` / `make:repository` read `hash` as a secret**, so a public route handle is left out | app skeleton | P1 | **Won't fix:** the skeleton's own `two_factor_recovery_codes.hash` is a secret, so `^hash$` is right. Added by hand, as the generator reports |
+| **`make:entity` leaves out `id`**, but `find()` returns the entity | app skeleton | P1 | **Fixed upstream** (app#3: `?int $id = null`, last) |
 | **`./hydra make:*` writes root-owned files** (it runs inside the container as root) | app skeleton | P1 | `./bin/exec chown` afterwards |
 | Scheduled-run events (live Runs list) | scheduler | P7 | none needed |
 | Skeleton lock carries `symfony/filesystem` and `symfony/yaml` with open advisories (`composer audit`) | app skeleton | — | bump in the skeleton, then merge the tag |
