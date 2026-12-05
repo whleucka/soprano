@@ -229,7 +229,7 @@ which names Soprano as the case for them.
 | HTTP client (PSR-18) | new | P3 | **In use:** `App\Http\Client\HttpClientInterface` (PSR-18's shape) + `CurlHttpClient`. Becomes `implements ClientInterface` when one lands |
 | `hydrakit/nyholm` binds no `RequestFactoryInterface` (nor `UriFactoryInterface`), which any outgoing client needs | nyholm | P3 | Bound in `AppServiceProvider` |
 | Long jobs with progress over SSE | queue/broadcast | P3 | Log-only progress |
-| Remember me | auth | P5 | Longer session lifetime |
+| Remember me | auth | P5 | **Being built upstream** (§9.6), before P5 |
 | SQL helpers: `IN (?)` lists, row→entity, load related for ids | database | P1–P5 | Local helper, upstream when a 2nd repo wants it |
 | **MariaDB in tests**: integration tests run on SQLite. Soprano's MariaDB-only SQL is small: `RAND()`, `HOUR()`, `DAYOFWEEK`, `DATE_FORMAT`, `FIELD()`, 7 `REGEXP`. (No FULLTEXT: search is `LIKE`. Window functions work on SQLite.) | database / app testing | P5 | A `@group mariadb` suite run against the docker DB, or portable SQL where it costs nothing |
 | **Portable upsert**: MariaDB `ON DUPLICATE KEY` vs SQLite `ON CONFLICT`. The skeleton's delete-and-insert cascades away child rows, so library tables can't use it | database (SQL helper) | P2 | Find by hash, then insert or update |
@@ -258,11 +258,25 @@ Add to this table as gaps appear; link the hydra PR when one exists.
 ## 9. Open questions
 
 1. ~~Repo~~ — decided: `hydra` branch on `whleucka/soprano`.
-2. **Frontend:** keep Bootstrap, or move fully to Hydra's CSS + themes?
+2. ~~Frontend~~ — decided 2026-12-05: **keep Bootstrap for now.** P5's
+   pages are written on Bootstrap. Moving to Hydra's CSS and themes can be
+   revisited in P6.
 3. **Schema freedom:** how far to rework tables in P1 vs. keep shapes close
    to make P8 trivial?
 4. **Hosting:** same box as old Soprano during the parallel run? (RAM for two
    MariaDB + Redis stacks, shared transcode cache.)
+
+5. ~~Search~~ — decided 2026-12-05: **`LIKE` on normalised title, artist
+   and album**, portable and tested on SQLite. FULLTEXT only if it proves
+   slow on the real library in P8.
+6. ~~Upstream pass~~ — decided 2026-12-05: between P4 and P5, send the
+   proven pieces to Hydra, **one branch and PR per block**:
+   - nyholm's missing PSR-17 bindings, and sendfile in `hydrakit/http`.
+   - The HTTP client, as a **new `hydrakit/http-client` package**. The
+     mirror repo and Packagist entry are the owner's to create.
+   - **Remember me** in `hydrakit/auth`, built properly rather than worked
+     around, since Soprano's listeners need it.
+   - The skeleton's generator fixes (`hash`, `id`).
 
 ## Progress
 
