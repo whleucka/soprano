@@ -20,7 +20,7 @@ Parent: `SPEC.md` §6. Status: **in progress**, 2026-12-05.
 |---|---|---|
 | P4a | Stream endpoint: Sendfile, the Opus-or-source choice, the gain | ✅ |
 | P4b | Now playing and play logging (start, finish, skip) | ✅ |
-| P4c | The queue: play album/artist/track, next/prev, shuffle, repeat | |
+| P4c | The queue: play album/artist/track, next/prev, shuffle, repeat | ✅ |
 | P4d | Podcast progress, the client playback log, data saver | |
 
 ## P4a — Stream ✅
@@ -91,4 +91,53 @@ Parent: `SPEC.md` §6. Status: **in progress**, 2026-12-05.
     `src` streams a 206.
   - Progress at 42 s of 267 s logged a skip, and a POST without the token is
     a 403.
+
+## P4c — The queue ✅
+
+- `App\Player\Queue` is Echo's `PlaylistService` as an immutable value
+  over track ids, with its rules intact:
+  - Repeat applies only to a natural end: `one` replays, `all` wraps, `off`
+    stops. Pressing next or prev always moves, and wraps.
+  - Shuffle is a walk dealt with the current track first, so prev is real
+    history.
+  - Jumping re-deals the walk.
+  - A track from outside the queue goes in after the current one.
+  - Adding, play-next and removing keep the walk pointing at the same
+    tracks, and a walk that no longer fits is dealt again.
+  - It is unit-tested without a session.
+- `PlayerSession` keeps it in the session, and a first queue takes the
+  `default_shuffle` and `default_repeat` preferences. `Player` runs each move:
+  close the outgoing play, move the queue, start the next play, answer with
+  the state.
+- Routes, all under `/player`:
+  - `GET` `/player` and `/player/queue` (which adds the cards).
+  - `POST` `play/{hash}`, `play/album/{hash}` (`index`) and
+    `play/artist/{hash}`.
+  - `POST` `next` (`auto`), `prev` and `jump` (`index`).
+  - `POST` `queue/add` (`track`, `next`), `queue/remove`, `shuffle` and
+    `repeat`.
+  - A move carries `from`, `position` and `duration`, which close the play
+    being left.
+- The state carries `queue.next` with its stream and gain, so the player can
+  buffer the next track; Echo's `next_src` and `has_next`.
+- **Changed from Echo:**
+  - **Retries:** a retried end of track is recognised by its play id, not
+    by the hash within eight seconds, so repeat-one on a short track can
+    never be mistaken for a retry.
+  - **Album order:** an album plays disc by disc; Echo sorted by track
+    number alone, which interleaved the discs of a double album.
+  - **Artist order:** albums come oldest first, and include tracks the
+    artist performs on others' albums; Echo ordered albums by hash.
+  - **The session** holds ids, not whole track rows.
+  - **A track gone from the library** when the queue reaches it is logged,
+    and nothing plays.
+- **Left for P5,** each a `replace()` with a different list: radio, stations,
+  playlists, liked, search results, collections, Wrapped, and the liked
+  queue's mirroring of likes.
+- **Real run:**
+  - *Crown in the Grave* started at track 1, as Opus.
+  - A natural end moved to track 2, and the same end sent again got the
+    same answer and no extra play.
+  - With shuffle on, the next track was the one `queue.next` had named.
+  - The plays logged 186 s completed, and 3 s skipped.
 

@@ -183,7 +183,7 @@ Order is chosen so the riskiest, most data-shaped work is proved first.
 - **Needs:** HTTP client, long jobs with progress (§7).
 - **Exit:** a fresh library fully enriched with no cron scripts.
 
-### P4 — Streaming + player API (in progress: `specs/p4-player.md`; P4a stream ✅, P4b plays ✅)
+### P4 — Streaming + player API (in progress: `specs/p4-player.md`; P4a stream ✅, P4b plays ✅, P4c queue ✅)
 - Stream endpoint (original or transcoded), Range support, play logging,
   next/prev/queue, replay gain, podcast progress.
 - **Needs:** sendfile (§7).

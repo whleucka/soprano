@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Player\NowPlaying;
+use App\Player\Outgoing;
+use App\Player\Player;
+use App\Repositories\AlbumRepository;
+use App\Repositories\ArtistRepository;
 use App\Repositories\TrackPlayRepository;
 use App\Repositories\TrackRepository;
 use Hydra\Auth\AuthenticateMiddleware;
@@ -18,9 +21,14 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
 /**
- * The player's API, in JSON. Every write is a POST, CSRF token included:
- * Echo used GET so a long session could not lose its telemetry to a rotated
- * token, and Hydra's token lasts the session.
+ * The player's API, in JSON. Every move answers with the player's state:
+ * `now` (the track playing, its play id and its stream) and `queue` (the
+ * position, shuffle, repeat, and the next track's stream to buffer).
+ *
+ * Every write is a POST with the CSRF token. Echo used GETs so a long session
+ * could not lose its telemetry to a rotated token, and Hydra's token lasts
+ * the session. A move carries the play it leaves (`from`, `position`,
+ * `duration` in ms), which closes that play.
  */
 #[RouteGroup(prefix: '/player', middleware: [AuthenticateMiddleware::class])]
 final class PlayerController extends Controller
@@ -28,35 +36,122 @@ final class PlayerController extends Controller
     public function __construct(
         Responder $respond,
         ViewInterface $view,
+        private readonly Player $player,
         private readonly TrackRepository $tracks,
+        private readonly AlbumRepository $albums,
+        private readonly ArtistRepository $artists,
         private readonly TrackPlayRepository $plays,
-        private readonly NowPlaying $nowPlaying,
         private readonly GuardInterface $guard,
     ) {
         parent::__construct($respond, $view);
     }
 
-    /**
-     * Starts a track: logs the play, and answers with what to show and the
-     * stream to fetch. `source` says where the play came from.
-     */
+    #[Route('')]
+    public function state(): Response
+    {
+        return $this->respond->json($this->player->state($this->userId()));
+    }
+
+    /** The queue, track by track, with the state. */
+    #[Route('/queue')]
+    public function queue(): Response
+    {
+        return $this->respond->json([...$this->player->state($this->userId()), 'tracks' => $this->player->tracks($this->userId())]);
+    }
+
+    /** One track from outside the queue. `source` says where it came from. */
     #[Route('/play/{hash}', methods: ['POST'])]
     public function play(Request $request, string $hash): Response
     {
-        $track = preg_match('/^[0-9a-f]{32}$/', $hash) === 1 ? $this->tracks->findByHash($hash) : null;
-        $now = $track === null ? null : $this->nowPlaying->start($track, $this->userId(), self::field($request, 'source'));
+        $track = $this->trackOrFail($hash);
 
-        if ($now === null) {
-            throw new NotFoundException('There is no such track in the library.');
-        }
+        return $this->respond->json($this->player->playOne($this->userId(), (int) $track->id, self::field($request, 'source'), self::outgoing($request)));
+    }
 
-        return $this->respond->json($now);
+    /** An album from the top, or from `index`. */
+    #[Route('/play/album/{hash}', methods: ['POST'])]
+    public function playAlbum(Request $request, string $hash): Response
+    {
+        $album = self::isHash($hash) ? $this->albums->findByHash($hash) : null;
+        $state = $album?->id === null ? null : $this->player->playList(
+            $this->userId(),
+            $this->tracks->idsOfAlbum($album->id),
+            (int) self::field($request, 'index'),
+            'album',
+            self::outgoing($request),
+        );
+
+        return $state === null ? throw new NotFoundException('There is no such album, or it has no tracks.') : $this->respond->json($state);
+    }
+
+    /** Everything by an artist, album by album. */
+    #[Route('/play/artist/{hash}', methods: ['POST'])]
+    public function playArtist(Request $request, string $hash): Response
+    {
+        $artist = self::isHash($hash) ? $this->artists->findByHash($hash) : null;
+        $state = $artist?->id === null ? null : $this->player->playList(
+            $this->userId(),
+            $this->tracks->idsOfArtist($artist->id),
+            0,
+            'artist',
+            self::outgoing($request),
+        );
+
+        return $state === null ? throw new NotFoundException('There is no such artist, or they have no tracks.') : $this->respond->json($state);
+    }
+
+    /** `auto` marks a natural end of track, where the repeat mode decides. */
+    #[Route('/next', methods: ['POST'])]
+    public function next(Request $request): Response
+    {
+        return $this->respond->json($this->player->move($this->userId(), true, self::flag($request, 'auto'), self::outgoing($request)));
+    }
+
+    #[Route('/prev', methods: ['POST'])]
+    public function prev(Request $request): Response
+    {
+        return $this->respond->json($this->player->move($this->userId(), false, false, self::outgoing($request)));
+    }
+
+    /** Plays the queue's track at `index`. */
+    #[Route('/jump', methods: ['POST'])]
+    public function jump(Request $request): Response
+    {
+        return $this->respond->json($this->player->jump($this->userId(), (int) self::field($request, 'index'), self::outgoing($request)));
+    }
+
+    /** `track` at the end of the queue, or after the current one with `next`. */
+    #[Route('/queue/add', methods: ['POST'])]
+    public function add(Request $request): Response
+    {
+        $track = $this->trackOrFail((string) self::field($request, 'track'));
+
+        return $this->respond->json($this->player->add($this->userId(), (int) $track->id, self::flag($request, 'next')));
+    }
+
+    #[Route('/queue/remove', methods: ['POST'])]
+    public function remove(Request $request): Response
+    {
+        $track = $this->trackOrFail((string) self::field($request, 'track'));
+
+        return $this->respond->json($this->player->remove($this->userId(), (int) $track->id));
+    }
+
+    #[Route('/shuffle', methods: ['POST'])]
+    public function shuffle(): Response
+    {
+        return $this->respond->json($this->player->toggleShuffle($this->userId()));
+    }
+
+    #[Route('/repeat', methods: ['POST'])]
+    public function repeat(): Response
+    {
+        return $this->respond->json($this->player->cycleRepeat($this->userId()));
     }
 
     /**
-     * How far a play got, sent when the player moves on, when the page is
-     * hidden, and at the end. `position` and `duration` are milliseconds;
-     * `ended` marks a natural end, which is never a skip.
+     * How far a play got, without moving: sent when the page is hidden, and
+     * at the end of the last track. `ended` marks a natural end.
      */
     #[Route('/plays/{id}/progress', methods: ['POST'])]
     public function progress(Request $request, string $id): Response
@@ -67,7 +162,7 @@ final class PlayerController extends Controller
             $this->userId(),
             (int) self::field($request, 'position'),
             $duration === null ? null : (int) $duration,
-            in_array(self::field($request, 'ended'), ['1', 'true'], true),
+            self::flag($request, 'ended'),
         );
 
         if (!$found) {
@@ -77,9 +172,38 @@ final class PlayerController extends Controller
         return $this->respond->noContent();
     }
 
+    private function trackOrFail(string $hash): \App\Entities\Track
+    {
+        $track = self::isHash($hash) ? $this->tracks->findByHash($hash) : null;
+
+        return $track?->id === null ? throw new NotFoundException('There is no such track in the library.') : $track;
+    }
+
     private function userId(): int
     {
         return (int) $this->guard->id();
+    }
+
+    private static function isHash(string $value): bool
+    {
+        return preg_match('/^[0-9a-f]{32}$/', $value) === 1;
+    }
+
+    private static function outgoing(Request $request): ?Outgoing
+    {
+        $from = self::field($request, 'from');
+        $duration = self::field($request, 'duration');
+
+        return $from === null || !ctype_digit($from) ? null : new Outgoing(
+            (int) $from,
+            (int) self::field($request, 'position'),
+            $duration === null || !is_numeric($duration) ? null : (int) $duration,
+        );
+    }
+
+    private static function flag(Request $request, string $name): bool
+    {
+        return in_array(self::field($request, $name), ['1', 'true'], true);
     }
 
     private static function field(Request $request, string $name): ?string

@@ -221,6 +221,81 @@ final class TrackRepository
     }
 
     /**
+     * Cards for many tracks at once, in the order asked for. Ids with no
+     * track (deleted since they were queued) are left out.
+     *
+     * @param list<int> $ids
+     * @return list<array<string, mixed>>
+     */
+    public function cards(array $ids): array
+    {
+        $found = [];
+
+        foreach (array_chunk(array_values(array_unique($ids)), 500) as $chunk) {
+            $in = implode(', ', array_fill(0, count($chunk), '?'));
+            $rows = $this->db->select(
+                "SELECT t.id, t.hash, t.title, t.length_ms, ar.name AS artist, ar.hash AS artist_hash,
+                        al.title AS album, al.hash AS album_hash, al.cover
+                 FROM tracks t JOIN artists ar ON ar.id = t.artist_id JOIN albums al ON al.id = t.album_id
+                 WHERE t.id IN ({$in})",
+                $chunk,
+            );
+
+            foreach ($rows as $row) {
+                $found[(int) $row['id']] = [
+                    'hash' => (string) $row['hash'],
+                    'title' => (string) $row['title'],
+                    'length_ms' => $row['length_ms'] === null ? null : (int) $row['length_ms'],
+                    'artist' => (string) $row['artist'],
+                    'artist_hash' => (string) $row['artist_hash'],
+                    'album' => (string) $row['album'],
+                    'album_hash' => (string) $row['album_hash'],
+                    'cover' => $row['cover'] === null ? null : (string) $row['cover'],
+                ];
+            }
+        }
+
+        return array_values(array_filter(array_map(static fn (int $id): ?array => $found[$id] ?? null, $ids)));
+    }
+
+    /**
+     * An album's tracks in playing order. Echo ordered by track number
+     * alone, which interleaved the discs of a double album.
+     *
+     * @return list<int>
+     */
+    public function idsOfAlbum(int $albumId): array
+    {
+        $rows = $this->db->select(
+            'SELECT id FROM tracks WHERE album_id = ?
+             ORDER BY COALESCE(disc_number, 1), COALESCE(track_number, 0), id',
+            [$albumId],
+        );
+
+        return array_map(static fn (array $row): int => (int) $row['id'], $rows);
+    }
+
+    /**
+     * Everything by an artist, as performer or album artist: album by album,
+     * oldest first, each in playing order. Echo ordered the albums by hash,
+     * which is to say at random.
+     *
+     * @return list<int>
+     */
+    public function idsOfArtist(int $artistId): array
+    {
+        $rows = $this->db->select(
+            'SELECT t.id FROM tracks t JOIN albums al ON al.id = t.album_id
+             WHERE t.artist_id = ? OR al.artist_id = ?
+             ORDER BY COALESCE(al.year, 9999), al.title, al.id,
+                      COALESCE(t.disc_number, 1), COALESCE(t.track_number, 0), t.id',
+            [$artistId, $artistId],
+        );
+
+        return array_map(static fn (array $row): int => (int) $row['id'], $rows);
+    }
+
+    /**
      * The album's files, relative to the library root, in playing order: where
      * its cover is looked for. A missing disc number is disc 1, so it does not
      * sort ahead of a track that has one.

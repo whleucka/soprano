@@ -47,8 +47,9 @@ final class PlayerFlowTest extends TestCase
         $response = $this->app->http()->post('/player/play/' . md5(self::MP3), ['source' => 'album']);
 
         $response->assertOk();
-        $now = json_decode($response->body(), true);
-        $this->assertIsArray($now);
+        $state = json_decode($response->body(), true);
+        $this->assertIsArray($state);
+        $now = $state['now'];
         $this->assertSame('Second', $now['track']['title']);
         $this->assertSame('Artist One', $now['track']['artist']);
         $this->assertSame('b1', $now['track']['album_hash']);
@@ -70,10 +71,10 @@ final class PlayerFlowTest extends TestCase
 
     public function test_a_source_that_is_not_one_is_dropped(): void
     {
-        $now = json_decode($this->app->http()->post('/player/play/' . md5(self::MP3), ['source' => "<script>"])->body(), true);
+        $state = json_decode($this->app->http()->post('/player/play/' . md5(self::MP3), ['source' => "<script>"])->body(), true);
 
-        $this->assertIsArray($now);
-        $play = $this->plays()->find((int) $now['play']);
+        $this->assertIsArray($state);
+        $play = $this->plays()->find((int) $state['now']['play']);
         $this->assertNotNull($play);
         $this->assertNull($play['source']);
     }
@@ -114,7 +115,7 @@ final class PlayerFlowTest extends TestCase
 
     private function start(): int
     {
-        return (int) (json_decode($this->app->http()->post('/player/play/' . md5(self::MP3))->body(), true)['play'] ?? 0);
+        return (int) (json_decode($this->app->http()->post('/player/play/' . md5(self::MP3))->body(), true)['now']['play'] ?? 0);
     }
 
     /** @param array<string, int|string> $body */
