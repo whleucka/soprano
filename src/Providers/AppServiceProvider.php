@@ -8,6 +8,7 @@ use App\Admin\Actions\FlushCache;
 use App\Admin\Modules\{AccessModule, ActivityModule, AuditModule, DashboardModule, FailedJobsModule, FilesModule, JobsModule, LogsModule, MailModule, RateLimitsModule, ScheduledRunsModule, SchedulerModule, SessionsModule, SettingsModule, SystemHealthModule, UsersModule};
 use App\Config\{AppConfig, CspConfig, DbConfig, LibraryConfig, LogConfig, RouteConfig, TranscodeConfig};
 use App\Controllers\Api\MeController;
+use App\Controllers\PlayerController;
 use App\Controllers\StreamController;
 use App\Controllers\StreamTokenController;
 use App\Controllers\{AdminController, AuthController, EmailChangeController, EmailVerificationController, HomeController, PasswordResetController, TwoFactorChallengeController};
@@ -139,6 +140,7 @@ final class AppServiceProvider extends ServiceProvider
         MeController::class,
         StreamTokenController::class,
         StreamController::class,
+        PlayerController::class,
     ];
 
     /**

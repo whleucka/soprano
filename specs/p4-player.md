@@ -19,7 +19,7 @@ Parent: `SPEC.md` §6. Status: **in progress**, 2026-12-05.
 | Slice | What | Status |
 |---|---|---|
 | P4a | Stream endpoint: Sendfile, the Opus-or-source choice, the gain | ✅ |
-| P4b | Now playing and play logging (start, finish, skip) | |
+| P4b | Now playing and play logging (start, finish, skip) | ✅ |
 | P4c | The queue: play album/artist/track, next/prev, shuffle, repeat | |
 | P4d | Podcast progress, the client playback log, data saver | |
 
@@ -59,3 +59,36 @@ Parent: `SPEC.md` §6. Status: **in progress**, 2026-12-05.
     its full size (10,138,901 bytes).
   - **Guests and `/_sendfile/`:** a guest is sent to `/login`, and
     `/_sendfile/` directly is a 404.
+
+## P4b — Now playing and plays ✅
+
+- `POST /player/play/{hash}` (`source` optional) logs a play and answers:
+  - `play`: the play's id.
+  - `track`: what to show (title, performer and album with their hashes,
+    album artist, length, cover URL, colour).
+  - `stream`: `src` with its file named, the `variant`, and the `gain` the
+    player applies.
+  - A track that wants an encode it lacks gets one queued.
+- `POST /player/plays/{id}/progress` (`position`, `duration` in ms,
+  `ended`) closes that play:
+  - A natural end is never a skip.
+  - Moving on under 80% of the track is a skip, measured against the
+    track's length, else the reported duration, else unknown.
+  - The position only grows, so a pagehide report followed by a finish
+    becomes a completed play.
+  - Another listener's play is a 404.
+- `source` must look like `album` or `playlist:<hash>`; anything else is
+  stored as null.
+- **Changed from Echo:**
+  - Writes are POSTs with the CSRF token; Echo used GETs so a rotated token
+    could not drop telemetry, and Hydra's token lasts the session.
+  - A play is closed by its id, not by "this listener's latest play of this
+    hash", which picked the wrong row with a track open in two tabs.
+- **Real run:**
+  - A FLAC answered with its card, cover and colour, and an Opus stream at
+    gain 0.
+  - An MP3 answered with a source stream at its tag's −7.34 dB, and that
+    `src` streams a 206.
+  - Progress at 42 s of 267 s logged a skip, and a POST without the token is
+    a 403.
+

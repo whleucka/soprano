@@ -187,6 +187,40 @@ final class TrackRepository
     }
 
     /**
+     * What the player shows for a track: its own names and hashes, its
+     * album's, and the album cover.
+     *
+     * @return array{hash: string, title: string, length_ms: ?int, artist: string, artist_hash: string, album: string, album_hash: string, album_artist: string, cover: ?string, color: ?string}|null
+     */
+    public function card(int $id): ?array
+    {
+        $row = $this->db->selectOne(
+            'SELECT t.hash, t.title, t.length_ms, ar.name AS artist, ar.hash AS artist_hash,
+                    al.title AS album, al.hash AS album_hash, aa.name AS album_artist,
+                    al.cover, al.dominant_color
+             FROM tracks t
+             JOIN artists ar ON ar.id = t.artist_id
+             JOIN albums al ON al.id = t.album_id
+             JOIN artists aa ON aa.id = al.artist_id
+             WHERE t.id = ?',
+            [$id],
+        );
+
+        return $row === null ? null : [
+            'hash' => (string) $row['hash'],
+            'title' => (string) $row['title'],
+            'length_ms' => $row['length_ms'] === null ? null : (int) $row['length_ms'],
+            'artist' => (string) $row['artist'],
+            'artist_hash' => (string) $row['artist_hash'],
+            'album' => (string) $row['album'],
+            'album_hash' => (string) $row['album_hash'],
+            'album_artist' => (string) $row['album_artist'],
+            'cover' => $row['cover'] === null ? null : (string) $row['cover'],
+            'color' => $row['dominant_color'] === null ? null : (string) $row['dominant_color'],
+        ];
+    }
+
+    /**
      * The album's files, relative to the library root, in playing order: where
      * its cover is looked for. A missing disc number is disc 1, so it does not
      * sort ahead of a track that has one.
