@@ -35,6 +35,7 @@
         "hydrakit/broadcast": "*",
         "hydrakit/cache": "*",
         "hydrakit/http": "*",
+        "hydrakit/http-client": "*",
         "hydrakit/validation": "*",
         "hydrakit/queue": "*",
         "hydrakit/scheduler": "*",
