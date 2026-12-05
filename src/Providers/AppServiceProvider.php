@@ -10,10 +10,13 @@ use App\Config\{AppConfig, CspConfig, DbConfig, LibraryConfig, LogConfig, RouteC
 use App\Controllers\Api\MeController;
 use App\Controllers\StreamTokenController;
 use App\Controllers\{AdminController, AuthController, EmailChangeController, EmailVerificationController, HomeController, PasswordResetController, TwoFactorChallengeController};
+use App\Http\Client\{CurlHttpClient, HttpClientInterface};
 use App\Http\Middleware\{RecordActivityMiddleware, RedirectUnauthenticatedMiddleware};
 use App\Listeners\AuditAccountEventsListener;
 use App\Listeners\AuditAdminEventsListener;
+use App\Library\TracksAdded;
 use App\Listeners\MailAddressChangesListener;
+use App\Listeners\QueueEnrichmentListener;
 use App\Listeners\MailRecoveryCodeUseListener;
 use App\Listeners\PublishQueueChangesListener;
 use App\Listeners\RecordSentMailListener;
@@ -21,6 +24,7 @@ use App\Repositories\{ActivityRepository, ApiTokenRepository, AuditRepository, L
 use App\Tasks\PruneLockouts;
 use App\Tasks\PruneNotifications;
 use App\Tasks\PruneSentMail;
+use App\Tasks\QueueMissingLyrics;
 use App\Tasks\SyncLibrary;
 use App\Tasks\PruneSignIns;
 use App\View\{Avatars, ThemeResolver, Themes, TimezoneResolver, Timezones, VerificationBanner};
@@ -100,6 +104,9 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 use Hydra\Image\ImageOptions;
 use Hydra\Image\Preset;
 use Hydra\View\Contracts\ImagesInterface;
+use Nyholm\Psr7\Factory\Psr17Factory;
+use Psr\Http\Message\RequestFactoryInterface;
+use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Log\LoggerInterface;
 use InvalidArgumentException;
@@ -223,6 +230,22 @@ final class AppServiceProvider extends ServiceProvider
 
         $container->singleton(LibraryConfig::class, function () use ($container) {
             return LibraryConfig::fromEnvironment($container->get(Environment::class));
+        });
+
+        // hydrakit/nyholm binds the response, stream and server-request
+        // factories but not this one, which only an outgoing client needs.
+        $container->singleton(RequestFactoryInterface::class, fn () => $container->get(Psr17Factory::class));
+
+        // The public music APIs (LRCLIB, MusicBrainz, Wikidata) ask each caller
+        // to name itself; this names the app and where it lives, nothing more.
+        $container->singleton(HttpClientInterface::class, function () use ($container) {
+            $app = $container->get(AppConfig::class);
+
+            return new CurlHttpClient(
+                $container->get(ResponseFactoryInterface::class),
+                $container->get(StreamFactoryInterface::class),
+                sprintf('%s/1.0 (+%s)', preg_replace('/[^A-Za-z0-9.-]/', '', $app->name) ?: 'Soprano', $app->url),
+            );
         });
 
         $container->singleton(DbConfig::class, function () use ($container) {
@@ -615,6 +638,7 @@ final class AppServiceProvider extends ServiceProvider
         // A first import of a large library takes far longer than five
         // minutes; the lock holds the next ticks off, and warnAfter says so.
         $schedule->run(SyncLibrary::class)->cron('*/5 * * * *')->warnAfter(60);
+        $schedule->run(QueueMissingLyrics::class)->dailyAt('04:00');
 
         // Who may listen to what: a topic registered nowhere is heard by
         // nobody. `demo` is the home page's example; any signed-in user.
@@ -661,6 +685,11 @@ final class AppServiceProvider extends ServiceProvider
         // for Administration › Mail. Resolved at dispatch, like the audit.
         $listeners->listen(MessageSent::class, static function (MessageSent $event) use ($container): void {
             ($container->get(RecordSentMailListener::class))($event);
+        });
+
+        // What a new track needs after the sync: lyrics, so far.
+        $listeners->listen(TracksAdded::class, static function (TracksAdded $event) use ($container): void {
+            ($container->get(QueueEnrichmentListener::class))($event);
         });
 
         // Jobs and Failed jobs, whose rows the admin never writes. Resolved at

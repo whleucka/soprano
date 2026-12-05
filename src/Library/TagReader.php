@@ -108,6 +108,7 @@ final class TagReader
             artistMbid: $this->mbid($info, 'musicbrainz_artistid', 'MusicBrainz Artist Id'),
             albumMbid: $this->mbid($info, 'musicbrainz_albumid', 'MusicBrainz Album Id'),
             cover: self::embeddedCover($info),
+            lyrics: $tag('unsynchronised_lyric') !== '' ? $tag('unsynchronised_lyric') : null,
         );
     }
 

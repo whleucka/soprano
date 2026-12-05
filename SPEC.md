@@ -175,7 +175,7 @@ Order is chosen so the riskiest, most data-shaped work is proved first.
   and a sample of 100 tracks match the old DB exactly (write the comparison
   as a console command, keep it for P8).
 
-### P3 — Enrichment
+### P3 — Enrichment (in progress: `specs/p3-enrichment.md`; P3a lyrics ✅)
 - Lyrics (LRCLIB), artist images (MusicBrainz → Wikidata), transcode (Opus
   cache), regain, features (Essentia), duplicates/trash, stations report.
 - Triggered by sync as queued jobs per track id, plus a scheduled backstop.
@@ -224,7 +224,8 @@ which names Soprano as the case for them.
 | Gap | Package | Needed by | Workaround until released |
 |---|---|---|---|
 | Sendfile (`X-Accel-Redirect`, PHP 206 fallback) | http | P4 | App `StreamResponse` |
-| HTTP client (PSR-18) | new | P3 | Thin curl wrapper in `src/` |
+| HTTP client (PSR-18) | new | P3 | **In use:** `App\Http\Client\HttpClientInterface` (PSR-18's shape) + `CurlHttpClient`. Becomes `implements ClientInterface` when one lands |
+| `hydrakit/nyholm` binds no `RequestFactoryInterface` (nor `UriFactoryInterface`), which any outgoing client needs | nyholm | P3 | Bound in `AppServiceProvider` |
 | Long jobs with progress over SSE | queue/broadcast | P3 | Log-only progress |
 | Remember me | auth | P5 | Longer session lifetime |
 | SQL helpers: `IN (?)` lists, row→entity, load related for ids | database | P1–P5 | Local helper, upstream when a 2nd repo wants it |

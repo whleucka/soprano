@@ -34,5 +34,6 @@ final readonly class Tags
         public string $artistMbid,
         public string $albumMbid,
         public ?string $cover,
+        public ?string $lyrics = null,
     ) {}
 }

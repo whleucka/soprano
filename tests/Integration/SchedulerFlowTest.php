@@ -8,6 +8,7 @@ use App\Tasks\PruneLockouts;
 use App\Tasks\PruneNotifications;
 use App\Tasks\PruneSentMail;
 use App\Tasks\PruneSignIns;
+use App\Tasks\QueueMissingLyrics;
 use App\Tasks\SyncLibrary;
 use App\Tests\Support\TestApp;
 use Hydra\Core\Testing\FrozenClock;
@@ -36,7 +37,7 @@ final class SchedulerFlowTest extends TestCase
         $tasks = $this->app->get(Schedule::class)->tasks();
 
         $this->assertSame(
-            [PruneScheduledRuns::class, PruneSignIns::class, PruneLockouts::class, PruneSentMail::class, PruneNotifications::class, Worker::class, SyncLibrary::class],
+            [PruneScheduledRuns::class, PruneSignIns::class, PruneLockouts::class, PruneSentMail::class, PruneNotifications::class, Worker::class, SyncLibrary::class, QueueMissingLyrics::class],
             array_map(static fn (ScheduledTask $task): string => $task->class, $tasks),
         );
         $this->assertSame('0 3 * * *', $tasks[0]->expression()->expression);
@@ -45,6 +46,7 @@ final class SchedulerFlowTest extends TestCase
         $this->assertSame('20 3 * * *', $tasks[3]->expression()->expression);
         $this->assertSame('30 3 * * *', $tasks[4]->expression()->expression);
         $this->assertSame('*/5 * * * *', $tasks[6]->expression()->expression);
+        $this->assertSame('0 4 * * *', $tasks[7]->expression()->expression);
     }
 
     public function test_a_tick_records_what_it_ran(): void

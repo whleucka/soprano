@@ -13,6 +13,7 @@ use App\Repositories\ArtistRepository;
 use App\Repositories\TrackRepository;
 use FilesystemIterator;
 use Generator;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -58,6 +59,7 @@ final class LibrarySync
         private readonly AlbumRepository $albumRows,
         private readonly TrackRepository $trackRows,
         private readonly LoggerInterface $log,
+        private readonly EventDispatcherInterface $events,
     ) {}
 
     public function sync(): SyncResult
@@ -70,7 +72,7 @@ final class LibrarySync
 
         $this->artists = $this->albums = $this->coverless = [];
         $index = $this->trackRows->index();
-        $seen = [];
+        $seen = $addedIds = [];
         $scanned = $added = $updated = $unchanged = $failed = 0;
 
         foreach ($this->files($root) as $file) {
@@ -92,7 +94,7 @@ final class LibrarySync
                 $track = $this->read($file->getPathname(), $path, $hash, $size, $mtime);
 
                 if ($known === null) {
-                    $this->trackRows->create($track);
+                    $addedIds[] = $this->trackRows->create($track);
                     $added++;
                 } else {
                     $this->trackRows->update($known['id'], $track);
@@ -112,6 +114,10 @@ final class LibrarySync
 
         if ($removed > 0 || $updated > 0) {
             $this->prune();
+        }
+
+        if ($addedIds !== []) {
+            $this->events->dispatch(new TracksAdded($addedIds));
         }
 
         return new SyncResult($scanned, $added, $updated, $unchanged, $removed, $failed);

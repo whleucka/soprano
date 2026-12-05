@@ -163,6 +163,30 @@ final class TrackRepository
     }
 
     /**
+     * What a lookup by name needs: the title, who performs it, the album and
+     * the length. Null for a track that is gone.
+     *
+     * @return array{title: string, artist: string, album: string, length_ms: ?int, path: string}|null
+     */
+    public function describe(int $id): ?array
+    {
+        $row = $this->db->selectOne(
+            'SELECT t.title, ar.name AS artist, al.title AS album, t.length_ms, t.path
+             FROM tracks t JOIN artists ar ON ar.id = t.artist_id JOIN albums al ON al.id = t.album_id
+             WHERE t.id = ?',
+            [$id],
+        );
+
+        return $row === null ? null : [
+            'title' => (string) $row['title'],
+            'artist' => (string) $row['artist'],
+            'album' => (string) $row['album'],
+            'length_ms' => $row['length_ms'] === null ? null : (int) $row['length_ms'],
+            'path' => (string) $row['path'],
+        ];
+    }
+
+    /**
      * The album's files, relative to the library root, in playing order: where
      * its cover is looked for. A missing disc number is disc 1, so it does not
      * sort ahead of a track that has one.

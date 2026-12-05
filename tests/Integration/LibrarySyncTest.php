@@ -9,6 +9,7 @@ use App\Library\CoverArt;
 use App\Library\Identity;
 use App\Library\LibrarySync;
 use App\Library\TagReader;
+use App\Library\TracksAdded;
 use App\Repositories\AlbumRepository;
 use App\Repositories\ArtistRepository;
 use App\Repositories\TrackRepository;
@@ -19,6 +20,7 @@ use Nyholm\Psr7\Factory\Psr17Factory;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\NullLogger;
 
 /**
@@ -37,6 +39,9 @@ final class LibrarySyncTest extends TestCase
 
     private LibrarySync $sync;
 
+    /** What the sync dispatched, in order. */
+    private RecordingDispatcher $events;
+
     protected function setUp(): void
     {
         $base = sys_get_temp_dir() . '/soprano-sync-' . bin2hex(random_bytes(4));
@@ -45,6 +50,7 @@ final class LibrarySyncTest extends TestCase
         mkdir($this->disk, 0o777, true);
         self::copy(dirname(__DIR__) . '/Fixtures/music', $this->root);
 
+        $this->events = new RecordingDispatcher();
         $this->pdo = TestSchema::connect();
         $db = new PdoConnection($this->pdo);
         $this->sync = $this->syncOver($this->root, $db);
@@ -72,6 +78,17 @@ final class LibrarySyncTest extends TestCase
             ['Artist One', 'Band X', 'Band Y', TagReader::UNKNOWN_ARTIST, Identity::VARIOUS_ARTISTS],
             $this->column('SELECT name FROM artists ORDER BY name'),
         );
+    }
+
+    public function test_added_tracks_are_announced_once_and_unchanged_ones_not_at_all(): void
+    {
+        $this->sync->sync();
+        $this->sync->sync();
+
+        $this->assertCount(1, $this->events->dispatched);
+        $event = $this->events->dispatched[0];
+        $this->assertInstanceOf(TracksAdded::class, $event);
+        $this->assertSame(array_map('intval', $this->column('SELECT id FROM tracks ORDER BY id')), $event->trackIds);
     }
 
     public function test_a_compilation_is_one_album_by_various_artists_performed_by_each(): void
@@ -201,6 +218,7 @@ final class LibrarySyncTest extends TestCase
             new AlbumRepository($db),
             new TrackRepository($db),
             new NullLogger(),
+            $this->events,
         );
     }
 
@@ -238,5 +256,18 @@ final class LibrarySyncTest extends TestCase
         }
 
         rmdir($dir);
+    }
+}
+
+final class RecordingDispatcher implements EventDispatcherInterface
+{
+    /** @var list<object> */
+    public array $dispatched = [];
+
+    public function dispatch(object $event): object
+    {
+        $this->dispatched[] = $event;
+
+        return $event;
     }
 }
