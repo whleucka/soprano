@@ -8,6 +8,7 @@ use App\Admin\Actions\FlushCache;
 use App\Admin\Modules\{AccessModule, ActivityModule, AuditModule, DashboardModule, FailedJobsModule, FilesModule, JobsModule, LogsModule, MailModule, RateLimitsModule, ScheduledRunsModule, SchedulerModule, SessionsModule, SettingsModule, SystemHealthModule, UsersModule};
 use App\Config\{AppConfig, CspConfig, DbConfig, LibraryConfig, LogConfig, RouteConfig, TranscodeConfig};
 use App\Controllers\Api\MeController;
+use App\Controllers\StreamController;
 use App\Controllers\StreamTokenController;
 use App\Controllers\{AdminController, AuthController, EmailChangeController, EmailVerificationController, HomeController, PasswordResetController, TwoFactorChallengeController};
 use App\Http\Client\{CurlHttpClient, HttpClientInterface};
@@ -16,6 +17,7 @@ use App\Listeners\AuditAccountEventsListener;
 use App\Listeners\AuditAdminEventsListener;
 use App\Library\TracksAdded;
 use App\Listeners\MailAddressChangesListener;
+use App\Http\Sendfile;
 use App\Library\Essentia;
 use App\Listeners\QueueEnrichmentListener;
 use App\Listeners\MailRecoveryCodeUseListener;
@@ -136,6 +138,7 @@ final class AppServiceProvider extends ServiceProvider
         AdminController::class,
         MeController::class,
         StreamTokenController::class,
+        StreamController::class,
     ];
 
     /**
@@ -230,6 +233,21 @@ final class AppServiceProvider extends ServiceProvider
 
         $container->singleton(LogConfig::class, function () use ($container) {
             return LogConfig::fromEnvironment($container->get(Environment::class));
+        });
+
+        // SENDFILE=nginx hands audio to the internal locations in
+        // docker/nginx/default.conf, which alias exactly these two paths as
+        // the containers see them; anything else is sent by PHP.
+        $container->singleton(Sendfile::class, function () use ($container) {
+            return new Sendfile(
+                $container->get(ResponseFactoryInterface::class),
+                $container->get(StreamFactoryInterface::class),
+                $container->get(Environment::class)->string('SENDFILE') === 'nginx',
+                [
+                    $container->get(LibraryConfig::class)->path => '/_sendfile/music',
+                    $container->get(TranscodeConfig::class)->path => '/_sendfile/transcode',
+                ],
+            );
         });
 
         $container->singleton(Essentia::class, function () use ($container) {

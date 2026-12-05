@@ -183,7 +183,7 @@ Order is chosen so the riskiest, most data-shaped work is proved first.
 - **Needs:** HTTP client, long jobs with progress (§7).
 - **Exit:** a fresh library fully enriched with no cron scripts.
 
-### P4 — Streaming + player API
+### P4 — Streaming + player API (in progress: `specs/p4-player.md`; P4a stream ✅)
 - Stream endpoint (original or transcoded), Range support, play logging,
   next/prev/queue, replay gain, podcast progress.
 - **Needs:** sendfile (§7).
@@ -224,7 +224,8 @@ which names Soprano as the case for them.
 
 | Gap | Package | Needed by | Workaround until released |
 |---|---|---|---|
-| Sendfile (`X-Accel-Redirect`, PHP 206 fallback) | http | P4 | App `StreamResponse` |
+| Sendfile (`X-Accel-Redirect`, PHP 206 fallback) | http | P4 | **In use:** `App\Http\Sendfile`, shaped as a Responder method; propose upstream after P4 |
+| `Emitter` echoes the whole body (`echo $response->getBody()`), so a large file is read into memory | http | P4 | Sendfile's PHP fallback reads at most 8 MiB per range; nginx sends the rest |
 | HTTP client (PSR-18) | new | P3 | **In use:** `App\Http\Client\HttpClientInterface` (PSR-18's shape) + `CurlHttpClient`. Becomes `implements ClientInterface` when one lands |
 | `hydrakit/nyholm` binds no `RequestFactoryInterface` (nor `UriFactoryInterface`), which any outgoing client needs | nyholm | P3 | Bound in `AppServiceProvider` |
 | Long jobs with progress over SSE | queue/broadcast | P3 | Log-only progress |
