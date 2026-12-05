@@ -71,7 +71,7 @@ final class MusicBrainz
     {
         $first = trim(explode('/', $value)[0]);
 
-        return preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $first) === 1 ? strtolower($first) : '';
+        return preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD', $first) === 1 ? strtolower($first) : '';
     }
 
     /**

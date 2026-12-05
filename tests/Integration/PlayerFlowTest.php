@@ -71,12 +71,14 @@ final class PlayerFlowTest extends TestCase
 
     public function test_a_source_that_is_not_one_is_dropped(): void
     {
-        $state = json_decode($this->app->http()->post('/player/play/' . md5(self::MP3), ['source' => "<script>"])->body(), true);
+        foreach (['<script>', "album\n"] as $source) {
+            $state = json_decode($this->app->http()->post('/player/play/' . md5(self::MP3), ['source' => $source])->body(), true);
 
-        $this->assertIsArray($state);
-        $play = $this->plays()->find((int) $state['now']['play']);
-        $this->assertNotNull($play);
-        $this->assertNull($play['source']);
+            $this->assertIsArray($state);
+            $play = $this->plays()->find((int) $state['now']['play']);
+            $this->assertNotNull($play);
+            $this->assertNull($play['source'], var_export($source, true));
+        }
     }
 
     public function test_moving_on_early_is_a_skip_and_finishing_later_undoes_it(): void

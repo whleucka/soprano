@@ -32,7 +32,7 @@ final readonly class TranscodeConfig
 
         $bitrate = $env->string('TRANSCODE_BITRATE') ?: self::DEFAULT_BITRATE;
 
-        if (preg_match('/^\d+(\.\d+)?[kKmM]?$/', $bitrate) !== 1) {
+        if (preg_match('/^\d+(\.\d+)?[kKmM]?$/D', $bitrate) !== 1) {
             throw new \InvalidArgumentException("TRANSCODE_BITRATE={$bitrate} is not a bitrate ffmpeg reads; use a number of bits per second, or one with k or M, like 128k.");
         }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Library\Identity;
 use App\Entities\Track;
 use App\Http\Sendfile;
 use App\Player\Playback;
@@ -41,7 +42,7 @@ final class StreamController extends Controller
     #[Route('/player/stream/{hash}', middleware: [AuthenticateMiddleware::class])]
     public function stream(Request $request, string $hash): Response
     {
-        $track = preg_match('/^[0-9a-f]{32}$/', $hash) === 1 ? $this->tracks->findByHash($hash) : null;
+        $track = Identity::isHash($hash) ? $this->tracks->findByHash($hash) : null;
 
         if ($track === null) {
             throw new NotFoundException('There is no such track.');

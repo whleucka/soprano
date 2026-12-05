@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Player;
 
+use App\Library\Identity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -59,7 +60,7 @@ final class ClientLog
             return is_numeric($value) ? max(0, min($max, (int) $value)) : null;
         };
         $one = static fn (string $key, array $allowed): ?string => in_array($fields[$key] ?? null, $allowed, true) ? (string) $fields[$key] : null;
-        $hash = is_string($fields['h'] ?? null) && preg_match('/^[0-9a-f]{32}$/', $fields['h']) === 1 ? $fields['h'] : null;
+        $hash = is_string($fields['h'] ?? null) && Identity::isHash($fields['h']) ? $fields['h'] : null;
         $note = is_string($fields['n'] ?? null) ? substr((string) preg_replace('/[^\w .:-]/', '', $fields['n']), 0, 120) : null;
 
         $context = array_filter([

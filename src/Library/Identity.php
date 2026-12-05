@@ -19,6 +19,19 @@ final class Identity
     /** The spellings rips use for a compilation's album artist. */
     private const VARIOUS = ['va', 'v.a.', 'v/a', 'various', 'various artists'];
 
+    /**
+     * Whether $value has a hash's shape: 32 lowercase hex digits, as md5()
+     * writes them. Checked before a hash from a URL or a form reaches a query,
+     * so anything else is a 404 without one. ListenNotes' episode ids share
+     * the shape and are checked the same way.
+     */
+    public static function isHash(string $value): bool
+    {
+        // D: without it $ also matches before a trailing newline, and a hash
+        // with one on would reach a query, or a log line.
+        return preg_match('/^[0-9a-f]{32}$/D', $value) === 1;
+    }
+
     /** A track: its path under the library root. A rename is a new track. */
     public static function track(string $relativePath): string
     {

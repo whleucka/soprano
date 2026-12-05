@@ -110,7 +110,7 @@ final class MakeUserCommand extends Command
      */
     private function checkUsername(string $username): string
     {
-        if (preg_match('/^[A-Za-z0-9_]{3,64}$/', $username) !== 1) {
+        if (preg_match('/^[A-Za-z0-9_]{3,64}$/D', $username) !== 1) {
             throw new \RuntimeException('Username must be 3–64 characters: letters, numbers and underscores only.');
         }
 

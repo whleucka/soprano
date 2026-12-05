@@ -16,6 +16,17 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(Identity::class)]
 final class IdentityTest extends TestCase
 {
+    public function test_a_hash_is_32_lowercase_hex_digits_as_every_identity_makes_it(): void
+    {
+        $this->assertTrue(Identity::isHash(Identity::track('a/b.flac')));
+        $this->assertTrue(Identity::isHash(Identity::artist('Björk')));
+        $this->assertTrue(Identity::isHash(Identity::album('A', 'B', '2001', '')));
+
+        foreach (['', str_repeat('a', 31), str_repeat('a', 33), strtoupper(md5('x')), md5('x') . "\n", 'g' . str_repeat('a', 31), '../' . md5('x')] as $bad) {
+            $this->assertFalse(Identity::isHash($bad), var_export($bad, true));
+        }
+    }
+
     public function test_an_artist_is_its_name_lowercased_with_whitespace_collapsed(): void
     {
         $this->assertSame(md5('the prodigy'), Identity::artist('  The   Prodigy '));

@@ -21,7 +21,7 @@ use Hydra\Queue\Contracts\QueueInterface;
 final class NowPlaying
 {
     /** Where a play started: album, artist, search, liked, random, playlist:<hash>, station:<slug>, … */
-    private const SOURCE = '/^[a-z]+(?::[a-z0-9-]{1,48})?$/';
+    private const SOURCE = '/^[a-z]+(?::[a-z0-9-]{1,48})?$/D';
 
     public function __construct(
         private readonly TrackRepository $tracks,

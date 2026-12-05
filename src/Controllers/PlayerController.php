@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Library\Identity;
 use App\Player\ClientLog;
 use App\Player\Outgoing;
 use App\Player\Player;
@@ -76,7 +77,7 @@ final class PlayerController extends Controller
     #[Route('/play/album/{hash}', methods: ['POST'])]
     public function playAlbum(Request $request, string $hash): Response
     {
-        $album = self::isHash($hash) ? $this->albums->findByHash($hash) : null;
+        $album = Identity::isHash($hash) ? $this->albums->findByHash($hash) : null;
         $state = $album?->id === null ? null : $this->player->playList(
             $this->userId(),
             $this->tracks->idsOfAlbum($album->id),
@@ -92,7 +93,7 @@ final class PlayerController extends Controller
     #[Route('/play/artist/{hash}', methods: ['POST'])]
     public function playArtist(Request $request, string $hash): Response
     {
-        $artist = self::isHash($hash) ? $this->artists->findByHash($hash) : null;
+        $artist = Identity::isHash($hash) ? $this->artists->findByHash($hash) : null;
         $state = $artist?->id === null ? null : $this->player->playList(
             $this->userId(),
             $this->tracks->idsOfArtist($artist->id),
@@ -187,7 +188,7 @@ final class PlayerController extends Controller
         $episode = (string) self::field($request, 'episode');
         $duration = self::field($request, 'duration');
 
-        if (self::isHash($episode)) {
+        if (Identity::isHash($episode)) {
             $this->podcasts->save($this->userId(), $episode, (int) self::field($request, 'position'), $duration === null ? null : (int) $duration);
         }
 
@@ -200,7 +201,7 @@ final class PlayerController extends Controller
     {
         $episode = (string) self::field($request, 'episode');
 
-        if (self::isHash($episode)) {
+        if (Identity::isHash($episode)) {
             $this->podcasts->dismiss($this->userId(), $episode);
         }
 
@@ -224,7 +225,7 @@ final class PlayerController extends Controller
 
     private function trackOrFail(string $hash): \App\Entities\Track
     {
-        $track = self::isHash($hash) ? $this->tracks->findByHash($hash) : null;
+        $track = Identity::isHash($hash) ? $this->tracks->findByHash($hash) : null;
 
         return $track?->id === null ? throw new NotFoundException('There is no such track in the library.') : $track;
     }
@@ -234,10 +235,6 @@ final class PlayerController extends Controller
         return (int) $this->guard->id();
     }
 
-    private static function isHash(string $value): bool
-    {
-        return preg_match('/^[0-9a-f]{32}$/', $value) === 1;
-    }
 
     private static function outgoing(Request $request): ?Outgoing
     {
