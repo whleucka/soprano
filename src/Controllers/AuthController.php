@@ -8,6 +8,7 @@ use Hydra\Http\ParsedBody;
 use App\Http\Middleware\LoginThrottleMiddleware;
 use App\Http\Middleware\RedirectAuthenticatedMiddleware;
 use Hydra\View\Contracts\ViewInterface;
+use App\Auth\RememberMe;
 use App\ViewModels\LoginViewModel;
 use Hydra\Auth\SessionGuard;
 use Hydra\Auth\TwoFactorChallenge;
@@ -62,6 +63,7 @@ final class AuthController extends Controller
         private readonly Validator $validator,
         private readonly SessionInterface $session,
         private readonly RateLimiter $limiter,
+        private readonly RememberMe $rememberMe,
     ) {
         parent::__construct($respond, $view);
     }
@@ -82,6 +84,7 @@ final class AuthController extends Controller
         $input = ParsedBody::fromRequest($request);
         $username = trim($input->string('username'));
         $password = $input->string('password'); // not trimmed, spaces may matter
+        $remember = $input->string('remember') === '1';
 
         // Bounded, then required, before we touch the guard. The ceilings are
         // far above any real credential and exist to cap what an unauthenticated
@@ -114,6 +117,10 @@ final class AuthController extends Controller
 
         $user = $result->passes() && !$throttled ? $this->guard->validate($username, $password) : null;
 
+        if ($user !== null) {
+            $this->rememberMe->ask($remember);
+        }
+
         if ($user !== null && $this->challenge->required($user)) {
             $this->challenge->begin($user);
 
@@ -122,6 +129,7 @@ final class AuthController extends Controller
 
         if ($user !== null) {
             $this->guard->login($user);
+            $this->rememberMe->keep();
 
             return $this->respond->redirect('/admin');
         }
@@ -139,7 +147,7 @@ final class AuthController extends Controller
 
         return $this->render(
             $route,
-            ['vm' => new LoginViewModel($username, $errors)],
+            ['vm' => new LoginViewModel($username, $errors, remember: $remember)],
             $throttled ? Status::TooManyRequests : Status::UnprocessableEntity,
         );
     }

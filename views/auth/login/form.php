@@ -21,6 +21,11 @@
         <?php endif ?>
     </div>
 
+    <div class="form-check mb-3">
+        <input type="checkbox" id="remember" class="form-check-input" name="remember" value="1"<?= $vm->remember ? ' checked' : '' ?>>
+        <label for="remember" class="form-check-label">Remember me on this device</label>
+    </div>
+
     <button type="submit" id="login-submit" class="btn btn-primary w-100">Sign in</button>
 
     <p class="mt-3 mb-0"><a href="/forgot-password">Forgot your password?</a></p>

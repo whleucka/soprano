@@ -24,12 +24,12 @@ use Hydra\Console\Contracts\OutputInterface;
 final class MakeEntityCommand extends MakeFromTableCommand
 {
     /**
-     * The key is left out. An entity is what a row *says*, and the id is what
-     * the database calls it: a create() has no id to pass and reading one back
-     * is the repository's business. ActivityRepository and AuditRepository both
-     * take an entity with no id for exactly this reason.
+     * The key comes last and optional. A create() has no id to pass, so it is
+     * null until the row exists; a find() fills it in, so what a read returns
+     * can be linked to, edited and deleted by the caller that read it, as the
+     * skeleton's own User is.
      */
-    private const NOT_A_PROPERTY = ['id'];
+    private const KEY = 'id';
 
     protected function nameHint(): string
     {
@@ -46,7 +46,7 @@ final class MakeEntityCommand extends MakeFromTableCommand
         $properties = [];
 
         foreach ($this->columns as $column) {
-            if ($column->isSecret() || in_array($column->name, self::NOT_A_PROPERTY, true)) {
+            if ($column->isSecret() || $column->name === self::KEY) {
                 continue;
             }
 
@@ -55,6 +55,13 @@ final class MakeEntityCommand extends MakeFromTableCommand
                 $this->type($column),
                 $this->camel($column->name),
             );
+        }
+
+        foreach ($this->columns as $column) {
+            if ($column->name === self::KEY) {
+                // An int whatever the column reads as: it is what find(int $id) takes.
+                $properties[] = '        public ?int $id = null,';
+            }
         }
 
         $body = implode("\n", $properties);

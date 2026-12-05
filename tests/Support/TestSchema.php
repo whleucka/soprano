@@ -112,7 +112,9 @@ final class TestSchema
                 created_at INTEGER NOT NULL,
                 last_seen_at INTEGER NOT NULL,
                 ip TEXT NULL,
-                user_agent TEXT NULL
+                user_agent TEXT NULL,
+                remember_hash TEXT NULL,
+                remember_until INTEGER NULL
             )'
         );
 

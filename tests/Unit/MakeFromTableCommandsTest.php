@@ -232,15 +232,23 @@ final class MakeFromTableCommandsTest extends TestCase
         $this->assertStringContainsString('id INTEGER PRIMARY KEY AUTOINCREMENT', $run->display());
     }
 
-    public function test_an_entity_is_a_readonly_value_without_the_key(): void
+    public function test_an_entity_is_a_readonly_value_whose_key_is_last_and_optional(): void
     {
-        // An entity is what a row says; the id is what the database calls it.
+        // A create() has no id to pass; a find() hands one back, so the caller
+        // can link to the row it read.
         $body = $this->generate(new MakeEntityCommand($this->dir), 'invoice', 'Invoice');
 
         $this->assertStringContainsString('final readonly class Invoice', $body);
         $this->assertStringContainsString('public ?string $invoiceNumber,', $body);
-        $this->assertStringNotContainsString('$id,', $body);
+        $this->assertMatchesRegularExpression('/public \?\w+ \$createdAt,\n        public \?int \$id = null,\n    \) \{\}/', $body);
         $this->assertStringNotContainsString('passwordHash', $body);
+    }
+
+    public function test_a_repository_s_find_hands_back_the_id(): void
+    {
+        $repository = $this->generate(new MakeRepositoryCommand($this->dir), 'invoice', 'InvoiceRepository');
+
+        $this->assertStringContainsString("id: \$row['id'] === null ? null : (int) \$row['id'],", $repository);
     }
 
     public function test_a_repository_reads_named_columns_rather_than_everything(): void
@@ -262,7 +270,7 @@ final class MakeFromTableCommandsTest extends TestCase
         $entity = $this->generate(new MakeEntityCommand($this->dir), 'invoice', 'Invoice');
         $repository = $this->generate(new MakeRepositoryCommand($this->dir), 'invoice', 'InvoiceRepository');
 
-        preg_match_all('/public \?\w+ \$(\w+),/', $entity, $matches);
+        preg_match_all('/public \?\w+ \$(\w+)(?: = null)?,/', $entity, $matches);
         $this->assertNotEmpty($matches[1]);
 
         foreach ($matches[1] as $property) {

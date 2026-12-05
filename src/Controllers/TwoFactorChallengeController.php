@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Auth\RememberMe;
 use App\Http\Middleware\RedirectAuthenticatedMiddleware;
 use App\ViewModels\TwoFactorViewModel;
 use Hydra\Auth\TwoFactorChallenge;
@@ -31,6 +32,7 @@ final class TwoFactorChallengeController extends Controller
         ViewInterface $view,
         private readonly TwoFactorChallenge $challenge,
         private readonly SessionInterface $session,
+        private readonly RememberMe $rememberMe,
     ) {
         parent::__construct($respond, $view);
     }
@@ -61,6 +63,8 @@ final class TwoFactorChallengeController extends Controller
         $passed = $code !== '' && ($recovery ? $this->challenge->recover($code) : $this->challenge->verify($code));
 
         if ($passed) {
+            $this->rememberMe->keep();
+
             return $this->respond->redirect('/admin');
         }
 

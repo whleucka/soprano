@@ -19,7 +19,7 @@ use Hydra\Database\Contracts\ConnectionInterface;
  */
 final class SignInRepository implements SignInStoreInterface
 {
-    private const COLUMNS = 'id, user_id, created_at, last_seen_at, ip, user_agent';
+    private const COLUMNS = 'id, user_id, created_at, last_seen_at, ip, user_agent, remember_hash, remember_until';
 
     /**
      * @param ModuleChanges $changes tells open Sessions lists that a sign-in
@@ -92,10 +92,26 @@ final class SignInRepository implements SignInStoreInterface
         return $revoked;
     }
 
-    /** Not published: what it deletes is already outside the window the list shows. */
+    /** Not published: the list shows the sign-in either way. */
+    public function remember(string $id, string $hash, DateTimeImmutable $until): void
+    {
+        $this->db->execute(
+            'UPDATE sign_ins SET remember_hash = ?, remember_until = ? WHERE id = ?',
+            [$hash, $until->getTimestamp(), $id],
+        );
+    }
+
+    /**
+     * Not published: what it deletes is already outside the window the list
+     * shows. A remembered browser is kept past the idle window until its
+     * remembering runs out.
+     */
     public function prune(DateTimeImmutable $before): int
     {
-        return $this->db->execute('DELETE FROM sign_ins WHERE last_seen_at < ?', [$before->getTimestamp()]);
+        return $this->db->execute(
+            'DELETE FROM sign_ins WHERE last_seen_at < ? AND (remember_until IS NULL OR remember_until <= ?)',
+            [$before->getTimestamp(), $before->getTimestamp()],
+        );
     }
 
     /** @param array<string, mixed> $row */
@@ -108,6 +124,8 @@ final class SignInRepository implements SignInStoreInterface
             self::at((int) $row['last_seen_at']),
             $row['ip'] === null ? null : (string) $row['ip'],
             $row['user_agent'] === null ? null : (string) $row['user_agent'],
+            $row['remember_hash'] === null ? null : (string) $row['remember_hash'],
+            $row['remember_until'] === null ? null : self::at((int) $row['remember_until']),
         );
     }
 

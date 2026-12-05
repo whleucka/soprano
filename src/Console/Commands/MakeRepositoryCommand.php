@@ -48,12 +48,11 @@ final class MakeRepositoryCommand extends MakeFromTableCommand
         $columns = $this->listLiteral($written, '    ');
         $reads = $this->listLiteral($readable, '    ');
         $arguments = $this->boundValues($written, $entity);
-        // The entity's properties, which are every readable column but the key —
-        // the same rule make:entity applies. Hydrating only the written ones
-        // would leave a required constructor argument unfilled.
-        $hydration = $this->hydration(
-            array_values(array_filter($readable, static fn (string $n): bool => $n !== 'id')),
-        );
+        // The entity's properties, which are every readable column, the key
+        // included: make:entity gives it an optional id that a read fills in.
+        // Hydrating only the written ones would leave a required constructor
+        // argument unfilled.
+        $hydration = $this->hydration($readable);
 
         return <<<PHP
         <?php
@@ -162,6 +161,10 @@ final class MakeRepositoryCommand extends MakeFromTableCommand
     /** The same read make:entity makes of the column, so the two agree. */
     private function cast(string $column): string
     {
+        if ($column === 'id') {
+            return 'int'; // what find(int $id) takes, and the entity's ?int $id
+        }
+
         foreach ($this->columns as $candidate) {
             if ($candidate->name === $column) {
                 return preg_match('/int/i', $candidate->type) ? 'int' : 'string';

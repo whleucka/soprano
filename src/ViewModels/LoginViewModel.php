@@ -17,6 +17,8 @@ final readonly class LoginViewModel
         public string $username = '',
         public array $errors = [],
         public ?string $status = null,
+        /** Ticked again when the form comes back with an error. */
+        public bool $remember = false,
     ) {}
 
     /** @return list<string> */

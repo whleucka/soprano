@@ -43,9 +43,10 @@ use Hydra\Admin\LogAdminEventsListener;
 use Hydra\Admin\Notifications\NotificationStoreInterface;
 use Hydra\Admin\Updates\UpdateCheck;
 use Hydra\Auth\AuthenticateBearerMiddleware;
+use Hydra\Auth\RememberMeMiddleware;
 use Hydra\Auth\TrackSignInMiddleware;
 use Hydra\Auth\Contracts\{ApiTokenStoreInterface, GuardInterface, SignInStoreInterface, TwoFactorStoreInterface, UserProviderInterface};
-use Hydra\Auth\Events\{Attempting, EmailVerified, LoggedIn, LoggedOut, LoginFailed, PasswordReset, PasswordResetLinkSent, RecoveryCodeUsed, TwoFactorChallenged, TwoFactorFailed};
+use Hydra\Auth\Events\{Attempting, EmailVerified, LoggedIn, LoggedOut, LoginFailed, PasswordReset, PasswordResetLinkSent, RecoveryCodeUsed, Remembered, TwoFactorChallenged, TwoFactorFailed};
 use Hydra\Auth\LogAuthEventsListener;
 use Hydra\Broadcast\TopicPolicy;
 use Hydra\Cache\CacheConfig;
@@ -212,6 +213,9 @@ final class AppServiceProvider extends ServiceProvider
         HtmxRedirectMiddleware::class,
         ParseBodyMiddleware::class,
         StartSessionMiddleware::class,
+        // Right after the session it restores into, and ahead of everything
+        // that asks who this is; it sets or removes its cookie on the way out.
+        RememberMeMiddleware::class,
         // After the session, which a bearer request skips; ahead of everything
         // that asks the guard who this is.
         AuthenticateBearerMiddleware::class,
@@ -685,6 +689,7 @@ final class AppServiceProvider extends ServiceProvider
         $listeners->listen(Attempting::class, [$audit, 'onAttempting']);
         $listeners->listen(LoginFailed::class, [$audit, 'onFailed']);
         $listeners->listen(LoggedIn::class, [$audit, 'onLoggedIn']);
+        $listeners->listen(Remembered::class, [$audit, 'onRemembered']);
         $listeners->listen(LoggedOut::class, [$audit, 'onLoggedOut']);
         $listeners->listen(PasswordResetLinkSent::class, [$audit, 'onPasswordResetLinkSent']);
         $listeners->listen(PasswordReset::class, [$audit, 'onPasswordReset']);
