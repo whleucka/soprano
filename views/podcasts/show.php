@@ -31,6 +31,7 @@
     <ol class="pod-episodes">
         <?php foreach ($episodes as $episode): ?>
         <li>
+            <button class="btn btn-sm btn-outline-secondary pod-play" type="button" data-play="/player/play/episode/<?= $this->e($episode['id']) ?>" data-track="<?= $this->e($episode['id']) ?>" title="<?= $episode['progress'] !== null ? 'Resume' : 'Play' ?>"><i class="bi bi-play-fill" aria-hidden="true"></i><span class="visually-hidden"><?= $episode['progress'] !== null ? 'Resume' : 'Play' ?> <?= $this->e($episode['title']) ?></span></button>
             <span class="pod-episode-title"><?= $this->e($episode['title']) ?></span>
             <span class="lib-card-meta">
                 <?= $this->e($episode['published'] ?? '') ?><?php if ($episode['length_sec'] !== null): ?> · <?= intdiv($episode['length_sec'], 60) ?> min<?php endif ?>

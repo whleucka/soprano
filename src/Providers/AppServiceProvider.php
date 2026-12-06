@@ -568,6 +568,15 @@ final class AppServiceProvider extends ServiceProvider
                 // Bootstrap's stylesheet draws its form-control and accordion
                 // glyphs from data: SVGs rather than from files.
                 ->with('img-src', "'self'", 'data:')
+                // Radio and podcast audio comes from the stations' and the
+                // feeds' own hosts, too many and too changeable to list (91
+                // stations on 22 hosts, HLS playlists that redirect to CDNs,
+                // podcast tracking redirects). Audio only, and HTTPS only;
+                // hls.js fetches the playlist and its segments itself, and
+                // hands them to the element through a blob: MediaSource.
+                // specs/p6-frontend.md, decision 3.
+                ->with('media-src', "'self'", 'blob:', 'https:')
+                ->with('connect-src', "'self'", 'https:')
                 // Google Fonts answers from two hosts: the @font-face sheet
                 // comes from one and the files it names from the other.
                 ->with('style-src', "'self'", 'https://fonts.googleapis.com')

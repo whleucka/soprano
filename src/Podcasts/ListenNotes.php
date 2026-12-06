@@ -81,6 +81,27 @@ final readonly class ListenNotes
     }
 
     /**
+     * One episode, with its audio and its show.
+     *
+     * @return array<string, mixed>|null null: there is no such episode
+     */
+    public function episode(string $id): ?array
+    {
+        return $this->get('/episodes/' . rawurlencode($id), [], self::DETAIL_TTL);
+    }
+
+    /**
+     * An episode picked at random: "just listen". Never cached, so each
+     * press brings a different one.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function justListen(): ?array
+    {
+        return $this->get('/just_listen', [], 0);
+    }
+
+    /**
      * @param array<string, scalar|null> $query
      * @return array<string, mixed>|null
      */
@@ -92,7 +113,7 @@ final readonly class ListenNotes
 
         $url = self::BASE . $path . ($query === [] ? '' : '?' . http_build_query($query));
         $key = 'podcasts.ln.' . sha1($url);
-        $cached = $this->cache->get($key);
+        $cached = $ttl > 0 ? $this->cache->get($key) : null;
 
         if (is_array($cached)) {
             return $cached;
@@ -132,7 +153,9 @@ final readonly class ListenNotes
             throw Unavailable::down();
         }
 
-        $this->cache->put($key, $data, $ttl);
+        if ($ttl > 0) {
+            $this->cache->put($key, $data, $ttl);
+        }
 
         return $data;
     }

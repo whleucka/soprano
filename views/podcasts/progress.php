@@ -4,6 +4,7 @@
 <ul class="pod-progress">
     <?php foreach ($episodes as $episode): ?>
     <li>
+        <button class="btn btn-sm btn-outline-secondary pod-play" type="button" data-play="/player/play/episode/<?= $this->e($episode['episode_id']) ?>" data-track="<?= $this->e($episode['episode_id']) ?>" title="Resume"><i class="bi bi-play-fill" aria-hidden="true"></i><span class="visually-hidden">Resume <?= $this->e($episode['episode_title']) ?></span></button>
         <?= $this->partial('partials/library/cover', ['src' => $episode['art'], 'alt' => '', 'size' => 'xs', 'icon' => 'bi-mic']) ?>
         <span class="pod-progress-text">
             <span><?= $this->e($episode['episode_title']) ?></span>

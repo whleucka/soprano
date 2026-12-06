@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Player;
 
+use App\Repositories\PodcastProgressRepository;
 use App\Repositories\TrackLikeRepository;
 use App\Repositories\TrackPlayRepository;
 use App\Repositories\TrackRepository;
@@ -27,6 +28,7 @@ final class Player
         private readonly LoggerInterface $log,
         private readonly TrackLikeRepository $likes,
         private readonly PlayerSettings $settings,
+        private readonly PodcastProgressRepository $podcasts,
     ) {}
 
     /**
@@ -44,6 +46,13 @@ final class Player
         $stream = $nextTrack === null ? null : $this->playback->choose($nextTrack, $userId);
         $now = $this->session->now();
         $current = $queue->current();
+
+        // An episode picks up where it was last reported, not where it was
+        // when it started: the session's copy is from the start.
+        if (is_array($now) && ($now['type'] ?? null) === 'podcast' && is_array($now['episode'] ?? null) && is_array($now['stream'] ?? null)) {
+            $id = (string) ($now['episode']['id'] ?? '');
+            $now['stream']['resume_ms'] = $this->podcasts->positions($userId, [$id])[$id]['position_ms'] ?? 0;
+        }
 
         // Asked on every answer, not kept with the rest of now playing: a
         // heart pressed on a page would leave a kept one wrong.
@@ -153,6 +162,24 @@ final class Player
     public function add(int $userId, int $trackId, bool $next): array
     {
         $this->session->save($this->session->queue($userId)->add($trackId, $next));
+
+        return $this->state($userId);
+    }
+
+    /**
+     * A radio station or a podcast episode: one stream from another site,
+     * with nothing before or after it. As in Echo, the queue is let go, so
+     * next and previous have nothing to move to; the play that was going
+     * is counted as left.
+     *
+     * @param array<string, mixed> $now as the player shows it ('type' => 'radio'|'podcast')
+     * @return State
+     */
+    public function playRemote(int $userId, array $now, ?Outgoing $outgoing): array
+    {
+        $this->finish($userId, $outgoing, ended: false);
+        $this->session->save($this->session->queue($userId)->replace([]));
+        $this->session->setNow($now);
 
         return $this->state($userId);
     }

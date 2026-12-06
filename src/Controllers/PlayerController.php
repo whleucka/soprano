@@ -9,16 +9,21 @@ use App\Player\ClientLog;
 use App\Player\Outgoing;
 use App\Player\Listings;
 use App\Player\Player;
+use App\Podcasts\Podcasts;
+use App\Podcasts\Unavailable;
 use App\Repositories\AlbumRepository;
 use App\Repositories\ArtistRepository;
 use App\Repositories\PodcastProgressRepository;
+use App\Repositories\RadioRepository;
 use App\Repositories\TrackPlayRepository;
 use App\Repositories\TrackRepository;
+use App\View\Media;
 use Hydra\Auth\AuthenticateMiddleware;
 use Hydra\Auth\Contracts\GuardInterface;
 use Hydra\Http\Attributes\Route;
 use Hydra\Http\Attributes\RouteGroup;
 use Hydra\Http\Exceptions\NotFoundException;
+use Hydra\Http\Exceptions\ServiceUnavailableException;
 use Hydra\Http\Responder;
 use Hydra\View\Contracts\ViewInterface;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -48,6 +53,9 @@ final class PlayerController extends Controller
         private readonly PodcastProgressRepository $podcasts,
         private readonly ClientLog $clientLog,
         private readonly Listings $listings,
+        private readonly RadioRepository $radio,
+        private readonly Podcasts $podcastApi,
+        private readonly Media $media,
         private readonly GuardInterface $guard,
     ) {
         parent::__construct($respond, $view);
@@ -129,6 +137,77 @@ final class PlayerController extends Controller
         );
 
         return $state === null ? throw new NotFoundException('That list has no tracks.') : $this->respond->json($state);
+    }
+
+    /** A radio station: a live stream from the station's own host (HLS). */
+    #[Route('/play/radio/{hash}', methods: ['POST'])]
+    public function playRadio(Request $request, string $hash): Response
+    {
+        $station = Identity::isHash($hash) ? $this->radio->find($hash, $this->userId()) : null;
+
+        if ($station === null) {
+            throw new NotFoundException('There is no such station.');
+        }
+
+        return $this->respond->json($this->player->playRemote($this->userId(), [
+            'type' => 'radio',
+            'station' => [
+                'hash' => $station['hash'],
+                'name' => $station['name'],
+                'location' => $station['location'] !== '' ? $station['location'] : (string) $station['country'],
+                'cover' => $this->media->url($station['cover']),
+            ],
+            'stream' => ['src' => $station['src'], 'hls' => str_contains(strtolower($station['src']), '.m3u8')],
+        ], self::outgoing($request)));
+    }
+
+    /** A podcast episode, from where this listener left it. */
+    #[Route('/play/episode/{id}', methods: ['POST'])]
+    public function playEpisode(Request $request, string $id): Response
+    {
+        return $this->episode($request, fn (): ?array => Identity::isHash($id) ? $this->podcastApi->listen($id, $this->userId()) : null);
+    }
+
+    /** Echo's "just listen": an episode picked at random. */
+    // Not under /play: /play/{hash} would take it for a track.
+    #[Route('/just-listen', methods: ['POST'])]
+    public function justListen(Request $request): Response
+    {
+        return $this->episode($request, fn (): ?array => $this->podcastApi->surprise($this->userId()));
+    }
+
+    /**
+     * @param \Closure(): (array{episode: array{id: string, podcast_hash: string, podcast_title: string, title: string, image: ?string, duration_sec: ?int, audio: string}, resume_ms: int}|null) $find
+     */
+    private function episode(Request $request, \Closure $find): Response
+    {
+        if (!$this->podcastApi->enabled()) {
+            throw new ServiceUnavailableException(Unavailable::off()->getMessage());
+        }
+
+        try {
+            $found = $find();
+        } catch (Unavailable $e) {
+            throw new ServiceUnavailableException($e->getMessage());
+        }
+
+        if ($found === null) {
+            throw new NotFoundException('There is no such episode, or it has no audio.');
+        }
+
+        $episode = $found['episode'];
+
+        return $this->respond->json($this->player->playRemote($this->userId(), [
+            'type' => 'podcast',
+            'episode' => [
+                'id' => $episode['id'],
+                'title' => $episode['title'],
+                'show' => $episode['podcast_title'],
+                'show_hash' => $episode['podcast_hash'],
+                'cover' => $this->podcastApi->art($episode['image']),
+            ],
+            'stream' => ['src' => $episode['audio'], 'resume_ms' => $found['resume_ms']],
+        ], self::outgoing($request)));
     }
 
     /** `auto` marks a natural end of track, where the repeat mode decides. */

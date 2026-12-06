@@ -46,6 +46,23 @@ final class RadioRepository
         ));
     }
 
+    /**
+     * One station, with its stream, for the player.
+     *
+     * @return array{id: int, hash: string, name: string, cover: ?string, country: ?string, location: string, liked: bool, src: string}|null
+     */
+    public function find(string $hash, int $userId): ?array
+    {
+        $row = $this->db->selectOne(
+            'SELECT ' . self::COLUMNS . ', rs.src, CASE WHEN l.user_id IS NULL THEN 0 ELSE 1 END AS liked
+             FROM radio_stations rs LEFT JOIN radio_station_likes l ON l.radio_station_id = rs.id AND l.user_id = ?
+             WHERE rs.hash = ?',
+            [$userId, $hash],
+        );
+
+        return $row === null ? null : [...$this->map([$row])[0], 'src' => (string) $row['src']];
+    }
+
     public function idOf(string $hash): ?int
     {
         $row = $this->db->selectOne('SELECT id FROM radio_stations WHERE hash = ?', [$hash]);

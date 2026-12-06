@@ -21,12 +21,13 @@ import {
 
 const bar = document.getElementById('player');
 const decks = bar ? [...bar.querySelectorAll('audio[data-deck]')] : [];
+const remote = bar?.querySelector('audio[data-remote]');
 
-if (bar && decks.length === 2) {
-    start(bar, decks);
+if (bar && decks.length === 2 && remote) {
+    start(bar, decks, remote);
 }
 
-function start(bar, decks) {
+function start(bar, decks, remote) {
     const csrf = bar.dataset.csrf || '';
     const $ = (name) => bar.querySelector(`[data-p="${name}"]`);
     const ui = {
@@ -54,6 +55,21 @@ function start(bar, decks) {
     /** The fade in progress: {out, outPlay, in, timer, wait}. */
     let xf = null;
     let seeking = false;
+    /** hls.js on the remote element, for a station in a browser without native HLS. */
+    let hls = null;
+    /** Where a podcast episode picks up (seconds), once its length is known. */
+    let resumeAt = 0;
+    /** Reconnects to a station since it last played. */
+    let reconnects = 0;
+    /** The browser's own HLS refused a station: hls.js from then on. */
+    let nativeFailed = false;
+    const elements = [...decks, remote];
+    const kind = () => now?.type ?? 'track';
+    const isTrack = () => kind() === 'track';
+    /** What names the thing playing: a play id, a station, an episode. */
+    const keyOf = (n) => (n ? n.play ?? (n.type === 'radio' ? `radio:${n.station?.hash}` : `podcast:${n.episode?.id}`) : null);
+    /** The hash its rows carry (data-track), and its diagnostics name. */
+    const hashOf = (n) => n?.track?.hash ?? n?.station?.hash ?? n?.episode?.id ?? null;
     /** Our own controls stamp this; a pause without it came from outside the page. */
     let touched = 0;
     const touch = () => { touched = Date.now(); };
@@ -143,7 +159,8 @@ function start(bar, decks) {
         }
 
         beacon('/player/log', logFields(event, deck, {
-            hash: offscreen ? null : (now?.track?.hash ?? null),
+            type: kind(),
+            hash: offscreen ? null : hashOf(now),
             visible: document.visibilityState === 'visible',
             ctx: ctx ? ctx.state : null,
             ui: Date.now() - touched < 1000,
@@ -153,14 +170,14 @@ function start(bar, decks) {
     }
 
     /** A listener for the deck playing only: the other is buffering, fading out or idle. */
-    const onCurrent = (type, handler) => decks.forEach((deck) => deck.addEventListener(type, (event) => {
+    const onCurrent = (type, handler) => elements.forEach((deck) => deck.addEventListener(type, (event) => {
         if (deck === audio) {
             handler(event);
         }
     }));
 
     for (const type of ['pause', 'play', 'playing', 'ended', 'stalled', 'waiting', 'suspend', 'abort', 'emptied', 'error']) {
-        decks.forEach((deck) => deck.addEventListener(type, () => {
+        elements.forEach((deck) => deck.addEventListener(type, () => {
             // An idle deck being emptied is housekeeping, not news.
             if (deck !== audio && !deck.getAttribute('src')) {
                 return;
@@ -196,12 +213,29 @@ function start(bar, decks) {
             return;
         }
 
-        if (now && state.now.play === now.play) {
+        if (now && keyOf(state.now) === keyOf(now)) {
             now = state.now;
             show();
             changed();
 
+            // A station or an episode pressed again while paused. (Not a
+            // track: an answer naming the same play is a retry's.)
+            if (autoplay && !isTrack() && audio.paused) {
+                playNow();
+            }
+
             return;
+        }
+
+        if (state.now.type === 'radio' || state.now.type === 'podcast') {
+            applyRemote(state.now, autoplay);
+
+            return;
+        }
+
+        if (audio === remote) {
+            releaseRemote();
+            audio = decks[0];
         }
 
         const src = absolute(state.now.stream.src);
@@ -269,10 +303,12 @@ function start(bar, decks) {
 
     /** Stops a deck and lets go of its source, so nothing keeps fetching it. */
     function idle(deck) {
-        if (deck === audio) {
-            return;
+        if (deck !== audio) {
+            release(deck);
         }
+    }
 
+    function release(deck) {
         deck.pause();
 
         if (deck.getAttribute('src')) {
@@ -283,7 +319,199 @@ function start(bar, decks) {
         deck.preload = 'none';
     }
 
+    // --- Radio and podcasts -------------------------------------------------
+
+    /** A station or an episode: the music decks stop, the remote element takes over. */
+    function applyRemote(next, autoplay) {
+        endFade();
+        now = next;
+        advance.reset(null);
+        stall.reset();
+        reconnects = 0;
+        decks.forEach(release);
+        releaseRemote();
+        audio = remote;
+        remote.volume = volume;
+        resumeAt = now.type === 'podcast' ? Math.max(0, Number(now.stream?.resume_ms) || 0) / 1000 : 0;
+        show();
+        changed();
+        bar.hidden = false;
+        paintToggle();
+        paintTime();
+
+        // Restored on page load: shown, not fetched. A live stream would
+        // only buffer audio nobody hears.
+        if (autoplay) {
+            playNow();
+        }
+    }
+
+    const remoteLoaded = () => hls !== null || remote.getAttribute('src') !== null;
+
+    /** Points the remote element at the stream; through hls.js where the browser has no HLS of its own. */
+    async function loadRemote() {
+        const stream = now?.stream;
+        const key = keyOf(now);
+
+        if (!stream?.src) {
+            return;
+        }
+
+        remote.preload = 'auto';
+        const native = remote.canPlayType('application/vnd.apple.mpegurl') !== '';
+
+        // Apple's own HLS is the one to use on an iPhone, where it keeps
+        // playing with the screen off. Elsewhere a browser's "maybe" is not
+        // to be trusted: Chromium says it and then fails the stream (error 4),
+        // so hls.js plays it wherever there is MediaSource.
+        if (!stream.hls || (native && !nativeFailed && /Apple/.test(navigator.vendor ?? ''))) {
+            remote.src = stream.src;
+
+            return;
+        }
+
+        const { default: Hls } = await import('../vendor/hls.light.min.js');
+
+        if (keyOf(now) !== key) {
+            return;
+        }
+
+        if (!Hls.isSupported()) {
+            remote.src = stream.src;
+
+            return;
+        }
+
+        // No worker: it would need worker-src blob: in the CSP, and one
+        // station's segments are not worth a thread. No metadata cues: their
+        // <track> loads from a data: URL the CSP refuses, and nothing shows
+        // a station's song titles yet.
+        const player = new Hls({ enableWorker: false, enableID3MetadataCues: false, enableEmsgMetadataCues: false });
+        hls = player;
+        player.on(Hls.Events.ERROR, (_event, data) => {
+            if (!data.fatal || hls !== player) {
+                return;
+            }
+
+            plog('error', `hls ${data.type} ${data.details}`);
+
+            if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+                player.recoverMediaError();
+            } else {
+                reconnect('hls');
+            }
+        });
+        await new Promise((resolve) => {
+            player.on(Hls.Events.MANIFEST_PARSED, resolve);
+            player.on(Hls.Events.ERROR, (_event, data) => { if (data.fatal) { resolve(); } });
+            player.loadSource(stream.src);
+            player.attachMedia(remote);
+        });
+    }
+
+    function releaseRemote() {
+        if (hls) {
+            hls.destroy();
+            hls = null;
+        }
+
+        release(remote);
+    }
+
+    /**
+     * A live stream that dropped: a station should never end, so an end, a
+     * fatal stream error or a stall means connect again, a few times, a
+     * little later each time.
+     */
+    function reconnect(reason) {
+        if (kind() !== 'radio' || reconnects >= 5) {
+            return;
+        }
+
+        reconnects++;
+        const key = keyOf(now);
+        plog('load-retry', `radio ${reason} try${reconnects}`);
+        setTimeout(() => {
+            if (keyOf(now) === key && audio === remote) {
+                releaseRemote();
+                playNow();
+            }
+        }, 1000 * 2 ** reconnects);
+    }
+
+    /** Where the listener is in the episode, so it can be picked up later (Continue listening). */
+    function podcastReport(useBeacon) {
+        if (kind() !== 'podcast' || audio !== remote || !(remote.currentTime > 0)) {
+            return;
+        }
+
+        const body = { episode: now.episode.id, position: String(Math.round(remote.currentTime * 1000)) };
+
+        if (Number.isFinite(remote.duration) && remote.duration > 0) {
+            body.duration = String(Math.round(remote.duration * 1000));
+        }
+
+        if (useBeacon) {
+            beacon('/player/podcast/progress', body);
+        } else {
+            post('/player/podcast/progress', body).catch(() => {});
+        }
+    }
+
+    onCurrent('loadedmetadata', () => {
+        if (audio === remote && resumeAt > 0 && resumeAt < remote.duration) {
+            remote.currentTime = resumeAt;
+        }
+
+        resumeAt = 0;
+    });
+    onCurrent('playing', () => {
+        if (audio === remote) {
+            reconnects = 0;
+        }
+    });
+    onCurrent('error', () => {
+        if (audio !== remote || kind() !== 'radio') {
+            return;
+        }
+
+        // A stream the browser cannot decode by itself: hls.js can.
+        if (remote.error?.code === 4 && hls === null && !nativeFailed) {
+            nativeFailed = true;
+            releaseRemote();
+            playNow();
+
+            return;
+        }
+
+        reconnect('error');
+    });
+    onCurrent('pause', () => podcastReport(false));
+    window.addEventListener('pagehide', () => podcastReport(true));
+    setInterval(() => {
+        if (!audio.paused) {
+            podcastReport(false);
+        }
+    }, 15_000);
+
     function playNow() {
+        if (audio === remote && !remoteLoaded()) {
+            const key = keyOf(now);
+            loadRemote()
+                .then(() => {
+                    if (keyOf(now) === key && audio === remote) {
+                        startPlay();
+                    }
+                })
+                .catch((error) => plog('error', `remote ${error?.message}`));
+
+            return;
+        }
+
+        startPlay();
+    }
+
+    function startPlay() {
         audio.preload = 'auto';
         ctx?.resume().catch(() => {});
         audio.play().catch((error) => {
@@ -292,18 +520,53 @@ function start(bar, decks) {
         });
     }
 
-    function show() {
-        const track = now?.track ?? {};
-        ui.title.textContent = track.title ?? '';
-        ui.title.href = track.hash ? `/track/${track.hash}` : '#';
-        ui.artist.textContent = track.artist ?? '';
-        ui.artist.href = track.artist_hash ? `/artist/${track.artist_hash}` : '#';
-        ui.album.href = track.album_hash ? `/album/${track.album_hash}` : '#';
-        ui.cover.hidden = !track.cover;
+    /** What the bar and the lock screen show, whatever is playing. */
+    function card() {
+        if (now?.type === 'radio') {
+            const station = now.station ?? {};
 
-        if (track.cover) {
-            ui.cover.src = track.cover;
+            return { title: station.name, titleHref: `/radio#station-${station.hash}`, artist: station.location, artistHref: '/radio', albumHref: '/radio', album: 'Radio', cover: station.cover };
         }
+
+        if (now?.type === 'podcast') {
+            const episode = now.episode ?? {};
+            const showHref = episode.show_hash ? `/podcasts/${episode.show_hash}` : '/podcasts';
+
+            return { title: episode.title, titleHref: showHref, artist: episode.show, artistHref: showHref, albumHref: showHref, album: episode.show, cover: episode.cover };
+        }
+
+        const track = now?.track ?? {};
+
+        return {
+            title: track.title,
+            titleHref: track.hash ? `/track/${track.hash}` : '#',
+            artist: track.artist,
+            artistHref: track.artist_hash ? `/artist/${track.artist_hash}` : '#',
+            albumHref: track.album_hash ? `/album/${track.album_hash}` : '#',
+            album: track.album,
+            cover: track.cover,
+        };
+    }
+
+    function show() {
+        const shown = card();
+        const track = now?.track ?? {};
+        ui.title.textContent = shown.title ?? '';
+        ui.title.href = shown.titleHref;
+        ui.artist.textContent = shown.artist ?? '';
+        ui.artist.href = shown.artistHref;
+        ui.album.href = shown.albumHref;
+        ui.cover.hidden = !shown.cover;
+
+        if (shown.cover) {
+            ui.cover.src = shown.cover;
+        }
+
+        // A station is live: no seeking, no length. Neither it nor an
+        // episode has a queue around it, or a heart here.
+        bar.classList.toggle('is-live', kind() === 'radio');
+        ui.like.hidden = !isTrack();
+        bar.querySelectorAll('[data-act="prev"], [data-act="next"]').forEach((button) => { button.disabled = !isTrack(); });
 
         const liked = track.liked === true;
         ui.like.setAttribute('aria-pressed', liked ? 'true' : 'false');
@@ -317,7 +580,7 @@ function start(bar, decks) {
     const PLAYABLE = '[data-track][data-play], [data-track][data-queue="jump"]';
 
     function markPlaying() {
-        const hash = now?.track?.hash;
+        const hash = hashOf(now);
         document.querySelectorAll('.is-playing[data-track]').forEach((el) => el.classList.remove('is-playing'));
 
         if (hash) {
@@ -423,11 +686,16 @@ function start(bar, decks) {
         volume = Number(ui.volume.value) / 100;
         localStorage.setItem('soprano.volume', String(volume));
         decks.forEach((deck) => setLevels(deck));
+        remote.volume = volume;
     });
 
     // --- Buffering the next track, and the crossfade ------------------------
 
     function bufferNext() {
+        if (!isTrack()) {
+            return;
+        }
+
         const other = spare();
 
         // Mid-fade both decks are taken.
@@ -451,6 +719,10 @@ function start(bar, decks) {
     }
 
     function maybeFade() {
+        if (!isTrack()) {
+            return;
+        }
+
         const due = crossfadeDue({
             enabled: crossfade,
             wired: gains.has(decks[0]) && gains.has(decks[1]),
@@ -575,11 +847,19 @@ function start(bar, decks) {
     function next() {
         touch();
 
+        if (!isTrack()) {
+            return Promise.resolve();
+        }
+
         return move('/player/next').catch((error) => plog('error', `next ${error.message}`));
     }
 
     function previous() {
         touch();
+
+        if (!isTrack()) {
+            return Promise.resolve();
+        }
 
         if (previousAction(audio.currentTime) === 'restart') {
             audio.currentTime = 0;
@@ -629,9 +909,16 @@ function start(bar, decks) {
         ctx?.resume().catch(() => {});
         move(button.dataset.play, { index: button.dataset.index ?? '0' }).catch((error) => {
             // A list the session no longer holds: the page is stale.
-            if (error.status === 404) {
+            if (error.status === 404 && button.dataset.play.startsWith('/player/play/list/')) {
                 location.reload();
+
+                return;
             }
+
+            // ListenNotes off or down, an episode with no audio: say so where it was pressed.
+            button.title = error.status === 503 ? 'Podcasts are unavailable just now' : 'That could not be played';
+            button.classList.add('is-failed');
+            plog('error', `play ${error.message}`);
         });
     });
 
@@ -743,12 +1030,12 @@ function start(bar, decks) {
             return;
         }
 
-        const track = now.track ?? {};
+        const shown = card();
         navigator.mediaSession.metadata = new MediaMetadata({
-            title: track.title ?? '',
-            artist: track.artist ?? '',
-            album: track.album ?? '',
-            artwork: track.cover ? [{ src: new URL(track.cover, location.href).href }] : [],
+            title: shown.title ?? '',
+            artist: shown.artist ?? '',
+            album: shown.album ?? '',
+            artwork: shown.cover ? [{ src: new URL(shown.cover, location.href).href }] : [],
         });
     }
 
@@ -846,6 +1133,18 @@ function start(bar, decks) {
     });
 
     onCurrent('ended', () => {
+        if (kind() === 'radio') {
+            reconnect('ended');
+
+            return;
+        }
+
+        if (kind() === 'podcast') {
+            podcastReport(false);
+
+            return;
+        }
+
         if (queue?.next != null && now) {
             advance.request(now.play, 'ended');
         } else {
@@ -908,6 +1207,12 @@ function start(bar, decks) {
             });
 
             if (verdict !== 'retry') {
+                return;
+            }
+
+            if (kind() === 'radio') {
+                reconnect('stall');
+
                 return;
             }
 

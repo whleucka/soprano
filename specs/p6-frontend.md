@@ -216,6 +216,61 @@ for desktop and phone.
     console was clean.
 - **Tests:** `QueuePageFlowTest` (6), `QueueTest` (+2), node (+4).
 
+### P6d: Radio and podcasts, and the CSP ✅ 2026-12-06
+
+- **The CSP widened for audio only**, as decided:
+  - `media-src 'self' blob: https:`
+  - `connect-src 'self' https:`
+  - `img-src` and `script-src` are unchanged, and `RemotePlayFlowTest` pins
+    all four.
+- **A third `<audio data-remote>`** plays radio and episodes. Crossfade
+  wires both music decks into WebAudio for good, and audio from another
+  site routed that way plays silent, so remote audio never shares one.
+- **Radio** (`POST /player/play/radio/{hash}`): all 91 stations are HTTPS
+  HLS.
+  - `hls.js` 1.7.4 (light build) is vendored as
+    `public/js/vendor/hls.light.min.js`. It came from the npm tarball,
+    checked against the registry's sha512, and is named `.js` for nginx.
+    It is loaded by `import()` only when a station needs it.
+  - It runs with its worker off. Its ID3/emsg metadata cues are off too:
+    their `<track>` loads `data:,WEBVTT`, which the CSP refuses, and
+    nothing shows song titles yet (a possible later feature).
+  - Native HLS is used on Apple browsers only, where it keeps playing with
+    the screen off. Chromium answers "maybe" to `canPlayType` and then
+    fails the stream with error 4 (the diagnostics showed it). If native
+    still fails that way, the player falls back to hls.js.
+  - A station that ends, errors or stalls reconnects up to 5 times, waiting
+    2, 4, 8… seconds.
+  - The bar shows it live (no seek), with no heart and no next or previous.
+- **Episodes** (`POST /player/play/episode/{id}`, and Echo's "just listen"
+  at `POST /player/just-listen`; under `/play/` it would be taken for a
+  track hash):
+  - ListenNotes `/episodes/{id}` (cached an hour) and `/just_listen` (never
+    cached).
+  - `http://` audio is asked for over `https://`.
+  - Starting an episode puts it in Continue listening.
+  - Progress is reported every 15 s, on pause, by beacon on `pagehide`, and
+    at the end; the server dismisses a finished episode.
+  - The state takes the resume point from the saved progress on every
+    answer. The session's copy dates from the start, so a reload went back
+    to 0 until this was fixed.
+  - ListenNotes off or down is a 503, and the button says so.
+- **Either one lets go of the music queue**, as Echo did, so next and
+  previous have nothing to move to. A radio play is not a track play.
+- **Buttons:**
+  - each station on `/radio`, and Favourite radio on home (a button on the
+    card, beside its link);
+  - each episode on a show's page, and Continue listening (home and
+    `/podcasts`);
+  - "Just listen" on `/podcasts`.
+- **Checked in headless Chromium on dev, against a real station and real
+  ListenNotes:**
+  - A track, then a station through hls.js; pause and resume.
+  - Just listen; pause at 95 s; reload; resume at 96 s.
+  - Back to a track.
+  - No CSP blocks, and a clean console.
+- **Tests:** `RemotePlayFlowTest` (8).
+
 ### Play buttons
 
 P4 starts a queue from a track, an album or an artist. P6b adds the rest of

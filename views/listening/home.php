@@ -66,6 +66,7 @@
     <h2 class="lib-h2" id="favourite-radio"><a href="/radio">Favourite radio</a></h2>
     <?= $this->partial('mixes/cards', ['cards' => array_map(static fn (array $r): array => [
         'href' => "/radio#station-{$r['hash']}", 'title' => $r['name'], 'meta' => $r['location'], 'cover' => $r['cover'], 'icon' => 'bi-broadcast-pin',
+        'play' => ['url' => "/player/play/radio/{$r['hash']}", 'track' => $r['hash'], 'label' => "Listen to {$r['name']}"],
     ], $radio)]) ?>
 </section>
 <?php endif ?>

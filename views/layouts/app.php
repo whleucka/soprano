@@ -77,6 +77,9 @@
        track, and a crossfade plays both (P6c). */ ?>
     <audio data-deck preload="auto"></audio>
     <audio data-deck preload="none"></audio>
+    <?php /* Radio and podcasts: audio from other sites, which never goes
+       through WebAudio (it would play silent there), so it has its own. */ ?>
+    <audio data-remote preload="none"></audio>
     <div class="container-xl player-inner">
         <a class="player-art" data-p="album" href="#" tabindex="-1" aria-hidden="true"><img data-p="cover" alt="" width="48" height="48" hidden></a>
         <div class="player-meta">

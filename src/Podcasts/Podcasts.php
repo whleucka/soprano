@@ -175,6 +175,96 @@ final readonly class Podcasts
     }
 
     /** The art path for a liked show or progress row, for the views that build their own cards. */
+    /**
+     * An episode ready to play, and where this listener left it (0: from
+     * the start). Starting it puts it in Continue listening.
+     *
+     * @return array{episode: array{id: string, podcast_hash: string, podcast_title: string, title: string, image: ?string, duration_sec: ?int, audio: string}, resume_ms: int}|null
+     *
+     * @throws Unavailable
+     */
+    public function listen(string $episodeId, int $userId): ?array
+    {
+        return $this->begin($this->api->episode($episodeId), $userId);
+    }
+
+    /**
+     * Echo's "just listen": an episode ListenNotes picks at random.
+     *
+     * @return array{episode: array{id: string, podcast_hash: string, podcast_title: string, title: string, image: ?string, duration_sec: ?int, audio: string}, resume_ms: int}|null
+     *
+     * @throws Unavailable
+     */
+    public function surprise(int $userId): ?array
+    {
+        return $this->begin($this->api->justListen(), $userId);
+    }
+
+    /**
+     * @param array<string, mixed>|null $data
+     * @return array{episode: array{id: string, podcast_hash: string, podcast_title: string, title: string, image: ?string, duration_sec: ?int, audio: string}, resume_ms: int}|null
+     */
+    private function begin(?array $data, int $userId): ?array
+    {
+        $episode = $data === null ? null : self::listenable($data);
+
+        return $episode === null ? null : ['episode' => $episode, 'resume_ms' => $this->progress->touch($userId, $episode)];
+    }
+
+    /**
+     * An episode as the player needs it, from /episodes/{id} or /just_listen.
+     * Null without an id, a show or audio to play.
+     *
+     * @param array<string, mixed> $e
+     * @return array{id: string, podcast_hash: string, podcast_title: string, title: string, image: ?string, duration_sec: ?int, audio: string}|null
+     */
+    public static function listenable(array $e): ?array
+    {
+        $show = is_array($e['podcast'] ?? null) ? $e['podcast'] : [];
+        $id = $e['id'] ?? null;
+        $showId = $show['id'] ?? null;
+        $audio = self::secure($e['audio'] ?? null);
+
+        if (!is_string($id) || !Identity::isHash($id) || !is_string($showId) || !Identity::isHash($showId) || $audio === null) {
+            return null;
+        }
+
+        $image = $e['thumbnail'] ?? $e['image'] ?? $show['thumbnail'] ?? $show['image'] ?? null;
+        $length = (int) ($e['audio_length_sec'] ?? 0);
+
+        return [
+            'id' => $id,
+            'podcast_hash' => $showId,
+            'podcast_title' => self::text($show['title'] ?? $e['podcast_title'] ?? '') ?: 'Untitled',
+            'title' => self::text($e['title'] ?? '') ?: 'Untitled episode',
+            'image' => is_string($image) && $image !== '' ? $image : null,
+            'duration_sec' => $length > 0 ? $length : null,
+            'audio' => $audio,
+        ];
+    }
+
+    /**
+     * The audio address over HTTPS, or null. The CSP lets audio come from
+     * any HTTPS host and no other scheme, and an http:// file on an HTTPS
+     * page is blocked as mixed content anyway; feed hosts nearly all
+     * answer both.
+     */
+    private static function secure(mixed $url): ?string
+    {
+        if (!is_string($url) || strlen($url) > 2048) {
+            return null;
+        }
+
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+        $host = parse_url($url, PHP_URL_HOST);
+
+        if (!is_string($host) || $host === '' || !in_array($scheme, ['http', 'https'], true)) {
+            return null;
+        }
+
+        return $scheme === 'https' ? $url : 'https' . substr($url, strlen($scheme));
+    }
+
     public function art(?string $remote): ?string
     {
         return $this->artwork->url($remote);

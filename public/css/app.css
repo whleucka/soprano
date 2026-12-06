@@ -648,3 +648,16 @@
 .q-row .lib-track-play:hover .q-cover,
 .q-row .lib-track-play:focus-visible .q-cover { opacity: 0.4; }
 .q-earlier { opacity: 0.7; }
+
+/* A live station: no length to seek through. */
+.player-bar.is-live [data-p="seek"],
+.player-bar.is-live [data-p="length"] { visibility: hidden; }
+.player-btn:disabled { opacity: 0.35; }
+
+/* Station and episode buttons, and the one playing. */
+.radio-play.is-playing,
+.pod-play.is-playing { color: var(--accent); border-color: var(--accent); }
+[data-play].is-failed { border-color: var(--muted); color: var(--muted); }
+
+.lib-grid > li { position: relative; }
+.lib-card-play { position: absolute; top: var(--s-2); left: var(--s-2); border-radius: 50%; }

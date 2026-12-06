@@ -1,5 +1,5 @@
 <?php /** @var \App\View\Template $this */ ?>
-<?php /** @var list<array{href: string, title: string, meta: string, cover?: ?string, icon: string, badge?: ?string}> $cards */ ?>
+<?php /** @var list<array{href: string, title: string, meta: string, cover?: ?string, icon: string, badge?: ?string, play?: array{url: string, track: string, label: string}}> $cards */ ?>
 <?php /* A grid of cards that each lead to a mix: a station, a made-for-you
    mix, an artist's radio, a radio station. An icon stands in for a missing
    cover. */ ?>
@@ -11,6 +11,10 @@
             <span class="lib-card-title"><?= $this->e($card['title']) ?><?php if (($card['badge'] ?? null) !== null): ?> <span class="badge text-bg-primary"><?= $this->e($card['badge']) ?></span><?php endif ?></span>
             <span class="lib-card-meta"><?= $this->e($card['meta']) ?></span>
         </a>
+        <?php if (isset($card['play'])): ?>
+        <?php /* Beside the link, not in it: a button inside a link is not allowed. */ ?>
+        <button class="btn btn-primary btn-sm lib-card-play" type="button" data-play="<?= $this->e($card['play']['url']) ?>" data-track="<?= $this->e($card['play']['track']) ?>" title="<?= $this->e($card['play']['label']) ?>"><i class="bi bi-play-fill" aria-hidden="true"></i><span class="visually-hidden"><?= $this->e($card['play']['label']) ?></span></button>
+        <?php endif ?>
     </li>
     <?php endforeach ?>
 </ul>
