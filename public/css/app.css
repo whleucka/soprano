@@ -518,3 +518,35 @@
 .pod-episode-title { display: block; font-weight: 600; }
 .pod-episode-description { margin: var(--s-1) 0 0; color: var(--muted); font-size: var(--t-small); }
 .pod-bar { width: 100%; max-width: 16rem; height: 0.4rem; }
+
+/* Wrapped -------------------------------------------------------------------- */
+
+.wr-years { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-bottom: var(--s-4); }
+
+.wr-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: var(--s-3);
+    margin: var(--s-4) 0;
+}
+
+.wr-stats div { display: flex; flex-direction: column-reverse; }
+.wr-stats dt { color: var(--muted); font-size: var(--t-small); font-weight: 400; }
+.wr-stats dd { margin: 0; font-size: 1.75rem; font-weight: 700; }
+
+.wr-facts { max-width: 48rem; padding-left: 1.2rem; }
+.wr-facts li { margin-bottom: var(--s-2); }
+
+.wr-bars { max-width: 48rem; margin: 0; padding: 0; list-style: none; }
+
+.wr-bars li {
+    display: grid;
+    grid-template-columns: minmax(6rem, 2fr) 3fr 4rem;
+    gap: var(--s-3);
+    align-items: center;
+    padding: var(--s-1) 0;
+}
+
+.wr-bars meter { width: 100%; }
+.wr-bar-count { text-align: right; font-variant-numeric: tabular-nums; }
+.wr-clock li { padding: 0; }

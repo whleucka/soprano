@@ -6,6 +6,7 @@ namespace App\Controllers;
 
 use App\Mixes\ArtistRadio;
 use App\Mixes\AutoPlaylists;
+use App\Listening\Wrapped;
 use App\Mixes\Stations;
 use App\Podcasts\Podcasts;
 use App\Repositories\ListeningRepository;
@@ -96,7 +97,8 @@ final class HomeController extends Controller
         }
 
         $user = (int) $this->guard->id();
-        $hour = (int) $this->clock->now()->setTimezone($this->timezone->zone())->format('G');
+        $local = $this->clock->now()->setTimezone($this->timezone->zone());
+        $hour = (int) $local->format('G');
 
         return $this->render('listening/home', [
             'sections' => $sections,
@@ -105,6 +107,7 @@ final class HomeController extends Controller
             'seeds' => $this->artistRadio->seeds($user),
             'radio' => $this->radio->liked($user, self::ON_HOME * 2),
             'listening' => $this->podcasts->inProgress($user, self::ON_HOME),
+            'wrapped' => Wrapped::isSeason($local) ? Wrapped::seasonYear($local) : null,
             'shows' => $this->podcasts->liked($user, self::ON_HOME * 2),
         ]);
     }

@@ -251,25 +251,48 @@ as in P4.
 - **Tests:** `PodcastFlowTest` (14). It scripts ListenNotes with
   `FakeClient`, and checks that a second search is answered from the cache,
   as is a second picture.
-### P5f: Settings, wrapped, status, cleanup
+### P5f: Settings, wrapped, status, cleanup ✅ 2026-12-06
 
-- **Settings:** a "Player" tab on the skeleton's settings for the five
-  defaults. `/profile` redirects there.
-- **Wrapped:**
-  - `/wrapped` and `/wrapped/{year}`: a year's listening (top artists,
-    albums and tracks, minutes, by month).
-  - Echo's `WrappedService` is the most MariaDB-bound code (`HOUR()`,
-    `DATE_FORMAT`). It is ported to portable SQL where it costs nothing;
-    the rest is tested in the `mariadb` group.
-- **API status:** Echo's `GET /api/v1/status` runs its system health
-  checks for an API-token caller and answers `{status, timestamp, checks}`.
-  It moves beside the skeleton's `/api/v1/me`, behind the same token auth,
-  and answers from Hydra's health checks (database, Redis, the SSE hub,
-  the scheduler) instead.
-- **Old auth:** Soprano's own auth controllers are not ported; the
-  skeleton's are the only ones. This checks nothing of Echo's was missed:
-  registration rules and the sign-in throttle.
-- **Exit:** the route ledger has no open row, and every controller has its
+- **Settings:** the settings module has a Player screen
+  (`/admin/settings/player`) with Echo's five profile switches: shuffle and
+  repeat for a new queue, crossfade, Opus for lossless, data saver.
+  - They are kept as preferences under the keys P4 already reads
+    (`App\Player\PlayerSettings`).
+  - Saving applies shuffle and repeat to the queue this browser is
+    playing, as Echo did. Shuffle is only redealt when it changes.
+  - `/profile` redirects there with a 301.
+- **Wrapped:** `/wrapped` (this year, or last year all January) and
+  `/wrapped/{year}`, back to 2000 (`App\Listening\Wrapped`).
+  - Echo's `MONTH()`, `HOUR()` and `DATE()` are gone. The year's plays are
+    fetched once and counted in PHP in the listener's timezone, and the year
+    starts at their midnight. So the SQL is portable, and a play at 1 am in
+    Halifax counts as night, not as 4 am on the server's clock.
+  - 20,000 plays take 0.48 s on dev MariaDB.
+  - Echo's profile stats are the page's "All time" foot, and year links
+    run from the first play to now.
+  - Home shows a banner from December 15 to January 15, as Echo did.
+  - "Play your top tracks" plays, so it is P6.
+- **API status:** `GET /api/v1/status` sits beside `/api/v1/me`, behind the
+  same token auth.
+  - It answers `{status, timestamp, checks}`, where `checks` covers the
+    database, cache, SSE hub and scheduler.
+  - It is 503 when any check is down. Why it is down goes to the log, as
+    with `/up`.
+  - The scheduler is down when nothing has run for 5 minutes. The queue
+    worker runs, and is logged, every minute.
+- **Old auth:** the skeleton's sign-in is the only one. Compared with Echo's:
+  - Echo throttled sign-in to 10 a minute; the skeleton allows 5 in 10
+    minutes per username and IP, and has two-factor and sign-in records.
+  - **Not carried over:** listeners signing themselves up. Echo had
+    `/register` (username of 3+ characters, password of 4+, behind
+    `CLIENT_REGISTER_ENABLED`); here an account is made with
+    `./hydra make:user` or in the admin.
+  - **Not carried over:** deleting your own account (`POST /profile/delete`).
+    The skeleton's admin refuses deleting the account you are signed in as.
+  - Both are for the owner to decide. Until then, the ledger says so.
+- **Tests:** `WrappedFlowTest` (5) and `WrappedTest` (6),
+  `PlayerSettingsFlowTest` (4), and `StatusFlowTest` (4).
+- **Exit:** every Echo route has a row below, and every controller has an
   integration test.
 
 ## Out of P5
@@ -359,3 +382,19 @@ The rows are filled in as each slice lands.
 | `GET /podcasts/{hash}/like-toggle` | `POST /podcasts/{hash}/like` | P5e |
 | `GET /home/my-podcasts` | A section of `/home` | P5e |
 | `GET /home/continue-listening` | A section of `/home` | P5e |
+| `GET /profile` | `GET /profile`: 301 to `/admin/settings/player` | P5f |
+| `POST /profile/settings` | `POST /admin/settings/player` | P5f |
+| `POST /profile/delete` | Not carried over; the owner decides (see P5f) | P5f |
+| `GET /wrapped` | `GET /wrapped` | P5f |
+| `GET /wrapped/{year}` | `GET /wrapped/{year}` | P5f |
+| `GET /api/v1/status` | `GET /api/v1/status` | P5f |
+| `GET /sign-in`, `POST /sign-in` | `GET /login`, `POST /login` (the skeleton's) | P5f |
+| `POST /sign-out` | `POST /logout` (the skeleton's) | P5f |
+| `GET /register`, `POST /register` | Not carried over; the owner decides (see P5f) | P5f |
+| `GET /forgot-password`, `POST /forgot-password`, `GET /password-reset`, `POST /password-reset` | The skeleton's password reset | P5f |
+| `GET /admin`, `/admin/*`: modules, dashboard widgets, health, audit, sidebar, theme | The Hydra admin; the library's modules are P7 | P7 |
+| `GET /player`, `GET /player/*`: play, next, previous, progress, stream, client log | P4's player endpoints; the page and the rest are P6 | P6 |
+| `GET /player/play/wrapped/{year}` | "Play your top tracks" | P6 |
+| `GET /playlist`, `GET /playlist/*`: the queue, now playing, shuffle, repeat | The queue page | P6 |
+| `GET /benchmark/*` | Gone: Echo's framework benchmarks | P5f |
+| `GET /_debug/profiler`, `GET /_debug/profiler/{id}` | Gone: Echo's debug profiler | P5f |

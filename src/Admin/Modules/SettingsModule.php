@@ -8,9 +8,11 @@ use App\Admin\Presenters\AccountPresenter;
 use App\Admin\Presenters\ApiTokensPresenter;
 use App\Admin\Presenters\AppearancePresenter;
 use App\Admin\Presenters\GeneralSettingsPresenter;
+use App\Admin\Presenters\PlayerSettingsPresenter;
 use App\Admin\Presenters\RegionalPresenter;
 use App\Admin\Presenters\SecurityPresenter;
 use App\Controllers\ApiTokenSettingsController;
+use App\Controllers\PlayerSettingsController;
 use App\Controllers\SettingsController;
 use App\Controllers\TwoFactorSettingsController;
 use Hydra\Admin\Contracts\ModuleInterface;
@@ -49,6 +51,11 @@ final class SettingsModule implements ModuleInterface
                     ->title('API tokens')
                     ->presentedBy(ApiTokensPresenter::class)
                     ->submittedTo([ApiTokenSettingsController::class, 'save']),
+                PageScreen::make('player', 'admin/settings/player')
+                    ->at('player')
+                    ->title('Player')
+                    ->presentedBy(PlayerSettingsPresenter::class)
+                    ->submittedTo([PlayerSettingsController::class, 'save']),
                 PageScreen::make('appearance', 'admin/settings/appearance')
                     ->at('appearance')
                     ->title('Appearance')

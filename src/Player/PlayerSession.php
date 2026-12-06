@@ -38,6 +38,26 @@ final class PlayerSession
             ->withRepeat((string) $this->preferences->get($userId, 'default_repeat', Queue::REPEAT_OFF));
     }
 
+    /**
+     * New defaults reach the queue this browser is playing too, as Echo's
+     * did: a listener who turns shuffle on expects it on now. Shuffle is
+     * only redealt when it changes, so saving the form keeps the order.
+     */
+    public function applyDefaults(bool $shuffle, string $repeat): void
+    {
+        if (!$this->session->has(self::QUEUE)) {
+            return;
+        }
+
+        $queue = Queue::fromArray($this->session->get(self::QUEUE));
+
+        if ($queue->shuffle !== $shuffle) {
+            $queue = $queue->withShuffle($shuffle);
+        }
+
+        $this->save($queue->withRepeat($repeat));
+    }
+
     public function save(Queue $queue): void
     {
         $this->session->set(self::QUEUE, $queue->toArray());

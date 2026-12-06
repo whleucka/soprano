@@ -189,13 +189,16 @@ Order is chosen so the riskiest, most data-shaped work is proved first.
 - **Needs:** sendfile (§7).
 - **Exit:** integration tests for every `player.*` route; `curl -r` gets a 206.
 
-### P5 — Controllers (`specs/p5-controllers.md`)
+### P5 — Controllers ✅ 2026-12-06 (`specs/p5-controllers.md`)
 - Home, search (`LIKE`, §9.5), album, artist, playlists (+ invites,
   members), radio/stations, mixes & auto-playlists, podcasts, profile,
   wrapped, API status.
 - Auth flows come from the skeleton; delete Soprano's own.
 - **Exit:** every old route has a new one (or a written reason it is gone);
   integration tests per controller.
+- **Exit met:** the ledger has a row for every Echo route, and `composer qa`
+  passes (1173 tests). Listener self-registration and self-deletion were not
+  carried over and wait on the owner's decision.
 
 ### P6 — Frontend
 - Layout + persistent player, HTMX, design pass on Hydra themes (light/dark),
@@ -286,7 +289,7 @@ Add to this table as gaps appear; link the hydra PR when one exists.
 - [x] P2 Library sync
 - [x] P3 Enrichment
 - [x] P4 Streaming + player API
-- [ ] P5 Controllers
+- [x] P5 Controllers
 - [ ] P6 Frontend
 - [ ] P7 Admin
 - [ ] P8 Data import & cutover

@@ -13,6 +13,9 @@ use App\Controllers\PlayerController;
 use App\Controllers\MixController;
 use App\Controllers\PlaylistController;
 use App\Controllers\PodcastController;
+use App\Controllers\PlayerSettingsController;
+use App\Controllers\WrappedController;
+use App\Controllers\Api\StatusController;
 use App\Controllers\RadioController;
 use App\Controllers\SearchController;
 use App\Controllers\StreamController;
@@ -156,6 +159,9 @@ final class AppServiceProvider extends ServiceProvider
         MixController::class,
         RadioController::class,
         PodcastController::class,
+        PlayerSettingsController::class,
+        WrappedController::class,
+        StatusController::class,
     ];
 
     /**

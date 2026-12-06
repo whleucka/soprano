@@ -6,11 +6,15 @@
 <?php /** @var list<array{hash: string, name: string, cover: ?string, location: string}> $radio liked internet radio */ ?>
 <?php /** @var list<array<string, mixed>> $listening podcast episodes in progress */ ?>
 <?php /** @var list<array<string, mixed>> $shows liked podcasts */ ?>
+<?php /** @var int|null $wrapped the year in review, from December 15 to January 15 */ ?>
 <?php $this->extends('layouts/app') ?>
 <?php $this->start('title') ?>Home · Soprano<?php $this->stop() ?>
 <?php $any = $stations !== [] || $mixes !== [] || $seeds !== [] || $radio !== [] || $listening !== [] || $shows !== [] ?>
 
 <h1 class="visually-hidden">Home</h1>
+<?php if ($wrapped !== null): ?>
+<p class="alert alert-primary"><i class="bi bi-stars" aria-hidden="true"></i> Your <?= $wrapped ?> in music is ready. <a class="alert-link" href="/wrapped/<?= $wrapped ?>">See your year in review</a></p>
+<?php endif ?>
 <?php if ($stations !== []): ?>
 <section class="lib-section" aria-labelledby="stations">
     <h2 class="lib-h2" id="stations">Stations</h2>
