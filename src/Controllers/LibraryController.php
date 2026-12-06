@@ -72,11 +72,13 @@ final class LibraryController extends Controller
         $artist = $this->artistOrFail($hash);
         $id = (int) $artist->id;
         $top = $this->tracks->topOfArtist($id, self::TOP_TRACKS);
+        $discography = $this->albums->discography($id);
 
         return $this->render('library/artist', [
             'artist' => $artist,
             'stats' => $this->artists->stats($id),
-            'albums' => $this->albums->discography($id),
+            'albums' => array_values(array_filter($discography, static fn (array $album): bool => !$album['appears_on'])),
+            'appearsOn' => array_values(array_filter($discography, static fn (array $album): bool => $album['appears_on'])),
             'top' => $this->tracks->rows(array_keys($top), $this->currentUser->id()),
             'plays' => $top,
             'liked' => $this->likes->allLiked($this->currentUser->id(), $this->tracks->idsPerformedBy($id)),

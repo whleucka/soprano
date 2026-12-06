@@ -63,7 +63,7 @@
         <?php if (isset($plays[$track['id']])): ?>
         <span class="lib-track-plays" title="<?= $this->e($plays[$track['id']]) ?> <?= $plays[$track['id']] === 1 ? 'play' : 'plays' ?>"><i class="bi bi-play-fill" aria-hidden="true"></i> <?= $this->e($plays[$track['id']]) ?><span class="visually-hidden"> <?= $plays[$track['id']] === 1 ? 'play' : 'plays' ?></span></span>
         <?php endif ?>
-        <span class="lib-track-len"><?= $this->e(\App\View\Media::duration($track['length_ms'])) ?></span>
+        <span class="lib-track-len"><?= $this->e($media->duration($track['length_ms'])) ?></span>
         <div class="dropdown lib-track-menu">
             <button class="lib-track-more" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="More"><i class="bi bi-three-dots-vertical" aria-hidden="true"></i><span class="visually-hidden">More for <?= $this->e($track['title']) ?></span></button>
             <ul class="dropdown-menu dropdown-menu-end">

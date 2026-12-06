@@ -92,7 +92,7 @@ final class PodcastController extends Controller
 
         return $this->render('podcasts/list', [
             'heading' => "Podcasts for “{$q}”",
-            'q' => $q,
+            'query' => $q,
             'shows' => $found['shows'],
             'more' => $found['next'] === null ? null : '/podcasts/search?' . http_build_query(['q' => $q, 'offset' => $found['next']]),
             'empty' => "No podcasts found for “{$q}”.",
@@ -116,7 +116,7 @@ final class PodcastController extends Controller
 
         return $this->render('podcasts/list', [
             'heading' => $found['genre'] !== null ? "Best {$found['genre']} podcasts" : 'Best podcasts',
-            'q' => '',
+            'query' => '',
             'shows' => $found['shows'],
             'more' => $found['next'] === null ? null : '/podcasts/best?' . http_build_query(array_filter(['genre' => $genre, 'page' => $found['next']])),
             'empty' => 'No podcasts here right now.',

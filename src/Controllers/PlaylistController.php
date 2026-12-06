@@ -324,13 +324,15 @@ final class PlaylistController extends Controller
     private function renderShow(Playlist $playlist, ?string $error = null, string $name = '', Status $status = Status::Ok): Response
     {
         $manage = $this->gate->allows(ManagePlaylist::class, $playlist);
+        $tracks = $this->tracks->rows($this->playlists->trackIds($playlist->id), $this->currentUser->id());
 
         return $this->render('playlists/show', [
             'playlist' => $playlist,
             'owned' => $playlist->userId === $this->currentUser->id(),
             'owner' => $this->playlists->ownerName($playlist),
             'manage' => $manage,
-            'tracks' => $this->tracks->rows($this->playlists->trackIds($playlist->id), $this->currentUser->id()),
+            'tracks' => $tracks,
+            'length' => array_sum(array_map(static fn (array $track): int => $track['length_ms'] ?? 0, $tracks)),
             'members' => $manage ? $this->playlists->members($playlist->id) : [],
             'invite' => $manage && $playlist->inviteToken !== null ? "{$this->app->url}/invite/{$playlist->inviteToken}" : null,
             'error' => $error,

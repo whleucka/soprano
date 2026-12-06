@@ -112,9 +112,29 @@ final class HomeController extends Controller
         return $this->render('listening/home', [
             'sections' => $sections,
             'stations' => $this->stations->available($hour),
-            'mixes' => $this->playlists->generatedFor($user, array_keys(AutoPlaylists::SLOTS)),
-            'seeds' => $this->artistRadio->seeds($user),
-            'radio' => $this->radio->liked($user, self::ON_HOME * 2),
+            // As mixes/cards draws them.
+            'mixes' => array_map(static fn (array $mix): array => [
+                'href' => "/playlists/{$mix['hash']}",
+                'title' => $mix['name'],
+                'meta' => "{$mix['tracks']} tracks",
+                'cover' => $mix['cover'],
+                'icon' => AutoPlaylists::SLOTS[$mix['slot']]['icon'] ?? 'bi-music-note-list',
+            ], $this->playlists->generatedFor($user, array_keys(AutoPlaylists::SLOTS))),
+            'seeds' => array_map(static fn (array $artist): array => [
+                'href' => "/artist/{$artist['hash']}/radio",
+                'title' => $artist['name'],
+                'meta' => 'and artists like them',
+                'cover' => $artist['image'],
+                'icon' => 'bi-person',
+            ], $this->artistRadio->seeds($user)),
+            'radio' => array_map(static fn (array $station): array => [
+                'href' => "/radio#station-{$station['hash']}",
+                'title' => $station['name'],
+                'meta' => $station['location'],
+                'cover' => $station['cover'],
+                'icon' => 'bi-broadcast-pin',
+                'play' => ['url' => "/player/play/radio/{$station['hash']}", 'track' => $station['hash'], 'label' => "Listen to {$station['name']}"],
+            ], $this->radio->liked($user, self::ON_HOME * 2)),
             'listening' => $this->podcasts->inProgress($user, self::ON_HOME),
             'wrapped' => Wrapped::isSeason($local) ? Wrapped::seasonYear($local) : null,
             'shows' => $this->podcasts->liked($user, self::ON_HOME * 2),

@@ -1,6 +1,6 @@
 <?php /** @var \App\View\Template $this */ ?>
 <?php /** @var string $heading */ ?>
-<?php /** @var string $q the search, or '' for best of */ ?>
+<?php /** @var string $query the search, or '' for best of */ ?>
 <?php /** @var list<array<string, mixed>> $shows */ ?>
 <?php /** @var string|null $more the next page */ ?>
 <?php /** @var string $empty */ ?>
@@ -9,7 +9,7 @@
 
 <p class="lib-kind"><a href="/podcasts">Podcasts</a></p>
 <h1 class="lib-title"><?= $this->e($heading) ?></h1>
-<?= $this->partial('podcasts/search-form', ['q' => $q]) ?>
+<?= $this->partial('podcasts/search-form', ['query' => $query]) ?>
 <div class="lib-section">
 <?php if ($shows === []): ?>
 <p class="lib-empty"><?= $this->e($empty) ?></p>

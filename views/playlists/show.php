@@ -1,4 +1,5 @@
 <?php /** @var \App\View\Template $this */ ?>
+<?php /** @var \App\View\Media $media */ ?>
 <?php /** @var \App\Entities\Playlist $playlist */ ?>
 <?php /** @var bool $owned */ ?>
 <?php /** @var string $owner */ ?>
@@ -11,7 +12,7 @@
 <?php $this->extends('layouts/app') ?>
 <?php $this->start('title') ?><?= $this->e($playlist->name) ?> · Soprano<?php $this->stop() ?>
 <?php $base = "/playlists/{$playlist->hash}" ?>
-<?php $length = array_sum(array_map(static fn (array $t): int => $t['length_ms'] ?? 0, $tracks)) ?>
+<?php /** @var int $length the list's running time, in ms */ ?>
 
 <header class="lib-head">
     <?= $this->partial('partials/library/cover', ['key' => null, 'size' => 'lg', 'icon' => 'bi-music-note-list']) ?>
@@ -21,7 +22,7 @@
         <p class="lib-meta">
             <?php if (!$owned): ?>By <?= $this->e($owner) ?> · <?php endif ?>
             <?= count($tracks) ?> <?= count($tracks) === 1 ? 'track' : 'tracks' ?>
-            · <?= $this->e(\App\View\Media::runtime($length)) ?>
+            · <?= $this->e($media->runtime($length)) ?>
         </p>
         <div class="lib-actions">
             <?php if ($manage): ?>

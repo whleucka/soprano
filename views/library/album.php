@@ -1,4 +1,5 @@
 <?php /** @var \App\View\Template $this */ ?>
+<?php /** @var \App\View\Media $media */ ?>
 <?php /** @var \App\Entities\Album $album */ ?>
 <?php /** @var \App\Entities\Artist|null $artist the album artist */ ?>
 <?php /** @var list<array<string, mixed>> $tracks */ ?>
@@ -20,7 +21,7 @@
             <?php endif ?>
             <?php if ($album->year !== null): ?> · <?= $this->e($album->year) ?><?php endif ?>
             · <?= count($tracks) ?> <?= count($tracks) === 1 ? 'track' : 'tracks' ?>
-            · <?= $this->e(\App\View\Media::runtime($length)) ?>
+            · <?= $this->e($media->runtime($length)) ?>
         </p>
         <div class="lib-actions">
             <?= $this->partial('partials/library/heart', ['action' => "/album/{$album->hash}/like", 'liked' => $liked, 'label' => $album->title, 'back' => $back]) ?>

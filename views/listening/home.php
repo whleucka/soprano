@@ -1,9 +1,9 @@
 <?php /** @var \App\View\Template $this */ ?>
 <?php /** @var array<string, array<string, mixed>> $sections slug => rows, in page order */ ?>
 <?php /** @var array<string, array{name: string, icon: string, blurb: string, now: bool}> $stations the right-now pick first */ ?>
-<?php /** @var list<array{hash: string, name: string, slot: string, tracks: int, cover: ?string}> $mixes */ ?>
-<?php /** @var list<array{hash: string, name: string, image: ?string}> $seeds artists for artist radio */ ?>
-<?php /** @var list<array{hash: string, name: string, cover: ?string, location: string}> $radio liked internet radio */ ?>
+<?php /** @var list<array{href: string, title: string, meta: string, cover: ?string, icon: string, play?: array{url: string, track: string, label: string}}> $mixes made-for-you mixes, as mixes/cards draws them */ ?>
+<?php /** @var list<array{href: string, title: string, meta: string, cover: ?string, icon: string, play?: array{url: string, track: string, label: string}}> $seeds artists for artist radio, as cards */ ?>
+<?php /** @var list<array{href: string, title: string, meta: string, cover: ?string, icon: string, play?: array{url: string, track: string, label: string}}> $radio liked internet radio, as cards */ ?>
 <?php /** @var list<array<string, mixed>> $listening podcast episodes in progress */ ?>
 <?php /** @var list<array<string, mixed>> $shows liked podcasts */ ?>
 <?php /** @var int|null $wrapped the year in review, from December 15 to January 15 */ ?>
@@ -37,10 +37,7 @@
 <?php if ($mixes !== []): ?>
 <section class="lib-section" aria-labelledby="made-for-you">
     <?= $this->partial('partials/library/row-head', ['id' => 'made-for-you', 'title' => 'Made for you', 'icon' => 'bi-stars']) ?>
-    <?= $this->partial('mixes/cards', ['row' => true, 'cards' => array_map(static fn (array $m): array => [
-        'href' => "/playlists/{$m['hash']}", 'title' => $m['name'], 'meta' => $m['tracks'] . ' tracks',
-        'cover' => $m['cover'], 'icon' => \App\Mixes\AutoPlaylists::SLOTS[$m['slot']]['icon'] ?? 'bi-music-note-list',
-    ], $mixes)]) ?>
+    <?= $this->partial('mixes/cards', ['row' => true, 'cards' => $mixes]) ?>
 </section>
 <?php endif ?>
 
@@ -63,19 +60,14 @@
 <?php if ($seeds !== []): ?>
 <section class="lib-section" aria-labelledby="artist-radio">
     <?= $this->partial('partials/library/row-head', ['id' => 'artist-radio', 'title' => 'Artist radio', 'icon' => 'bi-broadcast-pin']) ?>
-    <?= $this->partial('mixes/cards', ['row' => true, 'round' => true, 'cards' => array_map(static fn (array $a): array => [
-        'href' => "/artist/{$a['hash']}/radio", 'title' => $a['name'], 'meta' => 'and artists like them', 'cover' => $a['image'], 'icon' => 'bi-person',
-    ], $seeds)]) ?>
+    <?= $this->partial('mixes/cards', ['row' => true, 'round' => true, 'cards' => $seeds]) ?>
 </section>
 <?php endif ?>
 
 <?php if ($radio !== []): ?>
 <section class="lib-section" aria-labelledby="favourite-radio">
     <?= $this->partial('partials/library/row-head', ['id' => 'favourite-radio', 'title' => 'Favourite radio', 'icon' => 'bi-broadcast', 'more' => '/radio']) ?>
-    <?= $this->partial('mixes/cards', ['row' => true, 'cards' => array_map(static fn (array $r): array => [
-        'href' => "/radio#station-{$r['hash']}", 'title' => $r['name'], 'meta' => $r['location'], 'cover' => $r['cover'], 'icon' => 'bi-broadcast-pin',
-        'play' => ['url' => "/player/play/radio/{$r['hash']}", 'track' => $r['hash'], 'label' => "Listen to {$r['name']}"],
-    ], $radio)]) ?>
+    <?= $this->partial('mixes/cards', ['row' => true, 'cards' => $radio]) ?>
 </section>
 <?php endif ?>
 

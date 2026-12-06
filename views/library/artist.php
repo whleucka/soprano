@@ -1,15 +1,15 @@
 <?php /** @var \App\View\Template $this */ ?>
+<?php /** @var \App\View\Media $media */ ?>
 <?php /** @var \App\Entities\Artist $artist */ ?>
 <?php /** @var array{albums: int, tracks: int, length_ms: int} $stats */ ?>
-<?php /** @var list<array{hash: string, title: string, year: ?int, cover: ?string, artist: string, appears_on: bool}> $albums */ ?>
+<?php /** @var list<array{hash: string, title: string, year: ?int, cover: ?string, artist: string, appears_on: bool}> $albums their own albums */ ?>
+<?php /** @var list<array{hash: string, title: string, year: ?int, cover: ?string, artist: string, appears_on: bool}> $appearsOn albums by others they are on */ ?>
 <?php /** @var list<array<string, mixed>> $top */ ?>
 <?php /** @var array<int, int> $plays */ ?>
 <?php /** @var bool $liked */ ?>
 <?php $this->extends('layouts/app') ?>
 <?php $this->start('title') ?><?= $this->e($artist->name) ?> · Soprano<?php $this->stop() ?>
 <?php $back = "/artist/{$artist->hash}" ?>
-<?php $own = array_values(array_filter($albums, static fn (array $a): bool => !$a['appears_on'])) ?>
-<?php $guest = array_values(array_filter($albums, static fn (array $a): bool => $a['appears_on'])) ?>
 
 <header class="lib-head">
     <?= $this->partial('partials/library/cover', ['key' => $artist->image, 'alt' => "Picture of {$artist->name}", 'size' => 'lg', 'icon' => 'bi-person']) ?>
@@ -19,7 +19,7 @@
         <p class="lib-meta">
             <?= $stats['albums'] ?> <?= $stats['albums'] === 1 ? 'album' : 'albums' ?>
             · <?= $stats['tracks'] ?> <?= $stats['tracks'] === 1 ? 'track' : 'tracks' ?>
-            · <?= $this->e(\App\View\Media::runtime($stats['length_ms'])) ?>
+            · <?= $this->e($media->runtime($stats['length_ms'])) ?>
         </p>
         <div class="lib-actions">
             <?php if ($stats['tracks'] > 0): ?>
@@ -43,7 +43,7 @@
 </section>
 <?php endif ?>
 
-<?php foreach ([['albums', 'Albums', $own, 'bi-disc'], ['appears-on', 'Appears on', $guest, 'bi-people']] as [$id, $heading, $list, $icon]): ?>
+<?php foreach ([['albums', 'Albums', $albums, 'bi-disc'], ['appears-on', 'Appears on', $appearsOn, 'bi-people']] as [$id, $heading, $list, $icon]): ?>
 <?php if ($list !== []): ?>
 <section class="lib-section" aria-labelledby="<?= $this->e($id) ?>">
     <?= $this->partial('partials/library/row-head', ['id' => $id, 'title' => $heading, 'icon' => $icon]) ?>

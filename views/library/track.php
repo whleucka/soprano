@@ -1,4 +1,5 @@
 <?php /** @var \App\View\Template $this */ ?>
+<?php /** @var \App\View\Media $media */ ?>
 <?php /** @var \App\Entities\Track $track */ ?>
 <?php /** @var array{hash: string, title: string, length_ms: ?int, artist: string, artist_hash: string, album: string, album_hash: string, album_artist: string, cover: ?string, color: ?string} $card */ ?>
 <?php /** @var array{plain: ?string, synced: ?string}|null $lyrics null: not looked for yet */ ?>
@@ -22,7 +23,7 @@
             <a href="/artist/<?= $this->e($card['artist_hash']) ?>"><?= $this->e($card['artist']) ?></a>
             · <a href="/album/<?= $this->e($card['album_hash']) ?>"><?= $this->e($card['album']) ?></a>
             <?php if ($track->year !== null): ?> · <?= $this->e($track->year) ?><?php endif ?>
-            <?php if ($card['length_ms'] !== null): ?> · <?= $this->e(\App\View\Media::duration($card['length_ms'])) ?><?php endif ?>
+            <?php if ($card['length_ms'] !== null): ?> · <?= $this->e($media->duration($card['length_ms'])) ?><?php endif ?>
         </p>
         <div class="lib-actions">
             <?= $this->partial('partials/library/heart', ['action' => "/track/{$card['hash']}/like", 'liked' => $liked, 'label' => $card['title'], 'back' => $back]) ?>

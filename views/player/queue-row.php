@@ -13,7 +13,7 @@
             <button class="lib-track-name" type="button" data-queue="jump" data-index="<?= $this->e($track['index']) ?>" data-track="<?= $this->e($track['hash']) ?>"><span class="visually-hidden">Play now: </span><?= $this->e($track['title']) ?></button>
             <span class="lib-track-by"><a href="/artist/<?= $this->e($track['artist_hash']) ?>"><?= $this->e($track['artist']) ?></a> · <a href="/album/<?= $this->e($track['album_hash']) ?>"><?= $this->e($track['album']) ?></a></span>
         </div>
-        <span class="lib-track-len"><?= $this->e(\App\View\Media::duration($track['length_ms'])) ?></span>
+        <span class="lib-track-len"><?= $this->e($media->duration($track['length_ms'])) ?></span>
         <?php if ($kind !== 'now'): ?>
         <button class="lib-track-more" type="button" data-queue="remove" data-track="<?= $this->e($track['hash']) ?>" title="Take off the queue"><i class="bi bi-x-lg" aria-hidden="true"></i><span class="visually-hidden">Take <?= $this->e($track['title']) ?> off the queue</span></button>
         <?php else: ?>
