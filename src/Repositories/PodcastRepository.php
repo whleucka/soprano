@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use Hydra\Database\Placeholders;
 use Hydra\Database\Contracts\ConnectionInterface;
 
 /**
@@ -56,7 +57,7 @@ final class PodcastRepository
             return [];
         }
 
-        $in = implode(', ', array_fill(0, count($hashes), '?'));
+        $in = Placeholders::list($hashes);
         $rows = $this->db->select(
             "SELECT p.hash FROM podcasts p JOIN podcast_likes l ON l.podcast_id = p.id WHERE l.user_id = ? AND p.hash IN ({$in})",
             [$userId, ...$hashes],

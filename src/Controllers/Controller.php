@@ -27,9 +27,6 @@ abstract class Controller extends KernelController
             return $this->respond->json(['liked' => $liked]);
         }
 
-        $body = $request->getParsedBody();
-        $back = is_array($body) && is_string($body['back'] ?? null) ? $body['back'] : '';
-
-        return $this->respond->redirect(LibraryController::isLocalPath($back) ? $back : $fallback);
+        return $this->respond->back($request, $fallback);
     }
 }

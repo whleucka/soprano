@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use Hydra\Database\Placeholders;
 use App\Library\SearchText;
 use App\Entities\Album;
 use Hydra\Database\Contracts\ConnectionInterface;
@@ -53,7 +54,7 @@ final class AlbumRepository
             sprintf(
                 'INSERT INTO albums (%s, search_title) VALUES (%s, ?)',
                 implode(', ', self::COLUMNS),
-                implode(', ', array_fill(0, count(self::COLUMNS), '?')),
+                Placeholders::list(self::COLUMNS),
             ),
             [
                 $album->hash,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use Hydra\Database\Placeholders;
 use App\Library\SearchText;
 use App\Entities\Track;
 use Hydra\Database\Contracts\ConnectionInterface;
@@ -55,7 +56,7 @@ final class TrackRepository
             sprintf(
                 'INSERT INTO tracks (%s, search_title) VALUES (%s, ?)',
                 implode(', ', self::COLUMNS),
-                implode(', ', array_fill(0, count(self::COLUMNS), '?')),
+                Placeholders::list(self::COLUMNS),
             ),
             [
                 $track->hash,
@@ -155,9 +156,9 @@ final class TrackRepository
     {
         $deleted = 0;
 
-        foreach (array_chunk($hashes, 500) as $chunk) {
+        foreach (Placeholders::chunks($hashes) as $chunk) {
             $deleted += $this->db->execute(
-                sprintf('DELETE FROM tracks WHERE hash IN (%s)', implode(', ', array_fill(0, count($chunk), '?'))),
+                sprintf('DELETE FROM tracks WHERE hash IN (%s)', Placeholders::list($chunk)),
                 $chunk,
             );
         }
@@ -247,8 +248,8 @@ final class TrackRepository
     {
         $found = [];
 
-        foreach (array_chunk(array_values(array_unique($ids)), 500) as $chunk) {
-            $in = implode(', ', array_fill(0, count($chunk), '?'));
+        foreach (Placeholders::chunks($ids) as $chunk) {
+            $in = Placeholders::list($chunk);
             $rows = $this->db->select(
                 "SELECT t.id, t.hash, t.title, t.length_ms, ar.name AS artist, ar.hash AS artist_hash,
                         al.title AS album, al.hash AS album_hash, al.cover
@@ -323,8 +324,8 @@ final class TrackRepository
     {
         $found = [];
 
-        foreach (array_chunk(array_values(array_unique($ids)), 500) as $chunk) {
-            $in = implode(', ', array_fill(0, count($chunk), '?'));
+        foreach (Placeholders::chunks($ids) as $chunk) {
+            $in = Placeholders::list($chunk);
             $rows = $this->db->select(
                 "SELECT t.id, t.hash, t.title, t.disc_number, t.track_number, t.length_ms,
                         ar.name AS artist, ar.hash AS artist_hash, al.title AS album, al.hash AS album_hash, al.cover,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use Hydra\Database\Placeholders;
 use Hydra\Database\Contracts\ConnectionInterface;
 
 /**
@@ -25,8 +26,8 @@ final class TrackLikeRepository
     {
         $liked = [];
 
-        foreach (array_chunk(array_values(array_unique($trackIds)), 500) as $chunk) {
-            $in = implode(', ', array_fill(0, count($chunk), '?'));
+        foreach (Placeholders::chunks($trackIds) as $chunk) {
+            $in = Placeholders::list($chunk);
             $rows = $this->db->select("SELECT track_id FROM track_likes WHERE user_id = ? AND track_id IN ({$in})", [$userId, ...$chunk]);
 
             foreach ($rows as $row) {
@@ -72,8 +73,8 @@ final class TrackLikeRepository
             $already = $this->liked($userId, $trackIds);
 
             if (count($already) === count($trackIds)) {
-                foreach (array_chunk($trackIds, 500) as $chunk) {
-                    $in = implode(', ', array_fill(0, count($chunk), '?'));
+                foreach (Placeholders::chunks($trackIds) as $chunk) {
+                    $in = Placeholders::list($chunk);
                     $this->db->execute("DELETE FROM track_likes WHERE user_id = ? AND track_id IN ({$in})", [$userId, ...$chunk]);
                 }
 

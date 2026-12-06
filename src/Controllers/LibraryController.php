@@ -124,12 +124,6 @@ final class LibraryController extends Controller
         return $this->answerLike($request, $liked, "/track/{$track->hash}");
     }
 
-    /** "/album/x#tracks" yes; "//evil.example", "/\evil", "https://..." and control characters no. */
-    public static function isLocalPath(string $path): bool
-    {
-        return strlen($path) <= 2000
-            && preg_match('#^/(?![/\\\\])[^\x00-\x1f\x7f\\\\]*$#D', $path) === 1;
-    }
 
     private function albumOrFail(string $hash): Album
     {

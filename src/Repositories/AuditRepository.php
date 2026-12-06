@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use Hydra\Database\Placeholders;
 use App\Entities\Audit;
 use Hydra\Admin\Live\ModuleChanges;
 use Hydra\Database\Contracts\ConnectionInterface;
@@ -47,7 +48,7 @@ final class AuditRepository
     public function record(Audit $audit): void
     {
         $columns = implode(',', self::COLUMNS);
-        $values = implode(',', array_fill(0, count(self::COLUMNS), '?'));
+        $values = Placeholders::list(self::COLUMNS);
         $sql = sprintf("INSERT INTO audit (%s) VALUES (%s)", $columns, $values);
         $this->db->execute($sql, [
             $this->clip('module', $audit->module),

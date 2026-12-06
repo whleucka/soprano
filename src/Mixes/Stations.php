@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mixes;
 
+use Hydra\Database\Placeholders;
 use Hydra\Cache\Contracts\StoreInterface;
 use Hydra\Database\Contracts\ConnectionInterface;
 
@@ -393,8 +394,8 @@ final readonly class Stations
         $ids = array_keys($taste->played + $taste->liked);
         $artists = [];
 
-        foreach (array_chunk($ids, 500) as $chunk) {
-            $in = implode(', ', array_fill(0, count($chunk), '?'));
+        foreach (Placeholders::chunks($ids) as $chunk) {
+            $in = Placeholders::list($chunk);
 
             foreach ($this->db->select("SELECT DISTINCT artist_id FROM tracks WHERE id IN ({$in})", $chunk) as $row) {
                 $artists[(int) $row['artist_id']] = true;

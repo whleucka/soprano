@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use Hydra\Database\Placeholders;
 use Hydra\Database\Contracts\ConnectionInterface;
 
 /**
@@ -152,7 +153,7 @@ final class PodcastProgressRepository
             return [];
         }
 
-        $in = implode(', ', array_fill(0, count($episodeIds), '?'));
+        $in = Placeholders::list($episodeIds);
         $rows = $this->db->select(
             "SELECT episode_id, position_ms, duration_sec FROM podcast_progress WHERE user_id = ? AND position_ms > 0 AND episode_id IN ({$in})",
             [$userId, ...$episodeIds],

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mixes;
 
+use Hydra\Database\Placeholders;
 use App\Repositories\PlaylistRepository;
 use App\Repositories\PreferenceRepository;
 use App\View\Timezones;
@@ -248,12 +249,12 @@ final readonly class AutoPlaylists
         $params = [];
 
         if ($artists !== []) {
-            $where[] = 't.artist_id IN (' . implode(', ', array_fill(0, count($artists), '?')) . ')';
+            $where[] = 't.artist_id IN (' . Placeholders::list($artists) . ')';
             $params = [...$params, ...$artists];
         }
 
         if ($genres !== []) {
-            $where[] = 'al.genre IN (' . implode(', ', array_fill(0, count($genres), '?')) . ')';
+            $where[] = 'al.genre IN (' . Placeholders::list($genres) . ')';
             // A genre that reads as a number came back from array keys as an int.
             $params = [...$params, ...array_map('strval', $genres)];
         }

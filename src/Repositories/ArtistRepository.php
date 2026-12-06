@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use Hydra\Database\Placeholders;
 use App\Library\SearchText;
 use App\Entities\Artist;
 use Hydra\Database\Contracts\ConnectionInterface;
@@ -51,7 +52,7 @@ final class ArtistRepository
             sprintf(
                 'INSERT INTO artists (%s, search_name) VALUES (%s, ?)',
                 implode(', ', self::COLUMNS),
-                implode(', ', array_fill(0, count(self::COLUMNS), '?')),
+                Placeholders::list(self::COLUMNS),
             ),
             [
                 $artist->hash,
@@ -120,8 +121,8 @@ final class ArtistRepository
     {
         $ids = [];
 
-        foreach (array_chunk($trackIds, 500) as $chunk) {
-            $in = implode(', ', array_fill(0, count($chunk), '?'));
+        foreach (Placeholders::chunks($trackIds) as $chunk) {
+            $in = Placeholders::list($chunk);
             $rows = $this->db->select(
                 "SELECT a.id FROM artists a
                  WHERE a.image_checked_at IS NULL AND a.id IN (

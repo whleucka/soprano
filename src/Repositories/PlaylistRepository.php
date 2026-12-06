@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use Hydra\Database\Placeholders;
 use App\Entities\Playlist;
 use Hydra\Database\Contracts\ConnectionInterface;
 
@@ -109,7 +110,7 @@ final class PlaylistRepository
     public function pickFor(int $userId, array $trackIds): array
     {
         $trackIds = array_values(array_unique($trackIds));
-        $in = $trackIds === [] ? 'NULL' : implode(', ', array_fill(0, count($trackIds), '?'));
+        $in = $trackIds === [] ? 'NULL' : Placeholders::list($trackIds);
         $rows = $this->db->select(
             "SELECT p.hash, p.name, p.user_id = ? AS owned,
                     (SELECT COUNT(*) FROM playlist_tracks pt WHERE pt.playlist_id = p.id AND pt.track_id IN ({$in})) AS holds
@@ -200,8 +201,8 @@ final class PlaylistRepository
     /** @param list<int> $trackIds */
     public function remove(int $id, array $trackIds): void
     {
-        foreach (array_chunk(array_values(array_unique($trackIds)), 500) as $chunk) {
-            $in = implode(', ', array_fill(0, count($chunk), '?'));
+        foreach (Placeholders::chunks($trackIds) as $chunk) {
+            $in = Placeholders::list($chunk);
             $this->db->execute("DELETE FROM playlist_tracks WHERE playlist_id = ? AND track_id IN ({$in})", [$id, ...$chunk]);
         }
 

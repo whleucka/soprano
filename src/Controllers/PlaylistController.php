@@ -186,7 +186,7 @@ final class PlaylistController extends Controller
 
         $this->playlists->toggle($playlist->id, $selection['ids']);
 
-        return $this->back($input, "/playlists/{$playlist->hash}");
+        return $this->respond->back($request, "/playlists/{$playlist->hash}");
     }
 
     #[Route('/playlists/{hash}/remove', methods: ['POST'], middleware: [AuthenticateMiddleware::class])]
@@ -400,11 +400,5 @@ final class PlaylistController extends Controller
         return Identity::isHash($hash) ? $this->tracks->findByHash($hash)?->id : null;
     }
 
-    private function back(ParsedBody $input, string $fallback): Response
-    {
-        $back = $input->string('back');
-
-        return $this->respond->redirect(LibraryController::isLocalPath($back) ? $back : $fallback);
-    }
 
 }

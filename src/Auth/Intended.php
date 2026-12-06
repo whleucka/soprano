@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Auth;
 
 use App\Controllers\HomeController;
-use App\Controllers\LibraryController;
+use Hydra\Http\LocalPath;
 use Hydra\Session\Contracts\SessionInterface;
 
 /**
@@ -24,7 +24,7 @@ final readonly class Intended
 
     public function remember(string $path): void
     {
-        if (LibraryController::isLocalPath($path)) {
+        if (LocalPath::is($path)) {
             $this->session->set(self::KEY, $path);
         }
     }
@@ -35,6 +35,6 @@ final readonly class Intended
         $path = $this->session->get(self::KEY);
         $this->session->remove(self::KEY);
 
-        return is_string($path) && LibraryController::isLocalPath($path) ? $path : HomeController::PATH;
+        return is_string($path) && LocalPath::is($path) ? $path : HomeController::PATH;
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use Hydra\Database\Placeholders;
 use Hydra\Database\Contracts\ConnectionInterface;
 
 /**
@@ -42,7 +43,7 @@ final class TrackFeatureRepository
 
         $this->db->execute(
             'INSERT INTO track_features (track_id, ' . implode(', ', self::FEATURES) . ', extractor, error)
-             VALUES (?, ' . implode(', ', array_fill(0, count(self::FEATURES), '?')) . ', ?, ?)',
+             VALUES (?, ' . Placeholders::list(self::FEATURES) . ', ?, ?)',
             [$trackId, ...$values, substr((string) ($data['extractor'] ?? 'unknown'), 0, 32), $error],
         );
     }

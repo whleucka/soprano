@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use Hydra\Database\Placeholders;
 use App\Entities\Activity;
 use Hydra\Database\Contracts\ConnectionInterface;
 
@@ -45,7 +46,7 @@ final class ActivityRepository
     {
 
         $columns = implode(',', self::COLUMNS);
-        $values = implode(',', array_fill(0, count(self::COLUMNS), '?'));
+        $values = Placeholders::list(self::COLUMNS);
         $params = [
             $activity->userId,
             $this->clip('username', $activity->username),

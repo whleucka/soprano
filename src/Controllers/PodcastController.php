@@ -15,7 +15,6 @@ use Hydra\Auth\AuthenticateMiddleware;
 use Hydra\Http\Attributes\Route;
 use Hydra\Http\Attributes\RouteGroup;
 use Hydra\Http\Exceptions\NotFoundException;
-use Hydra\Http\ParsedBody;
 use Hydra\Http\Query;
 use Hydra\Http\Responder;
 use Hydra\Http\Status;
@@ -148,9 +147,7 @@ final class PodcastController extends Controller
             $this->progress->dismiss($this->currentUser->id(), $episode);
         }
 
-        $back = ParsedBody::fromRequest($request)->string('back');
-
-        return $this->respond->redirect(LibraryController::isLocalPath($back) ? $back : '/podcasts');
+        return $this->respond->back($request, '/podcasts');
     }
 
     #[Route('/podcasts/{hash}')]

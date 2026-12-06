@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mixes;
 
+use Hydra\Database\Placeholders;
 use Hydra\Database\Contracts\ConnectionInterface;
 
 /**
@@ -239,8 +240,8 @@ final readonly class ArtistRadio
         $total = [];
         $matching = [];
 
-        foreach (array_chunk($artistIds, 500) as $chunk) {
-            $in = implode(', ', array_fill(0, count($chunk), '?'));
+        foreach (Placeholders::chunks($artistIds) as $chunk) {
+            $in = Placeholders::list($chunk);
             $rows = $this->db->select(
                 "SELECT t.artist_id, al.genre, COUNT(*) AS n FROM tracks t JOIN albums al ON al.id = t.album_id
                  WHERE t.artist_id IN ({$in}) GROUP BY t.artist_id, al.genre",
@@ -276,8 +277,8 @@ final readonly class ArtistRadio
     {
         $pool = [];
 
-        foreach (array_chunk($artistIds, 500) as $chunk) {
-            $in = implode(', ', array_fill(0, count($chunk), '?'));
+        foreach (Placeholders::chunks($artistIds) as $chunk) {
+            $in = Placeholders::list($chunk);
             $rows = $this->db->select(
                 "SELECT t.id, t.artist_id, al.genre FROM tracks t JOIN albums al ON al.id = t.album_id
                  WHERE t.artist_id IN ({$in}) AND " . Mixes::LONG_ENOUGH,
