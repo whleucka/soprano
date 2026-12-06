@@ -338,6 +338,24 @@ body:has(.ls) {
 
 .qp-empty { color: var(--player-muted); font-size: var(--t-small); }
 
+/* A station's logo is shown whole, in the bar as in the panel. */
+.ls-bar.is-live .ls-bar-art img { object-fit: contain; background: var(--player-raised); }
+
+/* A station or an episode, playing in place of a queue. */
+.qp-remote-kind {
+    color: var(--player-accent);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.qp-now-logo img { object-fit: contain; background: var(--player-raised); }
+.qp-remote-note { margin-top: var(--s-3); }
+
+/* On the queue page it is a card, not the panel's head. */
+.q-remote .qp-now { margin: 0; border-radius: var(--player-radius); }
+
 /* The list: the rows the page uses, a little tighter. */
 .qp-list .lib-track { padding-block: var(--s-1); }
 .qp-list .lib-track-len { display: none; }
@@ -725,6 +743,14 @@ body:has(.ls) {
     .ls-bar.is-open [data-act="repeat"] { display: inline-grid; }
 
     .ls-bar.is-open .ls-btn { width: 3rem; height: 3rem; font-size: 1.25rem; }
+
+    /* A station has only play and pause. */
+    .ls-bar.is-open.is-live .ls-bar-controls { justify-content: center; }
+
+    .ls-bar.is-open.is-live [data-act="shuffle"],
+    .ls-bar.is-open.is-live [data-act="prev"],
+    .ls-bar.is-open.is-live [data-act="next"],
+    .ls-bar.is-open.is-live [data-act="repeat"] { display: none; }
     .ls-bar.is-open .ls-btn-quiet { font-size: 1.35rem; }
     .ls-bar.is-open .ls-btn-play { width: 4.4rem; height: 4.4rem; font-size: 2.2rem; }
 

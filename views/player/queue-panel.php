@@ -1,4 +1,5 @@
 <?php /** @var \App\View\Template $this */ ?>
+<?php /** @var array<string, mixed>|null $remote a station or an episode playing in place of the queue */ ?>
 <?php /** @var array<string, mixed>|null $now the track playing, with its list index */ ?>
 <?php /** @var list<array<string, mixed>> $upcoming in the order they will play */ ?>
 <?php /** @var int $more upcoming tracks past those listed */ ?>
@@ -12,7 +13,9 @@
    are the queue page's (data-queue), answered by the player. Earlier tracks
    are left to the page. */ ?>
 <?php $repeatLabel = ['off' => 'Repeat off', 'all' => 'Repeat all', 'one' => 'Repeat one'][$repeat] ?? 'Repeat off' ?>
-<?php if ($now === null): ?>
+<?php if ($remote !== null): ?>
+<?= $this->partial('player/queue-remote', ['remote' => $remote]) ?>
+<?php elseif ($now === null): ?>
 <p class="qp-empty">Nothing is queued. Play something and it shows here.</p>
 <?php else: ?>
 <?php $art = $media->url($now['cover']) ?>

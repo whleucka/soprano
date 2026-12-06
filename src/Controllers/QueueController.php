@@ -58,7 +58,7 @@ final class QueueController extends Controller
      * The track playing, what is next and what came before, each with its
      * place in the list, for the page and the panel alike.
      *
-     * @return array{now: array<string, mixed>|null, upcoming: list<array<string, mixed>>, more: int, earlier: list<array<string, mixed>>, shuffle: bool, repeat: string, count: int}
+     * @return array{remote: array<string, mixed>|null, now: array<string, mixed>|null, upcoming: list<array<string, mixed>>, more: int, earlier: list<array<string, mixed>>, shuffle: bool, repeat: string, count: int}
      */
     private function lists(): array
     {
@@ -73,7 +73,12 @@ final class QueueController extends Controller
             $positions,
         )));
 
+        // A station or an episode plays in place of the queue, which it empties.
+        $playing = $this->session->now();
+        $remote = in_array($playing['type'] ?? null, ['radio', 'podcast'], true) ? $playing : null;
+
         return [
+            'remote' => $remote,
             'now' => $rows($current)[0] ?? null,
             'upcoming' => $rows($upcoming),
             'more' => count($around['upcoming']) - count($upcoming),

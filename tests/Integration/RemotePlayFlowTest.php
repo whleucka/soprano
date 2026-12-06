@@ -61,6 +61,22 @@ final class RemotePlayFlowTest extends TestCase
         $this->assertSame(0, (int) $this->app->db()->selectOne('SELECT COUNT(*) AS n FROM track_plays')['n'], 'radio is not a track play');
     }
 
+    public function test_a_station_shows_in_the_queue_panel_and_page(): void
+    {
+        $this->listenNotes(null, []);
+        $this->app->login('listener');
+        $this->app->http()->post('/player/play/radio/' . md5('cjsr'))->assertOk();
+
+        $this->app->http()->get('/queue/panel')->assertOk()
+            ->assertSeeInOrder(['Live radio', 'CJSR', 'Edmonton, AB', 'plays on until you stop it'])
+            ->assertDontSee('Nothing is queued.');
+        $this->app->http()->get('/queue')->assertOk()
+            ->assertSeeInOrder(['Now playing', 'Live radio', 'CJSR'])
+            // No queue to count, shuffle or repeat.
+            ->assertDontSee('0 tracks')
+            ->assertDontSee('data-queue="shuffle"');
+    }
+
     public function test_an_unknown_station_is_not_found(): void
     {
         $this->listenNotes(null, []);
@@ -90,6 +106,16 @@ final class RemotePlayFlowTest extends TestCase
         // Reported further on, and the page loaded again: it picks up there.
         $this->app->http()->post('/player/podcast/progress', ['episode' => self::EPISODE, 'position' => '1200000', 'duration' => '3600000'])->assertStatus(204);
         $this->assertSame(1_200_000, $this->json($this->app->http()->get('/player'))['now']['stream']['resume_ms']);
+    }
+
+    public function test_an_episode_shows_in_the_queue_panel(): void
+    {
+        $this->listenNotes('test-key', [[200, (string) json_encode(self::episode('https://feeds.example.invalid/ep1.mp3'))]]);
+        $this->app->login('listener');
+        $this->app->http()->post('/player/play/episode/' . self::EPISODE)->assertOk();
+
+        $this->app->http()->get('/queue/panel')->assertOk()
+            ->assertSeeInOrder(['Podcast', 'Episode &amp; One', 'href="/podcasts/' . self::SHOW . '"', 'History Show', 'An episode plays on its own.']);
     }
 
     public function test_just_listen_is_asked_afresh_each_time_and_starts_from_the_top(): void
