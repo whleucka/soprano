@@ -265,6 +265,13 @@ test('a key names the player action it stands for', () => {
     assert.equal(shortcutFor({ key: 'x' }), null);
 });
 
+test('Escape leaves a search box, and only a search box', () => {
+    assert.equal(shortcutFor({ key: 'Escape', target: { tagName: 'INPUT', type: 'search' } }), 'leave');
+    assert.equal(shortcutFor({ key: 'Escape', target: { tagName: 'INPUT', type: 'text' } }), null);
+    assert.equal(shortcutFor({ key: 'Escape', target: { tagName: 'TEXTAREA' } }), null);
+    assert.equal(shortcutFor({ key: 'Escape' }), null);
+});
+
 test('a shortcut gives way to typing, to the browser, and to a focused button', () => {
     assert.equal(shortcutFor({ key: 'n', target: { tagName: 'input' } }), null);
     assert.equal(shortcutFor({ key: 'n', target: { tagName: 'TEXTAREA' } }), null);

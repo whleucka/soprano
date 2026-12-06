@@ -217,6 +217,12 @@ export function shortcutFor({ key, ctrlKey = false, altKey = false, metaKey = fa
 
     const tag = String(target?.tagName ?? '').toUpperCase();
 
+    // Escape leaves a search box (/ is the way in), so the keys are the
+    // player's again. What was typed stays.
+    if (key === 'Escape' && tag === 'INPUT' && String(target?.type ?? '').toLowerCase() === 'search') {
+        return 'leave';
+    }
+
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) {
         return null;
     }

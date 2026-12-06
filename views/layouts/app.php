@@ -134,6 +134,7 @@
     'Shuffle / repeat' => ['S', 'R'],
     'The queue' => ['Q'],
     'Search' => ['/'],
+    'Leave the search box' => ['Esc'],
     'These shortcuts' => ['?'],
 ] ?>
 <dialog id="shortcuts" class="ls-keys" aria-labelledby="shortcuts-title">

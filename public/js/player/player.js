@@ -1120,6 +1120,7 @@ function start(bar, decks, remote) {
         quieter: () => setVolume(volume - VOLUME_STEP),
         mute: () => setVolume(volume > 0 ? 0 : unmuted),
         help: showShortcuts,
+        leave: () => document.activeElement?.blur(),
     };
 
     /** The list in views/layouts/app.php; ? again, Escape or its cross closes it. */
@@ -1157,8 +1158,8 @@ function start(bar, decks, remote) {
     document.addEventListener('keydown', (event) => {
         const name = shortcutFor(event);
 
-        // Nothing to act on before anything has played, but / and ? still work.
-        if (!name || !keys[name] || (bar.hidden && name !== 'search' && name !== 'help')) {
+        // Nothing to act on before anything has played, but /, ? and Escape still work.
+        if (!name || !keys[name] || (bar.hidden && !['search', 'help', 'leave'].includes(name))) {
             return;
         }
 

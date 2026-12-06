@@ -71,7 +71,7 @@ final class ShellLayoutTest extends TestCase
         $this->assertStringContainsString('data-shortcuts>Keyboard shortcuts', $body);
         $this->assertStringContainsString('data-act="next" aria-keyshortcuts="N" title="Next (N)"', $body);
         // Every key the player answers to is in the list (public/js/player/logic.js).
-        foreach (['Space', 'K', 'N', 'P', '→', '←', '↑', '↓', 'M', 'L', 'S', 'R', 'Q', '/', '?'] as $key) {
+        foreach (['Space', 'K', 'N', 'P', '→', '←', '↑', '↓', 'M', 'L', 'S', 'R', 'Q', '/', 'Esc', '?'] as $key) {
             $this->assertStringContainsString('<kbd>' . htmlspecialchars($key) . '</kbd>', $body, $key);
         }
     }
