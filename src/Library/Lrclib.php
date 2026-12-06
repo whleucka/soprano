@@ -17,11 +17,10 @@ use Psr\Http\Message\RequestFactoryInterface;
  */
 final class Lrclib
 {
+    use PacesRequests;
+
     private const GET = 'https://lrclib.net/api/get';
     private const INTERVAL_US = 1_000_000;
-
-    /** Shared by every instance in the process: one worker, one pace. */
-    private static float $lastCall = 0.0;
 
     public function __construct(
         private readonly ClientInterface $http,
@@ -85,16 +84,5 @@ final class Lrclib
         $lines = array_map(static fn (string $line): string => trim((string) preg_replace('/\[\d+:\d+(?:\.\d+)?\]/', '', $line)), $lines);
 
         return implode("\n", array_values(array_filter($lines, static fn (string $line): bool => $line !== '')));
-    }
-
-    private function pace(): void
-    {
-        $wait = (int) (self::$lastCall * 1_000_000 + $this->intervalUs - microtime(true) * 1_000_000);
-
-        if ($wait > 0) {
-            usleep($wait);
-        }
-
-        self::$lastCall = microtime(true);
     }
 }

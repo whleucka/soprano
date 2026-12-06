@@ -14,13 +14,13 @@ use Psr\Http\Message\RequestFactoryInterface;
  */
 final class MusicBrainz
 {
+    use PacesRequests;
+
     private const BASE = 'https://musicbrainz.org/ws/2';
     private const INTERVAL_US = 1_000_000;
 
     /** A search hit below this is someone else with the same name, often enough to matter. */
     public const MIN_SCORE = 95;
-
-    private static float $lastCall = 0.0;
 
     public function __construct(
         private readonly ClientInterface $http,
@@ -82,13 +82,7 @@ final class MusicBrainz
      */
     private function get(string $path): ?array
     {
-        $wait = (int) (self::$lastCall * 1_000_000 + $this->intervalUs - microtime(true) * 1_000_000);
-
-        if ($wait > 0) {
-            usleep($wait);
-        }
-
-        self::$lastCall = microtime(true);
+        $this->pace();
         $response = $this->http->sendRequest(
             $this->requests->createRequest('GET', self::BASE . $path)->withHeader('Accept', 'application/json'),
         );

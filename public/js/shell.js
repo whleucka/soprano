@@ -18,20 +18,18 @@
     }
 
     /* An answer with no #view comes from somewhere that is not a listener's
-       page: the sign-in page after the session ran out, the admin, an error
-       page. Taking its #view would empty the screen, so the browser goes there
-       instead, as it would have without htmx. A refused POST keeps htmx's own
-       handling: its error lands in #app-error, and fetching the address again
-       as a GET would be a different request. */
+       page: the sign-in page after the session ran out, or the admin. Taking
+       its #view would empty the screen, so the browser goes there instead, as
+       it would have without htmx. A refusal (a link to an album that is gone, a
+       form turned down) is not a page to go to: its error lands in #app-error,
+       the reader stays where they were, and the music plays on. Going there
+       would load a bare error page and stop the player. */
     function leaveFor(ctx) {
         if (!intoView(ctx) || typeof ctx.text !== 'string' || /\bid="view"/.test(ctx.text)) {
             return null;
         }
 
-        const method = String(ctx.request?.method ?? 'GET').toUpperCase();
-        const status = Number(ctx.response?.status ?? 200);
-
-        if (method !== 'GET' && status >= 400) {
+        if (Number(ctx.response?.status ?? 200) >= 400) {
             return null;
         }
 
@@ -47,12 +45,27 @@
         }
     });
 
+    /* A refused link leaves the address on the page still showing: the
+       address of something that is not there would load a bare error page on
+       reload. */
+    document.addEventListener('htmx:before:history:update', function (event) {
+        if (Number(event.detail?.response?.status ?? 200) >= 400) {
+            event.preventDefault();
+        }
+    });
+
     /* A new page starts at its top, as a page load does; back and forward
-       leave the browser's own scroll alone. */
+       leave the browser's own scroll alone. Last page's refusal goes with it. */
     document.addEventListener('htmx:after:swap', function (event) {
         const ctx = event.detail?.ctx;
 
-        if (intoView(ctx) && !restoring(ctx)) {
+        if (!intoView(ctx) || Number(ctx.response?.status ?? 200) >= 400) {
+            return;
+        }
+
+        document.getElementById('app-error')?.replaceChildren();
+
+        if (!restoring(ctx)) {
             window.scrollTo(0, 0);
         }
     });

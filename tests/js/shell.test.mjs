@@ -40,6 +40,7 @@ let toggles;
 let stored;
 let bodyListeners;
 let isWide;
+let appError;
 
 /** The sidebar's Queue link, which toggles the panel on a wide screen. */
 class FakeToggle {
@@ -60,6 +61,7 @@ function load(keepStorage = false) {
     listeners = {};
     assigned = [];
     scrolled = 0;
+    appError = { cleared: 0, replaceChildren() { this.cleared++; } };
     links = [];
     toggles = [];
     stored = keepStorage ? stored : {};
@@ -76,7 +78,7 @@ function load(keepStorage = false) {
         readyState: 'complete',
         addEventListener: (name, handler) => (listeners[name] ??= []).push(handler),
         querySelectorAll: (selector) => (selector.includes('data-queue-toggle') ? toggles : links),
-        getElementById: (id) => (id === 'queue-panel' ? panel : null),
+        getElementById: (id) => ({ 'queue-panel': panel, 'app-error': appError })[id] ?? null,
         body: { addEventListener: (name, handler) => (bodyListeners[name] ??= []).push(handler) },
     };
     new Function('window', 'document', 'Element', 'URL', 'CustomEvent', 'setTimeout', SCRIPT)(win, document, FakeElement, URL, class { constructor(type) { this.type = type; } }, () => {});
@@ -120,10 +122,23 @@ describe('shell.js', () => {
         assert.deepEqual(assigned, ['http://soprano.test/login']);
     });
 
-    it('loads a failed page fetch as a page, to show its error', () => {
-        fire('htmx:before:swap', page({ text: '<div id="app-error">Not found</div>', response: { status: 404, raw: { url: 'http://soprano.test/album/nope' } } }));
+    it('leaves a failed page fetch to htmx, so its error shows and the player plays on', () => {
+        const prevented = fire('htmx:before:swap', page({ text: '<div id="app-error">Not found</div>', response: { status: 404, raw: { url: 'http://soprano.test/album/nope' } } }));
 
-        assert.deepEqual(assigned, ['http://soprano.test/album/nope']);
+        assert.equal(prevented, false);
+        assert.deepEqual(assigned, []);
+    });
+
+    it('keeps the address on the page still showing when a link is refused', () => {
+        const update = (status) => {
+            let prevented = false;
+            (listeners['htmx:before:history:update'] ?? []).forEach((handler) => handler({ detail: { response: { status } }, preventDefault: () => { prevented = true; } }));
+
+            return prevented;
+        };
+
+        assert.equal(update(404), true);
+        assert.equal(update(200), false);
     });
 
     it('leaves a refused form post to htmx, rather than fetching its address again', () => {
@@ -148,6 +163,15 @@ describe('shell.js', () => {
         assert.equal(scrolled, 1);
 
         fire('htmx:after:swap', page({ request: { method: 'GET', action: '/home', headers: { 'HX-History-Restore-Request': 'true' } } }));
+        assert.equal(scrolled, 1);
+    });
+
+    it('clears the last refusal when a page arrives, and keeps the page when one is refused', () => {
+        fire('htmx:after:swap', page());
+        assert.equal(appError.cleared, 1);
+
+        fire('htmx:after:swap', page({ response: { status: 404, raw: { url: 'http://soprano.test/album/nope' } } }));
+        assert.equal(appError.cleared, 1);
         assert.equal(scrolled, 1);
     });
 });
