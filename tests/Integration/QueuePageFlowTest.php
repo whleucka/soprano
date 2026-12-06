@@ -47,6 +47,16 @@ final class QueuePageFlowTest extends TestCase
         $this->app->http()->get('/queue')->assertOk()->assertSee('Nothing is queued.');
     }
 
+    public function test_the_pages_region_is_drawn_alone_with_no_layout(): void
+    {
+        $this->app->http()->post('/player/play/album/' . md5('album'), ['index' => '1'])->assertOk();
+
+        $this->app->http()->get('/queue/body')->assertOk()
+            ->assertDontSee('<html')
+            ->assertSee('<div id="queue-body"')
+            ->assertSeeInOrder(['Now playing', 'Second', 'Up next', 'Song X', 'Earlier', 'First']);
+    }
+
     public function test_the_panel_shows_what_plays_and_what_comes_with_no_layout(): void
     {
         $this->app->http()->get('/queue/panel')->assertOk()->assertSee('Nothing is queued.')->assertDontSee('<html');
@@ -76,7 +86,7 @@ final class QueuePageFlowTest extends TestCase
         $page = $this->app->http()->get('/queue');
 
         $page->assertOk()
-            ->assertSee('hx-trigger="soprano:queue from:body"')
+            ->assertSee('hx-get="/queue/body" hx-trigger="soprano:queue from:body"')
             ->assertSeeInOrder(['Now playing', 'Second', 'Up next', 'Song X', 'Earlier', 'First'])
             ->assertSee('data-queue="jump" data-index="0"')
             ->assertSee('Clear the rest');

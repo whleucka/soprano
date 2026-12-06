@@ -43,7 +43,7 @@
             <div class="pod-episode-text">
             <span class="pod-episode-title"><?= $this->e($episode['title']) ?></span>
             <span class="lib-card-meta">
-                <?= $this->e($episode['published'] ?? '') ?><?php if ($episode['length_sec'] !== null): ?> · <?= intdiv($episode['length_sec'], 60) ?> min<?php endif ?>
+                <?= $this->e($episode['published'] ?? '') ?><?php if ($episode['length_sec'] !== null): ?> · <?= $this->e(\App\View\Media::runtime($episode['length_sec'] * 1000)) ?><?php endif ?>
                 <?php if ($episode['progress'] !== null): ?> · <?= $episode['progress']['left_min'] ?> min left<?php endif ?>
             </span>
             <?php if ($episode['progress'] !== null): ?>

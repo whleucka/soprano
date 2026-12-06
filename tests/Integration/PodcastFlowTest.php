@@ -149,7 +149,7 @@ final class PodcastFlowTest extends TestCase
 
         $this->app->http()->get('/podcasts/' . self::SHOW)->assertOk()
             ->assertSee('History Show')
-            ->assertSeeInOrder(['Episode One', 'Dec 5, 2025', '60 min', '30 min left', 'All about one', 'Episode Two', '20 min'])
+            ->assertSeeInOrder(['Episode One', 'Dec 5, 2025', '1 h 0 min', '30 min left', 'All about one', 'Episode Two', '20 min'])
             ->assertSee('/podcasts/' . self::SHOW . '?next=1700000000000');
     }
 

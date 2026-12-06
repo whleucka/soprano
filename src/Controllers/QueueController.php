@@ -45,6 +45,13 @@ final class QueueController extends Controller
         return $this->render('player/queue', $this->lists());
     }
 
+    /** The queue page's own region, drawn again after each change (soprano:queue). */
+    #[Route('/queue/body')]
+    public function body(): Response
+    {
+        return $this->render('player/queue-body', $this->lists(), layout: false);
+    }
+
     /**
      * The queue as the panel beside the page shows it on a wide screen
      * (P6e): no layout, asked for when the panel opens and again after each
