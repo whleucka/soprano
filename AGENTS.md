@@ -96,6 +96,30 @@ The generators that read a table (`make:source`, `make:module`, `make:entity`,
 - **Tests come with the change.** A new source gets its contract test
   (`make:source-test`); a new table its `TestSchema` entry.
 
+Soprano's own, from the P6e consistency review:
+
+- **Who is listening** comes from `src/Auth/CurrentUser.php` (`id()`, an
+  int), not the guard cast in each controller. A method that acts for
+  someone takes the user first: `toggleLike($userId, $hash)`.
+- **Sign-in once per controller.** A controller whose every route needs a
+  listener says so with `#[RouteGroup(middleware: [AuthenticateMiddleware::class])]`.
+- **Fields** are read with Hydra's `ParsedBody` and `Query`; a list bound to
+  `IN (…)` with `Placeholders`; a form sent back with `Responder::back()`.
+- **Controllers shape, templates draw.** Filtering, summing and building a
+  partial's card shape happen in the action.
+- **A live region** fetches its own small endpoint, rendered with
+  `layout: false`, on a `soprano:*` event from the body: home's rows, the
+  queue page and the queue panel all do. Never the whole page and
+  `hx-select`.
+- **A heart** posts through the boost and the page is drawn again; a
+  track's heart alone is answered in place by the player
+  (`views/partials/library/heart.php` says why).
+- **Covers** go through `views/partials/library/cover.php`; a card's play
+  mark is `.lib-play-mark` on a `.lib-playable`.
+- **URLs**: a library thing is singular (`/album/{hash}`, `/artist/…`,
+  `/track/…`), a collection plural (`/playlists/{hash}`, `/podcasts/{hash}`).
+  Echo's links are out there, so this stays as it is.
+
 ## Boundaries
 
 - **Always:** run `composer qa` before calling a change done; keep

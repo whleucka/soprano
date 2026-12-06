@@ -85,7 +85,7 @@ final class PodcastController extends Controller
         }
 
         try {
-            $found = $this->podcasts->search($q, $offset, $this->currentUser->id());
+            $found = $this->podcasts->search($this->currentUser->id(), $q, $offset);
         } catch (Unavailable $e) {
             return $this->unavailable($e, 'Podcast search');
         }
@@ -109,7 +109,7 @@ final class PodcastController extends Controller
         $page = max(1, (int) $query->int('page', 1));
 
         try {
-            $found = $this->podcasts->best($genre, $page, $this->currentUser->id());
+            $found = $this->podcasts->best($this->currentUser->id(), $genre, $page);
         } catch (Unavailable $e) {
             return $this->unavailable($e, 'Best podcasts');
         }
@@ -161,7 +161,7 @@ final class PodcastController extends Controller
         $next = $next !== null && $next > 0 ? $next : null;
 
         try {
-            $found = $this->podcasts->show($hash, $next, $this->currentUser->id());
+            $found = $this->podcasts->show($this->currentUser->id(), $hash, $next);
         } catch (Unavailable $e) {
             // A liked show still has its snapshot: show that, without episodes.
             $kept = $this->likes->snapshot($hash);
@@ -193,7 +193,7 @@ final class PodcastController extends Controller
         }
 
         try {
-            $liked = $this->podcasts->toggleLike($hash, $this->currentUser->id());
+            $liked = $this->podcasts->toggleLike($this->currentUser->id(), $hash);
         } catch (Unavailable $e) {
             return $this->unavailable($e, 'Podcast');
         }

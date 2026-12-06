@@ -169,7 +169,7 @@ final class PlayerController extends Controller
     #[Route('/play/episode/{id}', methods: ['POST'])]
     public function playEpisode(Request $request, string $id): Response
     {
-        return $this->episode($request, fn (): ?array => Identity::isHash($id) ? $this->podcastApi->listen($id, $this->currentUser->id()) : null);
+        return $this->episode($request, fn (): ?array => Identity::isHash($id) ? $this->podcastApi->listen($this->currentUser->id(), $id) : null);
     }
 
     /** Echo's "just listen": an episode picked at random. */

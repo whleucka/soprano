@@ -38,7 +38,7 @@ final readonly class Podcasts
      *
      * @throws Unavailable
      */
-    public function search(string $q, int $offset, int $userId): array
+    public function search(int $userId, string $q, int $offset): array
     {
         $data = $this->api->search($q, $offset);
         $shows = $this->shows(is_array($data['results'] ?? null) ? $data['results'] : [], $userId);
@@ -53,7 +53,7 @@ final readonly class Podcasts
      *
      * @throws Unavailable
      */
-    public function best(?int $genre, int $page, int $userId): array
+    public function best(int $userId, ?int $genre, int $page): array
     {
         $data = $this->api->best($page, $genre);
         $shows = $this->shows(is_array($data['podcasts'] ?? null) ? $data['podcasts'] : [], $userId);
@@ -95,7 +95,7 @@ final readonly class Podcasts
      *
      * @throws Unavailable
      */
-    public function show(string $hash, ?int $next, int $userId): ?array
+    public function show(int $userId, string $hash, ?int $next): ?array
     {
         $data = $this->api->podcast($hash, $next);
 
@@ -136,7 +136,7 @@ final readonly class Podcasts
      *
      * @throws Unavailable
      */
-    public function toggleLike(string $hash, int $userId): ?bool
+    public function toggleLike(int $userId, string $hash): ?bool
     {
         if ($this->likes->snapshot($hash) !== null) {
             return $this->likes->toggleLike($userId, $hash, null);
@@ -183,7 +183,7 @@ final readonly class Podcasts
      *
      * @throws Unavailable
      */
-    public function listen(string $episodeId, int $userId): ?array
+    public function listen(int $userId, string $episodeId): ?array
     {
         return $this->begin($this->api->episode($episodeId), $userId);
     }
