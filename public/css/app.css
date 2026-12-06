@@ -769,7 +769,6 @@
     -webkit-box-orient: vertical;
 }
 
-.pod-progress,
 .pod-episodes {
     max-width: 52rem;
     margin: 0;
@@ -778,19 +777,85 @@
     border-top: 1px solid var(--line);
 }
 
-.pod-progress li,
 .pod-episodes li {
     padding: var(--s-2) 0;
     border-bottom: 1px solid var(--line);
 }
 
-.pod-progress li {
-    display: flex;
-    gap: var(--s-3);
-    align-items: center;
+/* Continue listening: cards the size of the others in a row; the title
+   takes two lines rather than more width. */
+.pod-resume {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
 }
 
-.pod-progress-text { display: flex; flex: 1 1 auto; flex-direction: column; }
+.pod-resume-title {
+    display: -webkit-box;
+    margin-top: var(--s-2);
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-weight: 500;
+    color: var(--ink-strong);
+}
+
+.pod-resume.is-playing .pod-resume-title { color: var(--accent); }
+
+.pod-resume-mark {
+    position: absolute;
+    left: var(--s-2);
+    top: var(--s-2);
+    font-size: 2rem;
+    color: var(--ink-strong);
+    opacity: 0;
+    transition: opacity 120ms var(--ease);
+}
+
+.pod-resume:hover .pod-resume-mark,
+.pod-resume:focus-visible .pod-resume-mark,
+.pod-resume.is-playing .pod-resume-mark { opacity: 1; }
+
+/* How far along, along the cover's foot. */
+.pod-resume-art { position: relative; display: block; }
+
+.pod-resume-bar {
+    position: absolute;
+    inset: auto var(--s-2) var(--s-2) var(--s-2);
+    width: auto;
+    height: 0.3rem;
+    border: 0;
+    border-radius: 0.15rem;
+    appearance: none;
+    background: var(--line-strong);
+}
+
+.pod-resume-bar::-webkit-progress-bar { border-radius: 0.15rem; background: var(--line-strong); }
+.pod-resume-bar::-webkit-progress-value { border-radius: 0.15rem; background: var(--accent); }
+.pod-resume-bar::-moz-progress-bar { border-radius: 0.15rem; background: var(--accent); }
+
+.pod-dismiss { position: absolute; top: var(--s-2); right: var(--s-2); }
+
+.pod-dismiss button {
+    display: grid;
+    place-items: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink-strong);
+    font-size: 0.8rem;
+}
+
+@media (max-width: 575.98px) {
+}
 .pod-episode-title { display: block; font-weight: 600; }
 .pod-episode-description { margin: var(--s-1) 0 0; color: var(--muted); font-size: var(--t-small); }
 .pod-bar { width: 100%; max-width: 16rem; height: 0.4rem; }
