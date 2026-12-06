@@ -637,3 +637,14 @@
 .lib-play-all { margin-bottom: var(--s-2); }
 .wr-play { padding: 0 var(--s-1); color: var(--muted); }
 .wr-play.is-playing { color: var(--accent, var(--bs-primary)); }
+
+/* The queue page. */
+.q-head { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: end; justify-content: space-between; }
+.q-tools { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.lib-track-play .q-cover { grid-area: 1 / 1; display: block; width: 40px; height: 40px; border-radius: 4px; object-fit: cover; }
+.q-cover-none { display: grid; place-items: center; background: var(--line); color: var(--muted); }
+.q-row .lib-track-play { flex: 0 0 40px; }
+.q-row .lib-track-play .bi-play-fill { place-self: center; font-size: 1.5rem; text-shadow: 0 0 4px var(--surface); }
+.q-row .lib-track-play:hover .q-cover,
+.q-row .lib-track-play:focus-visible .q-cover { opacity: 0.4; }
+.q-earlier { opacity: 0.7; }

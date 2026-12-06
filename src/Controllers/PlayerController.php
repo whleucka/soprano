@@ -160,6 +160,13 @@ final class PlayerController extends Controller
         return $this->respond->json($this->player->add($this->userId(), (int) $track->id, self::flag($request, 'next')));
     }
 
+    /** Everything but the track playing goes. */
+    #[Route('/queue/clear', methods: ['POST'])]
+    public function clear(): Response
+    {
+        return $this->respond->json($this->player->clear($this->userId()));
+    }
+
     #[Route('/queue/remove', methods: ['POST'])]
     public function remove(Request $request): Response
     {

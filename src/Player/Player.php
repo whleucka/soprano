@@ -14,7 +14,7 @@ use Psr\Log\LoggerInterface;
  * playing, and every move between them. Each move closes the outgoing play,
  * changes the queue, starts the next play, and answers with state().
  *
- * @phpstan-type State array{now: array<string, mixed>|null, queue: array<string, mixed>}
+ * @phpstan-type State array{crossfade: bool, now: array<string, mixed>|null, queue: array<string, mixed>}
  */
 final class Player
 {
@@ -26,6 +26,7 @@ final class Player
         private readonly Playback $playback,
         private readonly LoggerInterface $log,
         private readonly TrackLikeRepository $likes,
+        private readonly PlayerSettings $settings,
     ) {}
 
     /**
@@ -51,6 +52,9 @@ final class Player
         }
 
         return [
+            // The listener's choice under Settings › Player, read here so a
+            // change there reaches a player already open.
+            'crossfade' => $this->settings->of($userId)['crossfade'],
             'now' => $now,
             'queue' => [
                 'position' => $queue->index,
@@ -149,6 +153,18 @@ final class Player
     public function add(int $userId, int $trackId, bool $next): array
     {
         $this->session->save($this->session->queue($userId)->add($trackId, $next));
+
+        return $this->state($userId);
+    }
+
+    /**
+     * Lets go of everything but the track playing.
+     *
+     * @return State
+     */
+    public function clear(int $userId): array
+    {
+        $this->session->save($this->session->queue($userId)->keepCurrent());
 
         return $this->state($userId);
     }

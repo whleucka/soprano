@@ -10,6 +10,7 @@ use App\Config\{AppConfig, CspConfig, DbConfig, LibraryConfig, LogConfig, Podcas
 use App\Controllers\Api\MeController;
 use App\Controllers\LibraryController;
 use App\Controllers\PlayerController;
+use App\Controllers\QueueController;
 use App\Controllers\MixController;
 use App\Controllers\PlaylistController;
 use App\Controllers\PodcastController;
@@ -154,6 +155,7 @@ final class AppServiceProvider extends ServiceProvider
         StreamTokenController::class,
         StreamController::class,
         PlayerController::class,
+        QueueController::class,
         LibraryController::class,
         SearchController::class,
         PlaylistController::class,

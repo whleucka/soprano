@@ -1,26 +1,32 @@
-/* The music player: one <audio> for the life of the page, outside the part
-   htmx swaps (views/layouts/app.php), driven by the JSON the /player routes
-   answer. Echo rebuilt the player with every track and hung its state on
-   window to survive; here nothing is rebuilt, so the state is this module's.
+/* The music player, outside the part htmx swaps (views/layouts/app.php),
+   driven by the JSON the /player routes answer. Echo rebuilt the player
+   with every track and hung its state on window to survive; here nothing is
+   rebuilt, so the state is this module's.
+
+   Two <audio> elements take turns (decks). The one playing is `audio`; the
+   other buffers the next track near the end, and is the one moved to, so
+   the next track starts from its buffer. A crossfade plays both, each
+   through its own gain node.
 
    What it must never do is stop by itself. Echo's player did, on phones,
    in ways no console showed, and the guards below (Advance, the stall
-   retry, the watchdog, the diagnostics log) each answer one of those. The
-   decisions are in logic.js, where node tests them. */
+   retry, the watchdog, the handoff's fallback, the diagnostics log) each
+   answer one of those. The decisions are in logic.js, where node tests
+   them. */
 
 import {
-    Advance, LogBudget, STALL_MS, formatTime, gainFactor, levels, logFields,
-    outgoing, previousAction, stallVerdict,
+    Advance, FLOOR, LogBudget, STALL_MS, crossfadeDue, fadeCurve, fadeLength, formatTime, gainFactor,
+    handoffWait, levels, logFields, outgoing, preloadDue, previousAction, stallVerdict,
 } from './logic.js';
 
 const bar = document.getElementById('player');
-const audio = document.getElementById('audio');
+const decks = bar ? [...bar.querySelectorAll('audio[data-deck]')] : [];
 
-if (bar && audio) {
-    start(bar, audio);
+if (bar && decks.length === 2) {
+    start(bar, decks);
 }
 
-function start(bar, audio) {
+function start(bar, decks) {
     const csrf = bar.dataset.csrf || '';
     const $ = (name) => bar.querySelector(`[data-p="${name}"]`);
     const ui = {
@@ -30,18 +36,28 @@ function start(bar, audio) {
         like: bar.querySelector('[data-act="like"]'),
     };
 
-    /** The play on the element, as the server answered it: {play, track, stream}. */
+    /** The deck playing; the other is `spare()`. */
+    let audio = decks[0];
+    const spare = () => (decks[0] === audio ? decks[1] : decks[0]);
+    /** The play on `audio`, as the server answered it: {play, track, stream}. */
     let now = null;
     let queue = null;
+    let crossfade = false;
     /** Answers can cross on a slow link; only the last request's is applied. */
     let asked = 0;
     let volume = readVolume();
-    let factor = 1;
-    let graph = null;
+    /** Each deck's ReplayGain multiplier. */
+    const factors = new Map(decks.map((deck) => [deck, 1]));
+    let ctx = null;
+    /** deck => its gain node, once wired into WebAudio (for good: an element cannot be unwired). */
+    const gains = new Map();
+    /** The fade in progress: {out, outPlay, in, timer, wait}. */
+    let xf = null;
     let seeking = false;
     /** Our own controls stamp this; a pause without it came from outside the page. */
     let touched = 0;
     const touch = () => { touched = Date.now(); };
+    const absolute = (src) => (src ? new URL(src, location.href).href : null);
 
     // --- Requests -----------------------------------------------------------
 
@@ -84,6 +100,17 @@ function start(bar, audio) {
         return state;
     }
 
+    /** A change to the queue that leaves the track playing alone. */
+    async function edit(url, fields = {}) {
+        const state = await post(url, fields);
+
+        if (state) {
+            apply(state, false);
+        }
+
+        return state;
+    }
+
     function beacon(url, fields) {
         const body = new URLSearchParams({ ...fields, _token: csrf });
 
@@ -102,22 +129,45 @@ function start(bar, audio) {
 
     const budget = new LogBudget();
 
-    function plog(event, note = null) {
-        if (!budget.allow(event, Date.now())) {
+    /**
+     * `deck` names the element the line is about. During a fade the
+     * outgoing one pauses and ends by design, and reading the state off the
+     * other made every fade look like a track dying (Echo), so its lines
+     * say "offscreen-el" and are counted apart.
+     */
+    function plog(event, note = null, deck = audio) {
+        const offscreen = deck !== audio;
+
+        if (!budget.allow(offscreen ? `${event}:off` : event, Date.now())) {
             return;
         }
 
-        beacon('/player/log', logFields(event, audio, {
-            hash: now?.track?.hash ?? null,
+        beacon('/player/log', logFields(event, deck, {
+            hash: offscreen ? null : (now?.track?.hash ?? null),
             visible: document.visibilityState === 'visible',
-            ctx: graph ? graph.ctx.state : null,
+            ctx: ctx ? ctx.state : null,
             ui: Date.now() - touched < 1000,
-            note,
+            note: offscreen ? ['offscreen-el', note].filter(Boolean).join(' ') : note,
+            crossfade: xf !== null,
         }));
     }
 
+    /** A listener for the deck playing only: the other is buffering, fading out or idle. */
+    const onCurrent = (type, handler) => decks.forEach((deck) => deck.addEventListener(type, (event) => {
+        if (deck === audio) {
+            handler(event);
+        }
+    }));
+
     for (const type of ['pause', 'play', 'playing', 'ended', 'stalled', 'waiting', 'suspend', 'abort', 'emptied', 'error']) {
-        audio.addEventListener(type, () => plog(type));
+        decks.forEach((deck) => deck.addEventListener(type, () => {
+            // An idle deck being emptied is housekeeping, not news.
+            if (deck !== audio && !deck.getAttribute('src')) {
+                return;
+            }
+
+            plog(type, null, deck);
+        }));
     }
 
     document.addEventListener('visibilitychange', () => plog('visibility'));
@@ -128,30 +178,61 @@ function start(bar, audio) {
 
     // --- Loading a play -----------------------------------------------------
 
-    function apply(state, autoplay) {
+    /**
+     * `handoff`: this answer is the one a crossfade asked for, so the
+     * outgoing deck keeps playing under the new one.
+     */
+    function apply(state, autoplay, handoff = false) {
         queue = state.queue ?? null;
+        crossfade = state.crossfade === true;
+
+        if (crossfade) {
+            decks.forEach(wire);
+        }
 
         if (!state.now) {
+            changed();
+
             return;
         }
 
         if (now && state.now.play === now.play) {
             now = state.now;
             show();
+            changed();
 
             return;
         }
 
+        const src = absolute(state.now.stream.src);
+        const other = spare();
+        const buffered = other.getAttribute('src') && other.src === src && !other.error;
         now = state.now;
         advance.reset(null);
         stall.reset();
-        factor = gainFactor(now.stream?.gain);
-        applyLevels();
-        // A track restored on page load is shown, not fetched: only its
-        // length, until someone presses play.
+
+        if (handoff && xf && gains.has(other)) {
+            // The fade: the new track on the other deck, the old one left playing.
+            xf.in = other;
+            clearTimeout(xf.wait);
+            take(other, src, buffered);
+        } else {
+            endFade();
+
+            if (buffered) {
+                plog('preload-adopted', `rs${other.readyState}`, other);
+                const old = audio;
+                take(other, src, true);
+                idle(old);
+            } else {
+                idle(other);
+                take(audio, src, false);
+            }
+        }
+
         audio.preload = autoplay ? 'auto' : 'metadata';
-        audio.src = now.stream.src;
         show();
+        changed();
         bar.hidden = false;
 
         if (!autoplay) {
@@ -171,9 +252,40 @@ function start(bar, audio) {
         }, 6000);
     }
 
+    /** Makes `deck` the one playing, with this play's source and gain. */
+    function take(deck, src, buffered) {
+        audio = deck;
+        factors.set(deck, gainFactor(now.stream?.gain));
+
+        if (!buffered) {
+            deck.src = src;
+        }
+
+        // A deck fading in starts silent; the curve brings it up.
+        setLevels(deck, xf?.in === deck);
+        paintToggle();
+        paintTime();
+    }
+
+    /** Stops a deck and lets go of its source, so nothing keeps fetching it. */
+    function idle(deck) {
+        if (deck === audio) {
+            return;
+        }
+
+        deck.pause();
+
+        if (deck.getAttribute('src')) {
+            deck.removeAttribute('src');
+            deck.load();
+        }
+
+        deck.preload = 'none';
+    }
+
     function playNow() {
         audio.preload = 'auto';
-        graph?.ctx.resume().catch(() => {});
+        ctx?.resume().catch(() => {});
         audio.play().catch((error) => {
             plog('autoplay-blocked', error?.name);
             paintToggle();
@@ -197,21 +309,28 @@ function start(bar, audio) {
         ui.like.setAttribute('aria-pressed', liked ? 'true' : 'false');
         ui.like.title = liked ? 'Unlike' : 'Like';
         ui.like.querySelector('i').className = `bi ${liked ? 'bi-heart-fill' : 'bi-heart'}`;
-        document.querySelectorAll('[data-track].is-playing').forEach((el) => el.classList.remove('is-playing'));
         markPlaying();
         session();
     }
 
     /** The row of the track playing, on whatever page is in view. */
+    const PLAYABLE = '[data-track][data-play], [data-track][data-queue="jump"]';
+
     function markPlaying() {
         const hash = now?.track?.hash;
+        document.querySelectorAll('.is-playing[data-track]').forEach((el) => el.classList.remove('is-playing'));
 
         if (hash) {
-            document.querySelectorAll(`[data-track="${CSS.escape(hash)}"]`).forEach((el) => el.classList.add('is-playing'));
+            document.querySelectorAll(PLAYABLE).forEach((el) => el.classList.toggle('is-playing', el.dataset.track === hash));
         }
     }
 
-    // --- Volume and ReplayGain ----------------------------------------------
+    /** Tells the page the queue or the track changed: the queue page redraws its list. */
+    function changed() {
+        document.body.dispatchEvent(new CustomEvent('soprano:queue'));
+    }
+
+    // --- Volume, ReplayGain and the gain nodes ------------------------------
 
     function readVolume() {
         const saved = parseFloat(localStorage.getItem('soprano.volume') ?? '1');
@@ -219,21 +338,42 @@ function start(bar, audio) {
         return Number.isFinite(saved) ? Math.min(1, Math.max(0, saved)) : 1;
     }
 
-    function applyLevels() {
-        const level = levels(volume, factor, graph !== null);
+    /** `silent`: a deck about to fade in holds at the floor until the curve starts. */
+    function setLevels(deck, silent = false) {
+        const factor = factors.get(deck) ?? 1;
+        const level = levels(volume, factor, gains.has(deck));
 
-        if (level.graph && graph === null) {
-            graph = wire();
+        if (level.graph) {
+            wire(deck);
         }
 
-        audio.volume = graph === null ? level.element : volume;
+        const gain = gains.get(deck);
+        deck.volume = gain ? volume : level.element;
 
-        if (graph) {
-            graph.gain.gain.value = level.node;
+        if (!gain) {
+            return;
+        }
+
+        // A deck in a fade belongs to its curves.
+        const fading = xf !== null && (xf.out === deck || xf.in === deck);
+
+        if (silent || !fading) {
+            gain.gain.cancelScheduledValues(ctx.currentTime);
+            gain.gain.setValueAtTime(silent ? FLOOR : level.node, ctx.currentTime);
         }
     }
 
-    function wire() {
+    /**
+     * Routes a deck through WebAudio, for a ReplayGain boost (which the
+     * element's volume cannot give) or the crossfade (which needs both
+     * decks on gain nodes). Only then: an element routed through a
+     * suspended AudioContext plays silent, which phones do on their own.
+     */
+    function wire(deck) {
+        if (gains.has(deck)) {
+            return gains.get(deck);
+        }
+
         const Context = window.AudioContext || window.webkitAudioContext;
 
         if (!Context) {
@@ -241,20 +381,26 @@ function start(bar, audio) {
         }
 
         try {
-            const ctx = new Context();
-            const source = ctx.createMediaElementSource(audio);
+            if (!ctx) {
+                ctx = new Context();
+                let last = ctx.state;
+                ctx.addEventListener('statechange', () => {
+                    if (ctx.state !== last) {
+                        last = ctx.state;
+                        plog('ctxstate');
+                    }
+                });
+            }
+
+            const source = ctx.createMediaElementSource(deck);
             const gain = ctx.createGain();
+            gain.gain.value = levels(volume, factors.get(deck) ?? 1, true).node;
             source.connect(gain);
             gain.connect(ctx.destination);
-            let last = ctx.state;
-            ctx.addEventListener('statechange', () => {
-                if (ctx.state !== last) {
-                    last = ctx.state;
-                    plog('ctxstate');
-                }
-            });
+            gains.set(deck, gain);
+            deck.volume = volume;
 
-            return { ctx, gain };
+            return gain;
         } catch (error) {
             console.warn('[player] no WebAudio gain', error);
 
@@ -266,8 +412,8 @@ function start(bar, audio) {
     // silent meanwhile: resume on the first gesture anywhere.
     for (const type of ['click', 'keydown', 'touchstart']) {
         document.addEventListener(type, () => {
-            if (graph?.ctx.state === 'suspended') {
-                graph.ctx.resume().catch(() => {});
+            if (ctx?.state === 'suspended') {
+                ctx.resume().catch(() => {});
             }
         }, { capture: true, passive: true });
     }
@@ -276,7 +422,138 @@ function start(bar, audio) {
     ui.volume.addEventListener('input', () => {
         volume = Number(ui.volume.value) / 100;
         localStorage.setItem('soprano.volume', String(volume));
-        applyLevels();
+        decks.forEach((deck) => setLevels(deck));
+    });
+
+    // --- Buffering the next track, and the crossfade ------------------------
+
+    function bufferNext() {
+        const other = spare();
+
+        // Mid-fade both decks are taken.
+        if (xf) {
+            return;
+        }
+
+        const url = preloadDue({
+            duration: audio.duration,
+            currentTime: audio.currentTime,
+            next: absolute(queue?.next?.src),
+            current: audio.src,
+            loaded: other.getAttribute('src') ? other.src : null,
+        });
+
+        if (url) {
+            other.preload = 'auto';
+            other.src = url;
+            other.load();
+        }
+    }
+
+    function maybeFade() {
+        const due = crossfadeDue({
+            enabled: crossfade,
+            wired: gains.has(decks[0]) && gains.has(decks[1]),
+            running: ctx?.state === 'running',
+            hasNext: queue?.next != null,
+            fading: xf !== null,
+            paused: audio.paused,
+            duration: audio.duration,
+            currentTime: audio.currentTime,
+        });
+
+        if (!due || !now) {
+            return;
+        }
+
+        const remaining = audio.duration - audio.currentTime;
+        xf = { out: audio, outPlay: now.play, in: null, timer: null, wait: null };
+        // The early move to the next track: the same request the end would
+        // send, so the server counts this play as finished and a later
+        // retry gets the same answer.
+        advance.request(now.play, 'crossfade');
+        // If the next track never arrives, the fade is called off with a
+        // second of this one left, and its own end moves on the ordinary way.
+        const fade = xf;
+        fade.wait = setTimeout(() => {
+            if (xf === fade && fade.in === null) {
+                plog('crossfade-stalled', null, fade.out);
+                xf = null;
+            }
+        }, handoffWait(remaining));
+    }
+
+    /** Runs the curves once the incoming deck is actually playing. */
+    function ramp() {
+        if (!xf || !xf.in || xf.timer || audio !== xf.in) {
+            return;
+        }
+
+        const out = xf.out;
+        const remaining = Number.isFinite(out.duration) ? out.duration - out.currentTime : undefined;
+        const length = fadeLength(remaining);
+        const t0 = ctx.currentTime;
+        schedule(gains.get(xf.in).gain, fadeCurve(levels(volume, factors.get(xf.in) ?? 1, true).node, true), t0, length);
+        schedule(gains.get(out).gain, fadeCurve(gains.get(out).gain.value, false), t0, length);
+        const fade = xf;
+        fade.timer = setTimeout(() => {
+            if (xf === fade) {
+                endFade();
+            }
+        }, Math.ceil(length * 1000) + 100);
+    }
+
+    // Straight segments rather than setValueCurveAtTime: a value curve still
+    // running makes the cancel-and-set that ends a fade early throw, and the
+    // incoming track would be stranded at whatever level the curve had got to.
+    function schedule(param, points, t0, length) {
+        param.cancelScheduledValues(t0);
+        param.setValueAtTime(points[0][1], t0);
+
+        for (const [x, value] of points.slice(1)) {
+            param.linearRampToValueAtTime(value, t0 + length * x);
+        }
+    }
+
+    /** Ends a fade, early or on time: the outgoing deck stops, the incoming one sits at its level. */
+    function endFade() {
+        const fade = xf;
+
+        if (!fade) {
+            return;
+        }
+
+        xf = null;
+        clearTimeout(fade.timer);
+        clearTimeout(fade.wait);
+
+        if (fade.out !== audio) {
+            idle(fade.out);
+        }
+
+        decks.forEach((deck) => setLevels(deck));
+    }
+
+    decks.forEach((deck) => deck.addEventListener('ended', () => {
+        if (xf && deck === xf.out && deck !== audio) {
+            endFade();
+        }
+    }));
+    decks.forEach((deck) => deck.addEventListener('playing', () => {
+        if (xf && deck === xf.in) {
+            ramp();
+        }
+    }));
+    // The tail of a fade keeps sounding on the other deck: a pause means both.
+    onCurrent('pause', () => {
+        if (xf && xf.in === audio) {
+            endFade();
+        }
+    });
+
+    onCurrent('timeupdate', () => {
+        bufferNext();
+        maybeFade();
     });
 
     // --- Controls -----------------------------------------------------------
@@ -349,7 +626,7 @@ function start(bar, audio) {
         event.preventDefault();
         touch();
         // A gesture is what lets a context out of suspension; spend it now.
-        graph?.ctx.resume().catch(() => {});
+        ctx?.resume().catch(() => {});
         move(button.dataset.play, { index: button.dataset.index ?? '0' }).catch((error) => {
             // A list the session no longer holds: the page is stale.
             if (error.status === 404) {
@@ -357,6 +634,65 @@ function start(bar, audio) {
             }
         });
     });
+
+    // The queue: the queue page's buttons, and "Play next" / "Add to queue"
+    // on every track row.
+    const queueActions = {
+        jump: (button) => move('/player/jump', { index: button.dataset.index }),
+        remove: (button) => edit('/player/queue/remove', { track: button.dataset.track }),
+        shuffle: () => edit('/player/shuffle'),
+        repeat: () => edit('/player/repeat'),
+        clear: () => edit('/player/queue/clear'),
+        add: async (button) => {
+            const state = await post('/player/queue/add', { track: button.dataset.track, next: button.dataset.next ?? '0' });
+
+            if (!state) {
+                return;
+            }
+
+            if (!state.now || !now) {
+                // Nothing was playing: what was added is the queue, so play it.
+                await move('/player/jump', { index: String(state.queue?.position ?? 0) });
+            } else if (now && audio.ended && state.queue?.next) {
+                // Sitting at the end of the queue: carry on into what was added.
+                apply(state, false);
+                advance.request(now.play, 'added', true);
+            } else {
+                apply(state, false);
+            }
+
+            done(button);
+        },
+    };
+
+    document.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-queue]');
+
+        if (!button || !queueActions[button.dataset.queue]) {
+            return;
+        }
+
+        event.preventDefault();
+        touch();
+        ctx?.resume().catch(() => {});
+        button.disabled = true;
+        Promise.resolve(queueActions[button.dataset.queue](button))
+            .catch((error) => plog('error', `queue ${button.dataset.queue} ${error.message}`))
+            .finally(() => { button.disabled = false; });
+    });
+
+    /** A moment's tick on the button that was pressed: the queue is not on screen to show it. */
+    function done(button) {
+        const icon = button.querySelector('i');
+
+        if (!icon) {
+            return;
+        }
+
+        const was = icon.className;
+        icon.className = 'bi bi-check-lg';
+        setTimeout(() => { icon.className = was; }, 1500);
+    }
 
     document.addEventListener('htmx:after:swap', markPlaying);
 
@@ -395,10 +731,10 @@ function start(bar, audio) {
         }
     }
 
-    audio.addEventListener('play', paintToggle);
-    audio.addEventListener('pause', paintToggle);
-    audio.addEventListener('timeupdate', paintTime);
-    audio.addEventListener('durationchange', paintTime);
+    onCurrent('play', paintToggle);
+    onCurrent('pause', paintToggle);
+    onCurrent('timeupdate', paintTime);
+    onCurrent('durationchange', paintTime);
 
     // --- Lock screen, car, headset ------------------------------------------
 
@@ -451,7 +787,7 @@ function start(bar, audio) {
     }
 
     for (const type of ['loadedmetadata', 'playing', 'seeked', 'ratechange']) {
-        audio.addEventListener(type, position);
+        onCurrent(type, position);
     }
 
     // --- Counting the play --------------------------------------------------
@@ -474,7 +810,7 @@ function start(bar, audio) {
         }
     }
 
-    audio.addEventListener('pause', () => {
+    onCurrent('pause', () => {
         if (!audio.ended) {
             report(false);
         }
@@ -496,10 +832,11 @@ function start(bar, audio) {
     const advance = new Advance({
         send: (play) => {
             const ticket = ++asked;
+            const deck = audio;
 
-            return post('/player/next', { auto: '1', ...outgoing(play, audio) }).then((state) => {
+            return post('/player/next', { auto: '1', ...outgoing(play, deck) }).then((state) => {
                 if (ticket === asked && state) {
-                    apply(state, true);
+                    apply(state, true, xf !== null && xf.outPlay === play);
                 }
             });
         },
@@ -508,7 +845,7 @@ function start(bar, audio) {
         log: plog,
     });
 
-    audio.addEventListener('ended', () => {
+    onCurrent('ended', () => {
         if (queue?.next != null && now) {
             advance.request(now.play, 'ended');
         } else {
@@ -538,6 +875,7 @@ function start(bar, audio) {
         tries: 0,
         at: 0,
         resumeAt: 0,
+        deck: null,
         reset() {
             clearTimeout(this.timer);
             this.timer = null;
@@ -549,11 +887,17 @@ function start(bar, audio) {
                 return;
             }
 
+            this.deck = audio;
             this.at = audio.currentTime;
             this.timer = setTimeout(() => this.check(), STALL_MS);
         },
         check() {
             this.timer = null;
+
+            if (this.deck !== audio || xf) {
+                return;
+            }
+
             const verdict = stallVerdict({
                 paused: audio.paused,
                 error: audio.error,
@@ -580,14 +924,14 @@ function start(bar, audio) {
         },
     };
 
-    audio.addEventListener('waiting', () => stall.arm());
-    audio.addEventListener('stalled', () => stall.arm());
-    audio.addEventListener('playing', () => {
+    onCurrent('waiting', () => stall.arm());
+    onCurrent('stalled', () => stall.arm());
+    onCurrent('playing', () => {
         clearTimeout(stall.timer);
         stall.timer = null;
         stall.tries = 0;
     });
-    audio.addEventListener('loadedmetadata', () => {
+    onCurrent('loadedmetadata', () => {
         if (stall.resumeAt > 0 && stall.resumeAt < audio.duration) {
             audio.currentTime = stall.resumeAt;
         }
@@ -598,6 +942,7 @@ function start(bar, audio) {
     // The watchdog: no event fires for a playhead that stopped moving while
     // the element says it plays, nor for an advance that never happened.
     let lastPosition = null;
+    let lastDeck = null;
     setInterval(() => {
         if (audio.paused) {
             lastPosition = null;
@@ -609,10 +954,11 @@ function start(bar, audio) {
             return;
         }
 
-        if (lastPosition !== null && Math.abs(audio.currentTime - lastPosition) < 0.05) {
+        if (lastDeck === audio && lastPosition !== null && Math.abs(audio.currentTime - lastPosition) < 0.05) {
             plog('stall-detected');
         }
 
+        lastDeck = audio;
         lastPosition = audio.currentTime;
     }, 5000);
 
@@ -629,5 +975,5 @@ function start(bar, audio) {
         })
         .catch(() => {});
 
-    window.SopranoPlayer = { plog, state: () => ({ now, queue }) };
+    window.SopranoPlayer = { plog, state: () => ({ now, queue, crossfade, fading: xf !== null, deck: decks.indexOf(audio) }) };
 }

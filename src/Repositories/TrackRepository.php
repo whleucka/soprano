@@ -232,6 +232,19 @@ final class TrackRepository
      */
     public function cards(array $ids): array
     {
+        $found = $this->cardsById($ids);
+
+        return array_values(array_filter(array_map(static fn (int $id): ?array => $found[$id] ?? null, $ids)));
+    }
+
+    /**
+     * The same cards, by track id; a track no longer in the library is absent.
+     *
+     * @param list<int> $ids
+     * @return array<int, array{hash: string, title: string, length_ms: ?int, artist: string, artist_hash: string, album: string, album_hash: string, cover: ?string}>
+     */
+    public function cardsById(array $ids): array
+    {
         $found = [];
 
         foreach (array_chunk(array_values(array_unique($ids)), 500) as $chunk) {
@@ -258,7 +271,7 @@ final class TrackRepository
             }
         }
 
-        return array_values(array_filter(array_map(static fn (int $id): ?array => $found[$id] ?? null, $ids)));
+        return $found;
     }
 
     /**

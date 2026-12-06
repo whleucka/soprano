@@ -171,3 +171,63 @@ test('a log line carries the element state in the short names the server reads',
     });
     assert.deepEqual(logFields('visibility', null), { e: 'visibility', ty: 'track', vis: '1' });
 });
+
+import {
+    CROSSFADE_MIN_TRACK, CROSSFADE_SEC, FLOOR, PRELOAD_SEC, crossfadeDue, fadeCurve, fadeLength, handoffWait, preloadDue,
+} from '../../public/js/player/logic.js';
+
+test('the next track is buffered inside the last stretch, once, and not for repeat one', () => {
+    const at = { duration: 200, current: 'http://x/a', loaded: null, next: 'http://x/b' };
+
+    assert.equal(preloadDue({ ...at, currentTime: 200 - PRELOAD_SEC - 1 }), null);
+    assert.equal(preloadDue({ ...at, currentTime: 200 - PRELOAD_SEC }), 'http://x/b');
+    assert.equal(preloadDue({ ...at, currentTime: 190, loaded: 'http://x/b' }), null);
+    assert.equal(preloadDue({ ...at, currentTime: 190, next: 'http://x/a' }), null);
+    assert.equal(preloadDue({ ...at, currentTime: 190, next: null }), null);
+    assert.equal(preloadDue({ ...at, currentTime: 0, duration: NaN }), null);
+});
+
+test('a fade starts in the last seconds of a long enough track, with everything in place', () => {
+    const ready = { enabled: true, wired: true, running: true, hasNext: true, fading: false, paused: false, duration: 200, currentTime: 200 - CROSSFADE_SEC + 0.5 };
+
+    assert.equal(crossfadeDue(ready), true);
+    assert.equal(crossfadeDue({ ...ready, currentTime: 200 - CROSSFADE_SEC - 1 }), false);
+    assert.equal(crossfadeDue({ ...ready, currentTime: 200 }), false);
+
+    for (const off of ['enabled', 'wired', 'running', 'hasNext']) {
+        assert.equal(crossfadeDue({ ...ready, [off]: false }), false, off);
+    }
+
+    assert.equal(crossfadeDue({ ...ready, fading: true }), false);
+    assert.equal(crossfadeDue({ ...ready, paused: true }), false);
+    assert.equal(crossfadeDue({ ...ready, duration: CROSSFADE_MIN_TRACK - 1, currentTime: CROSSFADE_MIN_TRACK - 2 }), false);
+});
+
+test('the handoff leaves the outgoing track a second of tail to fall back on', () => {
+    assert.equal(handoffWait(6), 3000);
+    assert.equal(handoffWait(2.5), 1500);
+    assert.equal(handoffWait(1), 500);
+    assert.equal(handoffWait(NaN), 3000);
+    assert.equal(fadeLength(10), CROSSFADE_SEC);
+    assert.equal(fadeLength(4.2), 4.2);
+    assert.equal(fadeLength(0), 0.1);
+});
+
+test('the fade keeps the power steady: in² + out² holds at the peak²', () => {
+    const fadeIn = fadeCurve(1, true);
+    const fadeOut = fadeCurve(1, false);
+
+    assert.equal(fadeIn.length, fadeOut.length);
+    assert.deepEqual(fadeIn[0], [0, FLOOR]);
+    assert.deepEqual(fadeOut[0], [0, 1]);
+    assert.equal(fadeIn.at(-1)[1], 1);
+    assert.equal(fadeOut.at(-1)[1], FLOOR);
+
+    for (let i = 1; i < fadeIn.length - 1; i++) {
+        const power = fadeIn[i][1] ** 2 + fadeOut[i][1] ** 2;
+        assert.ok(Math.abs(power - 1) < 1e-6, `step ${i}: ${power}`);
+    }
+
+    // Each side tops out at its own ReplayGain, not at 1.
+    assert.ok(Math.abs(fadeCurve(0.5, true).at(-1)[1] - 0.5) < 1e-9);
+});

@@ -170,6 +170,52 @@ for desktop and phone.
   buttons.
 - **Still to come:** radio stations and podcast episodes play in P6d.
 
+### P6c: Queue page, buffering, crossfade ✅ 2026-12-06
+
+- **Two `<audio>` elements take turns** (`data-deck`). The one playing is
+  the player's `audio`; the other is idle, buffering, or fading out. Echo's
+  `window.__preload` / `window.__crossfade` machinery existed because the
+  player was rebuilt every track; here no element is ever replaced, so a
+  fade is two elements playing and nothing has to survive a swap.
+- **Buffering:** inside the last 45 s (`PRELOAD_SEC`) the idle deck loads
+  `queue.next.src`. When the next play's source is what it holds, the
+  player moves to that deck and the old one lets go of its source
+  (`preload-adopted` in the log). Repeat one never buffers: it is the same
+  file.
+- **Crossfade** (Settings › Player; the state now carries `crossfade`):
+  - Both decks are wired into WebAudio, each on its own gain node, only
+    when it is on. That is the risk P6b avoided, so it stays opt-in.
+  - In the last 6 s of a track of at least 12 s, with the context running,
+    the early move to the next track is sent through `Advance` (`auto=1`,
+    the same request a natural end sends).
+  - When the answer lands, the next track starts on the other deck.
+    Equal-power curves (`fadeCurve`, 24 straight segments) take each deck
+    to its own ReplayGain over what is left of the outgoing track.
+  - If the answer has not come with a second of tail left (`handoffWait`),
+    the fade is called off (`crossfade-stalled`), and the outgoing track's
+    own end moves on the ordinary way. `Player::move` answers the repeat
+    with the first answer.
+  - A pause, or any other move, mid-fade ends it at once.
+- **Queue page `/queue`** (nav: Queue):
+  - Now playing, Up next in playing order (the shuffle walk;
+    `Queue::around`, the next 200), and Earlier (the last 50).
+  - Jump, remove, shuffle, repeat, and Clear the rest
+    (`POST /player/queue/clear`, `Queue::keepCurrent`).
+  - The list redraws itself on `soprano:queue`, which the player sends
+    after every answer.
+- **Every track row** has Play next / Add to queue. Adding with nothing
+  playing plays it; adding while sat at the end of the queue carries on
+  into it.
+- **Checked in headless Chromium on dev:**
+  - Buffered with 40 s left (readyState 4), and moved onto it at the end.
+  - Queue page: jump redrew in place without scrolling; remove, shuffle and
+    clear worked.
+  - With crossfade on, both decks played together mid-fade, then the old
+    one was released; a manual next afterwards was clean.
+  - The faded-from play counted complete, the others as skips; the
+    console was clean.
+- **Tests:** `QueuePageFlowTest` (6), `QueueTest` (+2), node (+4).
+
 ### Play buttons
 
 P4 starts a queue from a track, an album or an artist. P6b adds the rest of

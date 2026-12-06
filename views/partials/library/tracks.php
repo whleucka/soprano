@@ -52,6 +52,13 @@
         <?php endif ?>
         <span class="lib-track-len"><?= $this->e(\App\View\Media::duration($track['length_ms'])) ?></span>
         <?= $this->partial('partials/library/heart', ['action' => "/track/{$track['hash']}/like", 'liked' => $track['liked'], 'label' => $track['title'], 'back' => $back]) ?>
+        <div class="dropdown">
+            <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Queue"><i class="bi bi-list-ul" aria-hidden="true"></i><span class="visually-hidden">Queue <?= $this->e($track['title']) ?></span></button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><button class="dropdown-item" type="button" data-queue="add" data-next="1" data-track="<?= $this->e($track['hash']) ?>"><i class="bi bi-arrow-return-right" aria-hidden="true"></i> Play next</button></li>
+                <li><button class="dropdown-item" type="button" data-queue="add" data-next="0" data-track="<?= $this->e($track['hash']) ?>"><i class="bi bi-plus-square" aria-hidden="true"></i> Add to queue</button></li>
+            </ul>
+        </div>
         <a class="btn btn-sm btn-outline-secondary" href="/playlists/add?src=track&amp;ref=<?= $this->e($track['hash']) ?>" title="Add to a playlist"><i class="bi bi-plus-lg" aria-hidden="true"></i><span class="visually-hidden">Add <?= $this->e($track['title']) ?> to a playlist</span></a>
         <?php if ($removeFrom !== null): ?>
         <form method="post" action="/playlists/<?= $this->e($removeFrom) ?>/remove">

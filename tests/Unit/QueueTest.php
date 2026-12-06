@@ -191,4 +191,31 @@ final class QueueTest extends TestCase
 
         $this->assertEqualsCanonicalizing([1, 2, 3], self::play($broken));
     }
+
+    public function test_around_lists_what_played_and_what_comes_in_playing_order(): void
+    {
+        $this->assertSame(['earlier' => [0, 1], 'upcoming' => [3]], $this->album(2)->around());
+        $this->assertSame(['earlier' => [], 'upcoming' => []], (new Queue())->around());
+
+        // With shuffle, the walk: the positions after the current one in it.
+        $shuffled = $this->album(1, shuffle: true);
+        $walk = $shuffled->order;
+        $this->assertNotNull($walk);
+        $at = (int) array_search(1, $walk, true);
+        $this->assertSame(['earlier' => array_slice($walk, 0, $at), 'upcoming' => array_slice($walk, $at + 1)], $shuffled->around());
+        // And what comes is what next plays.
+        $this->assertSame($shuffled->tracks[$shuffled->around()['upcoming'][0]], $shuffled->peekNext());
+    }
+
+    public function test_clearing_keeps_only_the_track_playing(): void
+    {
+        $kept = $this->album(2, Queue::REPEAT_ALL, true)->keepCurrent();
+
+        $this->assertSame([12], $kept->tracks);
+        $this->assertSame(0, $kept->index);
+        $this->assertSame([0], $kept->order);
+        $this->assertSame(Queue::REPEAT_ALL, $kept->repeat);
+        $this->assertSame('album', $kept->source);
+        $this->assertSame([], (new Queue())->keepCurrent()->tracks);
+    }
 }

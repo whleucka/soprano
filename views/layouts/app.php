@@ -34,6 +34,7 @@
                 <li class="nav-item"><a class="nav-link" href="/home">Home</a></li>
                 <li class="nav-item"><a class="nav-link" href="/search">Search</a></li>
                 <li class="nav-item"><a class="nav-link" href="/playlists">Playlists</a></li>
+                <li class="nav-item"><a class="nav-link" href="/queue">Queue</a></li>
                 <li class="nav-item"><a class="nav-link" href="/radio">Radio</a></li>
                 <li class="nav-item"><a class="nav-link" href="/podcasts">Podcasts</a></li>
             </ul>
@@ -67,12 +68,15 @@
 </div>
 </div>
 <?php if ($user !== null): ?>
-<?php /* The player, outside #view so no page swap replaces it: one <audio>
-   for the life of the page, driven by public/js/player/player.js from the
+<?php /* The player, outside #view so no page swap replaces it: its <audio>
+   elements live as long as the page, driven by public/js/player/player.js from the
    JSON the /player routes answer. Hidden until something plays. The CSRF
    token rides here because the module posts with fetch and sendBeacon. */ ?>
 <div id="player" class="player-bar" hidden data-csrf="<?= $this->e($this->csrfToken()) ?>">
-    <audio id="audio" preload="auto"></audio>
+    <?php /* Two elements that take turns: the idle one buffers the next
+       track, and a crossfade plays both (P6c). */ ?>
+    <audio data-deck preload="auto"></audio>
+    <audio data-deck preload="none"></audio>
     <div class="container-xl player-inner">
         <a class="player-art" data-p="album" href="#" tabindex="-1" aria-hidden="true"><img data-p="cover" alt="" width="48" height="48" hidden></a>
         <div class="player-meta">

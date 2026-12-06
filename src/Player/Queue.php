@@ -89,6 +89,34 @@ final readonly class Queue
     }
 
     /** The track a natural end would move to, without moving: what the player preloads. */
+    /**
+     * The positions either side of the current one, in the order they play:
+     * what has played this time through, and what is still to come. With
+     * shuffle on that is the walk, not the list. The queue page lists them.
+     *
+     * @return array{earlier: list<int>, upcoming: list<int>}
+     */
+    public function around(): array
+    {
+        if ($this->tracks === []) {
+            return ['earlier' => [], 'upcoming' => []];
+        }
+
+        $walk = $this->walk();
+        $at = array_search($this->index, $walk, true);
+        $at = $at === false ? 0 : $at;
+
+        return ['earlier' => array_slice($walk, 0, $at), 'upcoming' => array_slice($walk, $at + 1)];
+    }
+
+    /** Only the track playing: the rest let go, as "clear the queue" does. */
+    public function keepCurrent(): self
+    {
+        $current = $this->current();
+
+        return $current === null ? $this : new self([$current], 0, $this->shuffle, $this->repeat, $this->shuffle ? [0] : null, $this->source);
+    }
+
     public function peekNext(): ?int
     {
         $target = $this->target(true, true, $this->walk());

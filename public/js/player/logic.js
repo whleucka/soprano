@@ -277,3 +277,95 @@ export function levels(volume, factor, graphed) {
 
     return { element: v * f, node: 1, graph: false };
 }
+
+/*
+ * Buffering the next track, and the crossfade into it (P6c).
+ *
+ * The player has two <audio> elements that take turns. Near a track's end
+ * the idle one loads the next track, so the move to it does not wait on a
+ * cold load: on a phone with slow round trips a load could outlast the
+ * whole crossfade, the outgoing track ran out, and Android froze the silent
+ * page (Echo). Hence PRELOAD_SEC, well clear of the fade.
+ */
+export const PRELOAD_SEC = 45;
+
+export const CROSSFADE_SEC = 6;
+
+/** A fade needs real audio either side of it. */
+export const CROSSFADE_MIN_TRACK = 2 * CROSSFADE_SEC;
+
+/** How many straight segments draw each half of the curve: past audible stepping. */
+export const CURVE_STEPS = 24;
+
+/** The URL to buffer now, or null: the next track's, inside PRELOAD_SEC of the end, not already there. */
+export function preloadDue({ duration, currentTime, next, current, loaded }) {
+    if (!next || !Number.isFinite(duration) || duration <= 0) {
+        return null;
+    }
+
+    if (duration - currentTime > PRELOAD_SEC) {
+        return null;
+    }
+
+    // Repeat one: the same file is already on the element.
+    if (next === current || next === loaded) {
+        return null;
+    }
+
+    return next;
+}
+
+/** Whether to start the fade now. */
+export function crossfadeDue({ enabled, wired, running, hasNext, fading, paused, duration, currentTime }) {
+    if (!enabled || !wired || !running || !hasNext || fading || paused) {
+        return false;
+    }
+
+    if (!Number.isFinite(duration) || duration < CROSSFADE_MIN_TRACK) {
+        return false;
+    }
+
+    const remaining = duration - currentTime;
+
+    return remaining > 0 && remaining <= CROSSFADE_SEC;
+}
+
+/**
+ * How long the next track gets to arrive once the fade has asked for it.
+ * The outgoing track must keep a second of its tail, so that if nothing
+ * comes its own end still moves the queue the ordinary way.
+ */
+export function handoffWait(remainingSec) {
+    const ms = Number.isFinite(remainingSec) ? (remainingSec - 1) * 1000 : 3000;
+
+    return Math.max(500, Math.min(3000, ms));
+}
+
+/** The fade runs over what is left of the outgoing track, so it reaches silence as that ends. */
+export function fadeLength(remainingSec) {
+    const left = Number.isFinite(remainingSec) ? remainingSec : CROSSFADE_SEC;
+
+    return Math.max(0.1, Math.min(CROSSFADE_SEC, left));
+}
+
+/**
+ * One half of an equal-power fade, as points [share of the fade, gain].
+ * sin and cos keep in² + out² at 1 throughout, so the level holds steady
+ * across the handoff; two straight ramps dip by about 6 dB in the middle,
+ * which is heard as one track stopping and another starting (Echo).
+ * Never quite zero: an exponential ramp, or a browser, may refuse it.
+ */
+export const FLOOR = 0.0001;
+
+export function fadeCurve(peak, fadeIn, steps = CURVE_STEPS) {
+    const top = Math.max(Number.isFinite(peak) ? peak : 1, FLOOR);
+    const points = [[0, fadeIn ? FLOOR : top]];
+
+    for (let i = 1; i <= steps; i++) {
+        const x = i / steps;
+        const k = fadeIn ? Math.sin((x * Math.PI) / 2) : Math.cos((x * Math.PI) / 2);
+        points.push([x, Math.max(top * k, FLOOR)]);
+    }
+
+    return points;
+}
