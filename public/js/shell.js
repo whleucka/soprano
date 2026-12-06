@@ -88,5 +88,97 @@
         markCurrent();
     }
 
-    window.SopranoShell = { intoView, leaveFor, markCurrent };
+    /* The queue panel beside the page (views/layouts/app.php), on a screen
+       wide enough for it. The sidebar's Queue link opens and closes it there;
+       anywhere narrower the link goes to the queue page, as it always did.
+       Open unless the listener closed it, and remembered. */
+    const panel = document.getElementById('queue-panel');
+    const wide = window.matchMedia ? window.matchMedia('(min-width: 1200px)') : { matches: false, addEventListener: function () {} };
+    const KEY = 'soprano.queuePanel';
+
+    let wanted = true;
+
+    try {
+        wanted = window.localStorage.getItem(KEY) !== 'closed';
+    } catch (_) {
+        // A private window keeps no setting: open, and toggled for this visit.
+    }
+
+    function panelShown() {
+        return panel !== null && !panel.hidden;
+    }
+
+    function drawPanel() {
+        if (panelShown()) {
+            panel.dispatchEvent(new CustomEvent('soprano:panel'));
+        }
+    }
+
+    /* Shows or hides the panel as wanted, marks the link, and draws the panel
+       when it has just come into view. Not beside the queue page itself. */
+    function placePanel() {
+        if (panel === null) {
+            return;
+        }
+
+        const was = panelShown();
+        const show = wide.matches && wanted && window.location.pathname !== '/queue';
+        panel.hidden = !show;
+
+        document.querySelectorAll('[data-queue-toggle]').forEach(function (link) {
+            if (wide.matches) {
+                link.setAttribute('aria-expanded', show ? 'true' : 'false');
+            } else {
+                link.removeAttribute('aria-expanded');
+            }
+        });
+
+        if (show && !was) {
+            drawPanel();
+        }
+    }
+
+    /* Caught on the way down, before htmx's boost sees the link. */
+    document.addEventListener('click', function (event) {
+        const link = event.target.closest ? event.target.closest('[data-queue-toggle]') : null;
+
+        if (!link || panel === null || !wide.matches || window.location.pathname === '/queue') {
+            return;
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        wanted = !panelShown();
+
+        try {
+            window.localStorage.setItem(KEY, wanted ? 'open' : 'closed');
+        } catch (_) {
+            // Kept for this visit only.
+        }
+
+        placePanel();
+    }, true);
+
+    if (document.body) {
+        document.body.addEventListener('soprano:queue', drawPanel);
+    }
+
+    wide.addEventListener('change', placePanel);
+    ['htmx:after:history:push', 'htmx:after:history:replace', 'htmx:after:history:update', 'htmx:after:settle'].forEach(function (name) {
+        document.addEventListener(name, function (event) {
+            /* The panel's own swap settles too; that is no reason to draw it again. */
+            if (event.target !== panel) {
+                placePanel();
+            }
+        });
+    });
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () { setTimeout(placePanel, 0); });
+    } else {
+        setTimeout(placePanel, 0);
+    }
+
+    window.SopranoShell = { intoView, leaveFor, markCurrent, placePanel };
 })();

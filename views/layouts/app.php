@@ -58,7 +58,7 @@
             <li><a class="ls-link" href="/search"><i class="bi bi-search" aria-hidden="true"></i> <span>Search</span></a></li>
             <li><a class="ls-link" href="/radio"><i class="bi bi-broadcast" aria-hidden="true"></i> <span>Radio</span></a></li>
             <li><a class="ls-link" href="/podcasts"><i class="bi bi-mic" aria-hidden="true"></i> <span>Podcasts</span></a></li>
-            <li><a class="ls-link" href="/queue"><i class="bi bi-list-ol" aria-hidden="true"></i> <span>Queue</span></a></li>
+            <li><a class="ls-link" href="/queue" data-queue-toggle aria-controls="queue-panel"><i class="bi bi-list-ol" aria-hidden="true"></i> <span>Queue</span></a></li>
             <li><a class="ls-link" href="/wrapped"><i class="bi bi-bar-chart" aria-hidden="true"></i> <span>Your listening</span></a></li>
         </ul>
     </nav>
@@ -122,6 +122,12 @@
 </nav>
 </div>
 <?php if ($user !== null): ?>
+<?php /* The queue beside the page on a wide screen (P6e), outside #view so it
+   stays open from page to page. Empty until shown: shell.js opens and closes
+   it from the sidebar's Queue link, remembers which, and asks it to draw
+   itself (soprano:panel) when it opens and after each change to the queue
+   while it is open. A phone, and the queue page itself, go without it. */ ?>
+<aside id="queue-panel" class="ls-queue" aria-label="Queue" hidden hx-get="/queue/panel" hx-trigger="soprano:panel" hx-swap="innerHTML" hx-nonce="<?= $this->e($this->cspNonce()) ?>"></aside>
 <?php /* The player, outside #view so no page swap replaces it: its <audio>
    elements live as long as the page, driven by public/js/player/player.js
    from the JSON the /player routes answer. Hidden until something plays. The

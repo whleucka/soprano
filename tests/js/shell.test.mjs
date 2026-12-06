@@ -35,23 +35,51 @@ let scrolled;
 let shell;
 let links;
 let win;
+let panel;
+let toggles;
+let stored;
+let bodyListeners;
+let isWide;
 
-function load() {
+/** The sidebar's Queue link, which toggles the panel on a wide screen. */
+class FakeToggle {
+    constructor() {
+        this.attributes = {};
+    }
+
+    closest(selector) {
+        return selector === '[data-queue-toggle]' ? this : null;
+    }
+
+    setAttribute(name, value) { this.attributes[name] = value; }
+    removeAttribute(name) { delete this.attributes[name]; }
+}
+
+function load(keepStorage = false) {
+    isWide ??= true;
     listeners = {};
     assigned = [];
     scrolled = 0;
     links = [];
+    toggles = [];
+    stored = keepStorage ? stored : {};
+    bodyListeners = {};
+    panel = { hidden: true, drawn: 0, dispatchEvent(event) { if (event.type === 'soprano:panel') this.drawn++; } };
     win = {
         location: { assign: (url) => assigned.push(url), pathname: '/home', href: 'http://soprano.test/home' },
         scrollTo: () => scrolled++,
         addEventListener: () => {},
+        matchMedia: () => ({ get matches() { return isWide; }, addEventListener: () => {} }),
+        localStorage: { getItem: (k) => stored[k] ?? null, setItem: (k, v) => { stored[k] = String(v); } },
     };
     const document = {
         readyState: 'complete',
         addEventListener: (name, handler) => (listeners[name] ??= []).push(handler),
-        querySelectorAll: () => links,
+        querySelectorAll: (selector) => (selector.includes('data-queue-toggle') ? toggles : links),
+        getElementById: (id) => (id === 'queue-panel' ? panel : null),
+        body: { addEventListener: (name, handler) => (bodyListeners[name] ??= []).push(handler) },
     };
-    new Function('window', 'document', 'Element', 'URL', SCRIPT)(win, document, FakeElement, URL);
+    new Function('window', 'document', 'Element', 'URL', 'CustomEvent', 'setTimeout', SCRIPT)(win, document, FakeElement, URL, class { constructor(type) { this.type = type; } }, () => {});
     shell = win.SopranoShell;
 }
 
@@ -162,5 +190,79 @@ describe('the current page in the navigation', () => {
 
         assert.equal(current(home), false);
         assert.equal(current(radio), true);
+    });
+});
+
+describe('the queue panel beside the page', () => {
+    beforeEach(() => {
+        isWide = true;
+        load();
+    });
+
+    const click = (target) => {
+        let prevented = false;
+        const event = { target, preventDefault: () => { prevented = true; }, stopPropagation: () => {} };
+        (listeners.click ?? []).forEach((handler) => handler(event));
+
+        return prevented;
+    };
+
+    it('is open on a wide screen, drawn as it opens, and its link says so', () => {
+        const link = new FakeToggle();
+        toggles = [link];
+        shell.placePanel();
+
+        assert.equal(panel.hidden, false);
+        assert.equal(panel.drawn, 1);
+        assert.equal(link.attributes['aria-expanded'], 'true');
+    });
+
+    it('closes and opens from the link, and remembers', () => {
+        const link = new FakeToggle();
+        toggles = [link];
+        shell.placePanel();
+
+        assert.equal(click(link), true, 'the link does not go to the queue page');
+        assert.equal(panel.hidden, true);
+        assert.equal(stored['soprano.queuePanel'], 'closed');
+        assert.equal(link.attributes['aria-expanded'], 'false');
+
+        click(link);
+        assert.equal(panel.hidden, false);
+        assert.equal(stored['soprano.queuePanel'], 'open');
+        assert.equal(panel.drawn, 2);
+    });
+
+    it('stays closed on the next page when it was closed', () => {
+        stored['soprano.queuePanel'] = 'closed';
+        load(true);
+        shell.placePanel();
+
+        assert.equal(panel.hidden, true);
+        assert.equal(panel.drawn, 0);
+    });
+
+    it('draws itself again after a change to the queue, only while open', () => {
+        shell.placePanel();
+        (bodyListeners['soprano:queue'] ?? []).forEach((handler) => handler());
+        assert.equal(panel.drawn, 2);
+
+        click(new FakeToggle());
+        (bodyListeners['soprano:queue'] ?? []).forEach((handler) => handler());
+        assert.equal(panel.drawn, 2);
+    });
+
+    it('leaves a narrow screen and the queue page to the page', () => {
+        isWide = false;
+        load();
+        shell.placePanel();
+        assert.equal(panel.hidden, true);
+        assert.equal(click(new FakeToggle()), false, 'the link goes to the queue page');
+
+        isWide = true;
+        load();
+        win.location.pathname = '/queue';
+        shell.placePanel();
+        assert.equal(panel.hidden, true);
     });
 });

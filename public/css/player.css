@@ -258,6 +258,93 @@ body:has(.ls) {
 .tile-hue-10 { --tile-hue: 300; }
 .tile-hue-11 { --tile-hue: 330; }
 
+/* The queue beside the page ------------------------------------------------ */
+
+/* As tall as the sidebar and as still: the page scrolls, the panel keeps its
+   place and scrolls its own list. shell.js shows it on a wide screen. */
+.ls-queue {
+    position: sticky;
+    top: var(--player-gap);
+    align-self: start;
+    width: clamp(20rem, 26vw, var(--player-queue-width));
+    height: calc(100dvh - var(--ls-bar-height) - 2 * var(--player-gap));
+    overflow-y: auto;
+    padding: var(--s-4);
+    border-radius: var(--player-radius);
+    background: var(--player-panel);
+}
+
+.ls-queue[hidden] { display: none; }
+
+.qp-now {
+    display: flex;
+    gap: var(--s-3);
+    align-items: center;
+    margin: calc(-1 * var(--s-4)) calc(-1 * var(--s-4)) 0;
+    padding: var(--s-4);
+    border-radius: var(--player-radius) var(--player-radius) 0 0;
+    background: linear-gradient(180deg, var(--player-raised), var(--player-panel));
+}
+
+.qp-now-art img,
+.qp-now-art .lib-track-cover-none {
+    display: grid;
+    width: 96px;
+    height: 96px;
+    border-radius: calc(var(--player-radius) / 1.5);
+    object-fit: cover;
+}
+
+.qp-now-text { display: flex; flex-direction: column; min-width: 0; }
+
+.qp-now-title,
+.qp-now-by,
+.qp-now-album {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-decoration: none;
+}
+
+.qp-now-title { color: var(--player-ink-strong); font-family: var(--font-display); font-size: 1.35rem; }
+.qp-now-by { color: var(--player-muted); font-weight: 600; }
+.qp-now-album { color: var(--player-ink); font-size: var(--t-small); }
+.qp-now-text a:hover { text-decoration: underline; }
+
+.qp-tools {
+    display: flex;
+    gap: var(--s-2);
+    align-items: center;
+    margin: var(--s-3) 0;
+}
+
+.qp-tool {
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.2rem;
+    height: 2.2rem;
+    padding: 0 var(--s-2);
+    border: 1px solid var(--player-line);
+    border-radius: calc(var(--player-radius) / 1.5);
+    background: none;
+    color: var(--player-ink);
+    text-decoration: none;
+}
+
+.qp-tool:hover { border-color: var(--player-muted); color: var(--player-ink-strong); }
+.qp-tool[aria-pressed="true"] { color: var(--player-accent); border-color: var(--player-accent); }
+.qp-tool-danger:hover { color: var(--player-heart); border-color: var(--player-heart); }
+.qp-tool-page { margin-left: auto; font-size: var(--t-small); color: var(--player-muted); }
+
+.qp-empty { color: var(--player-muted); font-size: var(--t-small); }
+
+/* The list: the rows the page uses, a little tighter. */
+.qp-list .lib-track { padding-block: var(--s-1); }
+.qp-list .lib-track-len { display: none; }
+
+/* The link that opens it, lit while it is open. */
+.ls-link[aria-expanded="true"] { color: var(--player-ink-strong); background: var(--player-raised); }
+
 /* The tab bar: a phone's navigation, over the player bar. */
 .ls-tabs { display: none; }
 

@@ -40,6 +40,28 @@ final class QueueController extends Controller
     #[Route('/queue', middleware: [AuthenticateMiddleware::class])]
     public function index(): Response
     {
+        return $this->render('player/queue', $this->lists());
+    }
+
+    /**
+     * The queue as the panel beside the page shows it on a wide screen
+     * (P6e): no layout, asked for when the panel opens and again after each
+     * change while it is open.
+     */
+    #[Route('/queue/panel', middleware: [AuthenticateMiddleware::class])]
+    public function panel(): Response
+    {
+        return $this->render('player/queue-panel', $this->lists(), layout: false);
+    }
+
+    /**
+     * The track playing, what is next and what came before, each with its
+     * place in the list, for the page and the panel alike.
+     *
+     * @return array{now: array<string, mixed>|null, upcoming: list<array<string, mixed>>, more: int, earlier: list<array<string, mixed>>, shuffle: bool, repeat: string, count: int}
+     */
+    private function lists(): array
+    {
         $queue = $this->session->queue((int) $this->guard->id());
         $around = $queue->around();
         $upcoming = array_slice($around['upcoming'], 0, self::UPCOMING);
@@ -51,7 +73,7 @@ final class QueueController extends Controller
             $positions,
         )));
 
-        return $this->render('player/queue', [
+        return [
             'now' => $rows($current)[0] ?? null,
             'upcoming' => $rows($upcoming),
             'more' => count($around['upcoming']) - count($upcoming),
@@ -59,6 +81,6 @@ final class QueueController extends Controller
             'shuffle' => $queue->shuffle,
             'repeat' => $queue->repeat,
             'count' => $queue->count(),
-        ]);
+        ];
     }
 }

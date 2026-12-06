@@ -736,7 +736,18 @@
 
 /* The heart over the logo's corner, on a disc so it reads on any art. */
 .radio-heart { position: absolute; left: var(--s-2); top: var(--s-2); }
-.radio-heart .lib-heart-plain { border-radius: 50%; background: var(--surface); }
+.radio-heart .lib-heart-plain {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--surface);
+    font-size: 1rem;
+}
+
+.radio-heart .lib-heart-plain .bi { line-height: 1; }
 
 /* Podcasts ------------------------------------------------------------------- */
 

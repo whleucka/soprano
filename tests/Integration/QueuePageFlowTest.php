@@ -47,6 +47,28 @@ final class QueuePageFlowTest extends TestCase
         $this->app->http()->get('/queue')->assertOk()->assertSee('Nothing is queued.');
     }
 
+    public function test_the_panel_shows_what_plays_and_what_comes_with_no_layout(): void
+    {
+        $this->app->http()->get('/queue/panel')->assertOk()->assertSee('Nothing is queued.')->assertDontSee('<html');
+
+        $this->app->http()->post('/player/play/album/' . md5('album'), ['index' => '1'])->assertOk();
+        $panel = $this->app->http()->get('/queue/panel');
+
+        $panel->assertOk()
+            ->assertDontSee('<html')
+            ->assertSeeInOrder(['qp-now-title', 'Second', 'data-queue="shuffle"', 'Song X'])
+            // What played before is the page's alone.
+            ->assertDontSee('>First<');
+        $this->assertSame(1, substr_count($panel->body(), 'data-queue="remove"'));
+    }
+
+    public function test_the_shell_has_the_panel_and_its_toggle(): void
+    {
+        $this->app->http()->get('/home')
+            ->assertSee('<aside id="queue-panel" class="ls-queue" aria-label="Queue" hidden hx-get="/queue/panel" hx-trigger="soprano:panel"')
+            ->assertSee('href="/queue" data-queue-toggle aria-controls="queue-panel"');
+    }
+
     public function test_the_page_lists_now_playing_then_what_comes_then_what_played(): void
     {
         $this->app->http()->post('/player/play/album/' . md5('album'), ['index' => '1'])->assertOk();
