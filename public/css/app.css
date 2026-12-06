@@ -974,4 +974,17 @@
 [data-play].is-failed { border-color: var(--muted); color: var(--muted); }
 
 .lib-grid > li { position: relative; }
-.lib-card-play { position: absolute; top: var(--s-2); left: var(--s-2); border-radius: 50%; }
+.lib-card-play {
+    position: absolute;
+    top: var(--s-2);
+    left: var(--s-2);
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 1.1rem;
+}
+
+.lib-card-play .bi { line-height: 1; }
