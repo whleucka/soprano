@@ -15,19 +15,29 @@
 <?php if ($wrapped !== null): ?>
 <p class="alert alert-primary"><i class="bi bi-stars" aria-hidden="true"></i> Your <?= $wrapped ?> in music is ready. <a class="alert-link" href="/wrapped/<?= $wrapped ?>">See your year in review</a></p>
 <?php endif ?>
+<?php /* Echo's home (P6e): each section one row that scrolls sideways,
+   so a little of everything shows at once and the whole of a section is its
+   own page. The stations are chips, the right-now pick first. */ ?>
 <?php if ($stations !== []): ?>
 <section class="lib-section" aria-labelledby="stations">
-    <h2 class="lib-h2" id="stations">Stations</h2>
-    <?= $this->partial('mixes/cards', ['cards' => array_map(static fn (string $slug, array $s): array => [
-        'href' => "/stations/{$slug}", 'title' => $s['name'], 'meta' => $s['blurb'], 'icon' => $s['icon'], 'badge' => $s['now'] ? 'Now' : null,
-    ], array_keys($stations), $stations)]) ?>
+    <?= $this->partial('partials/library/row-head', ['id' => 'stations', 'title' => 'Stations', 'icon' => 'bi-broadcast']) ?>
+    <ul class="lib-row lib-chips">
+        <?php foreach ($stations as $slug => $station): ?>
+        <li>
+            <a class="lib-chip" href="/stations/<?= $this->e($slug) ?>">
+                <span class="lib-chip-name"><i class="bi <?= $this->e($station['icon']) ?>" aria-hidden="true"></i> <?= $this->e($station['name']) ?><?php if ($station['now']): ?> <span class="lib-chip-now">now</span><?php endif ?></span>
+                <span class="lib-chip-blurb"><?= $this->e($station['blurb']) ?></span>
+            </a>
+        </li>
+        <?php endforeach ?>
+    </ul>
 </section>
 <?php endif ?>
 
 <?php if ($mixes !== []): ?>
 <section class="lib-section" aria-labelledby="made-for-you">
-    <h2 class="lib-h2" id="made-for-you">Made for you</h2>
-    <?= $this->partial('mixes/cards', ['cards' => array_map(static fn (array $m): array => [
+    <?= $this->partial('partials/library/row-head', ['id' => 'made-for-you', 'title' => 'Made for you', 'icon' => 'bi-stars']) ?>
+    <?= $this->partial('mixes/cards', ['row' => true, 'cards' => array_map(static fn (array $m): array => [
         'href' => "/playlists/{$m['hash']}", 'title' => $m['name'], 'meta' => $m['tracks'] . ' tracks',
         'cover' => $m['cover'], 'icon' => \App\Mixes\AutoPlaylists::SLOTS[$m['slot']]['icon'] ?? 'bi-music-note-list',
     ], $mixes)]) ?>
@@ -36,35 +46,36 @@
 
 <?php if ($listening !== []): ?>
 <section class="lib-section" aria-labelledby="continue-listening">
-    <h2 class="lib-h2" id="continue-listening"><a href="/podcasts">Continue listening</a></h2>
+    <?= $this->partial('partials/library/row-head', ['id' => 'continue-listening', 'title' => 'Continue listening', 'icon' => 'bi-mic', 'more' => '/podcasts']) ?>
     <?= $this->partial('podcasts/progress', ['episodes' => $listening, 'back' => '/home']) ?>
 </section>
 <?php endif ?>
 
+<?php $icons = ['recently-added' => 'bi-plus-circle', 'recently-played' => 'bi-clock-history', 'top-played-month' => 'bi-calendar3', 'recently-liked' => 'bi-heart-fill', 'top-played' => 'bi-trophy', 'rediscover' => 'bi-arrow-repeat'] ?>
 <?php foreach ($sections as $slug => $section): ?>
 <?php if (($section['albums'] ?? $section['tracks'] ?? []) === []): ?>
 <?php continue ?>
 <?php endif ?>
 <?php $any = true ?>
 <section class="lib-section" aria-labelledby="<?= $this->e($slug) ?>">
-    <h2 class="lib-h2" id="<?= $this->e($slug) ?>"><a href="/home/<?= $this->e($slug) ?>"><?= $this->e(\App\Controllers\HomeController::SECTIONS[$slug]) ?></a></h2>
-    <?= $this->partial('listening/section-body', ['section' => $section, 'back' => '/home']) ?>
+    <?= $this->partial('partials/library/row-head', ['id' => $slug, 'title' => \App\Controllers\HomeController::SECTIONS[$slug], 'icon' => $icons[$slug] ?? 'bi-music-note', 'more' => "/home/{$slug}"]) ?>
+    <?= $this->partial('listening/section-body', ['section' => $section, 'back' => '/home', 'row' => true]) ?>
 </section>
 <?php endforeach ?>
 
 <?php if ($seeds !== []): ?>
 <section class="lib-section" aria-labelledby="artist-radio">
-    <h2 class="lib-h2" id="artist-radio">Artist radio</h2>
-    <?= $this->partial('mixes/cards', ['cards' => array_map(static fn (array $a): array => [
-        'href' => "/artist/{$a['hash']}/radio", 'title' => $a['name'], 'meta' => 'and artists like them', 'cover' => $a['image'], 'icon' => 'bi-broadcast',
+    <?= $this->partial('partials/library/row-head', ['id' => 'artist-radio', 'title' => 'Artist radio', 'icon' => 'bi-broadcast-pin']) ?>
+    <?= $this->partial('mixes/cards', ['row' => true, 'round' => true, 'cards' => array_map(static fn (array $a): array => [
+        'href' => "/artist/{$a['hash']}/radio", 'title' => $a['name'], 'meta' => 'and artists like them', 'cover' => $a['image'], 'icon' => 'bi-person',
     ], $seeds)]) ?>
 </section>
 <?php endif ?>
 
 <?php if ($radio !== []): ?>
 <section class="lib-section" aria-labelledby="favourite-radio">
-    <h2 class="lib-h2" id="favourite-radio"><a href="/radio">Favourite radio</a></h2>
-    <?= $this->partial('mixes/cards', ['cards' => array_map(static fn (array $r): array => [
+    <?= $this->partial('partials/library/row-head', ['id' => 'favourite-radio', 'title' => 'Favourite radio', 'icon' => 'bi-broadcast', 'more' => '/radio']) ?>
+    <?= $this->partial('mixes/cards', ['row' => true, 'cards' => array_map(static fn (array $r): array => [
         'href' => "/radio#station-{$r['hash']}", 'title' => $r['name'], 'meta' => $r['location'], 'cover' => $r['cover'], 'icon' => 'bi-broadcast-pin',
         'play' => ['url' => "/player/play/radio/{$r['hash']}", 'track' => $r['hash'], 'label' => "Listen to {$r['name']}"],
     ], $radio)]) ?>
@@ -73,8 +84,8 @@
 
 <?php if ($shows !== []): ?>
 <section class="lib-section" aria-labelledby="my-podcasts">
-    <h2 class="lib-h2" id="my-podcasts"><a href="/podcasts">Your podcasts</a></h2>
-    <?= $this->partial('podcasts/shows', ['shows' => $shows]) ?>
+    <?= $this->partial('partials/library/row-head', ['id' => 'my-podcasts', 'title' => 'Your podcasts', 'icon' => 'bi-mic', 'more' => '/podcasts']) ?>
+    <?= $this->partial('podcasts/shows', ['shows' => $shows, 'row' => true]) ?>
 </section>
 <?php endif ?>
 

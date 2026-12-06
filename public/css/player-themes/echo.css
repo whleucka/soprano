@@ -37,6 +37,13 @@
     --player-fill-to: var(--accent-hover);
     --player-track: var(--line-strong);
 
+    /* Search's genre tiles: a gradient in each tile's own hue (player.css
+       names the twelve), at this saturation and from this lightness to that. */
+    --player-tile-sat: 62%;
+    --player-tile-light: 46%;
+    --player-tile-dark: 32%;
+    --player-on-tile: #ffffff;
+
     /* The loading bar: Echo's rainbow, whatever the palette. */
     --player-loading-1: #b30404;
     --player-loading-2: #ff00aa;

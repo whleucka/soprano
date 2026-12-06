@@ -2,7 +2,9 @@
 <?php /** @var list<array{hash: string, title: string, year: ?int, cover: ?string, artist: string}> $albums */ ?>
 <?php /** @var bool $byArtist the line under each title names the artist, not the year */ ?>
 <?php $byArtist ??= true ?>
-<ul class="lib-grid">
+<?php /** @var bool $row one row that scrolls sideways, as on home, rather than a grid */ ?>
+<?php $row ??= false ?>
+<ul class="<?= $row ? 'lib-row' : 'lib-grid' ?>">
     <?php foreach ($albums as $album): ?>
     <li>
         <a class="lib-card" href="/album/<?= $this->e($album['hash']) ?>">

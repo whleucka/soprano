@@ -12,6 +12,8 @@
 
 :root {
     --ls-bar-height: 5.5rem;
+    /* A genre tile's hue, which its tile-hue-N class sets. */
+    --tile-hue: 0;
 }
 
 body:has(.ls) {
@@ -215,6 +217,41 @@ body:has(.ls) {
     border-radius: var(--player-radius);
     background: var(--player-panel);
 }
+
+/* The panel's padding is the room at its top: what comes first, past a
+   heading kept for screen readers alone, adds none of its own. */
+.ls-main > :first-child,
+.ls-main > .visually-hidden:first-child + * { margin-top: 0; }
+
+/* Search's genre tiles, coloured as Echo's were. The page gives each tile
+   one of twelve hues from its name; the theme says how strong. */
+.ls .browse-tile {
+    min-height: 5.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 0;
+    background: linear-gradient(135deg,
+        hsl(var(--tile-hue, 0) var(--player-tile-sat) var(--player-tile-light)),
+        hsl(calc(var(--tile-hue, 0) + 15) var(--player-tile-sat) var(--player-tile-dark)));
+    color: var(--player-on-tile);
+}
+
+.ls .browse-tile:hover { filter: brightness(1.1); }
+.ls .browse-tile-count { color: var(--player-on-tile); opacity: 0.85; }
+
+.tile-hue-0 { --tile-hue: 0; }
+.tile-hue-1 { --tile-hue: 30; }
+.tile-hue-2 { --tile-hue: 60; }
+.tile-hue-3 { --tile-hue: 90; }
+.tile-hue-4 { --tile-hue: 120; }
+.tile-hue-5 { --tile-hue: 150; }
+.tile-hue-6 { --tile-hue: 180; }
+.tile-hue-7 { --tile-hue: 210; }
+.tile-hue-8 { --tile-hue: 240; }
+.tile-hue-9 { --tile-hue: 270; }
+.tile-hue-10 { --tile-hue: 300; }
+.tile-hue-11 { --tile-hue: 330; }
 
 /* The tab bar: a phone's navigation, over the player bar. */
 .ls-tabs { display: none; }

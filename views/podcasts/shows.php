@@ -1,6 +1,8 @@
 <?php /** @var \App\View\Template $this */ ?>
 <?php /** @var list<array<string, mixed>> $shows each with hash, title, publisher and art */ ?>
-<ul class="lib-grid">
+<?php /** @var bool $row one row that scrolls sideways, as on home, rather than a grid */ ?>
+<?php $row ??= false ?>
+<ul class="<?= $row ? 'lib-row' : 'lib-grid' ?>">
     <?php foreach ($shows as $show): ?>
     <li>
         <a class="lib-card" href="/podcasts/<?= $this->e($show['hash']) ?>">

@@ -396,6 +396,13 @@
 /* A grid that is its own section keeps a section's room above it. */
 .lib-grid.lib-section { margin-top: var(--s-5); }
 
+/* Three across on a phone, as Echo's grids were. */
+@media (max-width: 575.98px) {
+    .lib-grid { grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: var(--s-3); }
+    .lib-grid .lib-card-title,
+    .lib-grid .lib-card-meta { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}
+
 .lib-card {
     display: block;
     color: inherit;
@@ -413,6 +420,143 @@
     display: block;
     font-size: var(--t-small);
     color: var(--muted);
+}
+
+/* Home's rows (P6e) ------------------------------------------------------------ */
+
+/* One row of cards that scrolls sideways, each card a fixed width, snapping
+   to a card's edge. The scrollbar is kept, thin: a mouse has no other way
+   along. */
+.lib-row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 10rem;
+    gap: var(--s-4);
+    margin: 0;
+    padding: 0 0 var(--s-3);
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+}
+
+.lib-row > li { position: relative; min-width: 0; scroll-snap-align: start; }
+
+.lib-row .lib-card-title,
+.lib-row .lib-card-meta {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.lib-row-head {
+    display: flex;
+    gap: var(--s-3);
+    align-items: center;
+    margin-bottom: var(--s-3);
+}
+
+.lib-row-head .lib-h2 { margin: 0; }
+.lib-row-head .lib-h2 .bi { color: var(--accent); }
+
+.lib-more {
+    padding: 0.1rem var(--s-2);
+    border-radius: var(--r-2);
+    background: var(--line);
+    color: var(--ink-strong);
+    font-size: var(--t-small);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.lib-more:hover { background: var(--line-strong); }
+
+/* People: round. */
+.lib-round .lib-cover { border-radius: 50%; }
+.lib-round .lib-card { text-align: center; }
+
+/* Stations as chips: a name over a line of what it is. */
+.lib-chips { grid-auto-columns: 13rem; gap: var(--s-2); }
+
+.lib-chip {
+    display: block;
+    padding: var(--s-3);
+    border-radius: var(--r-3);
+    background: var(--sunk);
+    color: var(--ink-strong);
+    text-decoration: none;
+}
+
+.lib-chip:hover { background: var(--line); }
+
+.lib-chip-name { display: block; font-weight: 600; }
+.lib-chip-blurb {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: var(--t-small);
+    color: var(--muted);
+}
+
+.lib-chip-now {
+    margin-left: var(--s-1);
+    padding: 0 var(--s-2);
+    border-radius: var(--r-2);
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: var(--t-micro);
+    font-weight: 600;
+    vertical-align: middle;
+}
+
+/* A track as a card: the cover plays it, with who played it last (or how
+   often) in its corner. */
+.lib-tcard-play {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+}
+
+.lib-tcard-play .lib-card-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.lib-tcard-tag {
+    position: absolute;
+    top: var(--s-2);
+    right: var(--s-2);
+    padding: 0 var(--s-2);
+    border-radius: var(--r-2);
+    background: var(--surface);
+    color: var(--ink-strong);
+    font-size: var(--t-micro);
+    font-weight: 600;
+}
+
+.lib-tcard-mark {
+    position: absolute;
+    left: var(--s-2);
+    bottom: 2.6rem;
+    font-size: 2rem;
+    color: var(--ink-strong);
+    opacity: 0;
+    transition: opacity 120ms var(--ease);
+}
+
+.lib-tcard-play:hover .lib-tcard-mark,
+.lib-tcard-play:focus-visible .lib-tcard-mark,
+.lib-tcard-play.is-playing .lib-tcard-mark { opacity: 1; }
+
+.lib-tcard-play.is-playing .lib-card-title { color: var(--accent); }
+
+@media (max-width: 575.98px) {
+    .lib-row { grid-auto-columns: 8.5rem; gap: var(--s-3); }
+    .lib-chips { grid-auto-columns: 11rem; }
 }
 
 .lib-lyrics {
@@ -448,6 +592,9 @@
 }
 
 .browse-tile:hover { border-color: var(--accent); }
+
+/* The coloured tiles are the player theme's (player.css): a palette alone
+   draws them plain, as above. */
 
 .browse-tile-name {
     display: block;
@@ -517,24 +664,43 @@
 .lib-cover-xs { width: 2.5rem; flex: 0 0 auto; }
 .lib-cover-xs.lib-cover-none { font-size: 1.1rem; }
 
-.radio-list {
-    max-width: 40rem;
-    margin: 0;
+/* A station's card: its logo is the play button. Logos are mostly drawn on
+   white, so the cover keeps a square frame rather than the art's own edge. */
+.radio-play {
+    position: relative;
+    display: block;
+    width: 100%;
     padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--line);
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
 }
 
-.radio-list li {
-    display: flex;
-    gap: var(--s-3);
-    align-items: center;
-    padding: var(--s-2) 0;
-    border-bottom: 1px solid var(--line);
+.radio-play .lib-card-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.radio-grid .lib-card-meta { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.radio-play-mark {
+    position: absolute;
+    right: var(--s-2);
+    bottom: 2.4rem;
+    font-size: 2rem;
+    color: var(--ink-strong);
+    opacity: 0;
+    transition: opacity 120ms var(--ease);
 }
 
-.radio-name { flex: 1 1 auto; }
-.radio-name .lib-card-meta { display: block; }
+.radio-play:hover .radio-play-mark,
+.radio-play:focus-visible .radio-play-mark,
+.radio-play.is-playing .radio-play-mark { opacity: 1; }
+.radio-play.is-playing .lib-card-title { color: var(--accent); }
+
+/* A logo is shown whole: cropping it to fill the square cuts its name. */
+.radio-play .lib-cover { object-fit: contain; }
+
+/* The heart over the logo's corner, on a disc so it reads on any art. */
+.radio-heart { position: absolute; left: var(--s-2); top: var(--s-2); }
+.radio-heart .lib-heart-plain { border-radius: 50%; background: var(--surface); }
 
 /* Podcasts ------------------------------------------------------------------- */
 
@@ -557,11 +723,55 @@
     list-style: none;
 }
 
-.pod-description { max-width: 48rem; margin-top: var(--s-4); }
+/* A show's description: three lines, then More. */
+.pod-about { max-width: 52rem; margin: 0 0 var(--s-5); color: var(--muted); }
+.pod-about > summary { display: block; list-style: none; cursor: pointer; }
+.pod-about > summary::-webkit-details-marker { display: none; }
+.pod-about:not([open]) .pod-about-text {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+}
+.pod-about-more { display: inline-block; margin-top: var(--s-1); color: var(--ink-strong); font-size: var(--t-small); font-weight: 600; }
+.pod-about[open] .pod-about-more { display: none; }
+
+/* An episode: a round play button beside its title, date and two lines. */
+.pod-episodes li.pod-episode {
+    display: flex;
+    gap: var(--s-3);
+    align-items: flex-start;
+    padding: var(--s-3) 0;
+}
+
+.pod-episode .pod-play {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 2px solid var(--line-strong);
+    border-radius: 50%;
+    background: none;
+    color: var(--ink-strong);
+    font-size: 1.2rem;
+}
+
+.pod-episode .pod-play:hover { border-color: var(--ink-strong); }
+.pod-episode-text { flex: 1 1 auto; min-width: 0; }
+.pod-older { margin: var(--s-4) 0 0; }
+
+.pod-episode .pod-episode-description {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
 
 .pod-progress,
 .pod-episodes {
-    max-width: 48rem;
+    max-width: 52rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -653,7 +863,6 @@
 .q-earlier { opacity: 0.7; }
 
 /* Station and episode buttons, and the one playing. */
-.radio-play.is-playing,
 .pod-play.is-playing { color: var(--accent); border-color: var(--accent); }
 [data-play].is-failed { border-color: var(--muted); color: var(--muted); }
 

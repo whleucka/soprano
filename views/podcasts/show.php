@@ -19,7 +19,15 @@
     </div>
 </header>
 <?php if ($show['description'] !== ''): ?>
-<p class="pod-description"><?= $this->e($show['description']) ?></p>
+<?php /* A long one shows three lines, and the rest on asking: a <details>
+   opens it without a script. A short one is just said. */ ?>
+<?php if (mb_strlen($show['description']) > 240): ?>
+<details class="pod-about">
+    <summary><span class="pod-about-text"><?= $this->e($show['description']) ?></span><span class="pod-about-more" aria-hidden="true">More</span></summary>
+</details>
+<?php else: ?>
+<p class="pod-about"><?= $this->e($show['description']) ?></p>
+<?php endif ?>
 <?php endif ?>
 <?php if ($problem !== null): ?>
 <div class="alert alert-secondary" role="status"><?= $this->e($problem) ?></div>
@@ -30,8 +38,9 @@
     <h2 class="lib-h2" id="episodes">Episodes</h2>
     <ol class="pod-episodes">
         <?php foreach ($episodes as $episode): ?>
-        <li>
-            <button class="btn btn-sm btn-outline-secondary pod-play" type="button" data-play="/player/play/episode/<?= $this->e($episode['id']) ?>" data-track="<?= $this->e($episode['id']) ?>" title="<?= $episode['progress'] !== null ? 'Resume' : 'Play' ?>"><i class="bi bi-play-fill" aria-hidden="true"></i><span class="visually-hidden"><?= $episode['progress'] !== null ? 'Resume' : 'Play' ?> <?= $this->e($episode['title']) ?></span></button>
+        <li class="pod-episode">
+            <button class="pod-play" type="button" data-play="/player/play/episode/<?= $this->e($episode['id']) ?>" data-track="<?= $this->e($episode['id']) ?>" title="<?= $episode['progress'] !== null ? 'Resume' : 'Play' ?>"><i class="bi bi-play-fill" aria-hidden="true"></i><span class="visually-hidden"><?= $episode['progress'] !== null ? 'Resume' : 'Play' ?> <?= $this->e($episode['title']) ?></span></button>
+            <div class="pod-episode-text">
             <span class="pod-episode-title"><?= $this->e($episode['title']) ?></span>
             <span class="lib-card-meta">
                 <?= $this->e($episode['published'] ?? '') ?><?php if ($episode['length_sec'] !== null): ?> · <?= intdiv($episode['length_sec'], 60) ?> min<?php endif ?>
@@ -43,11 +52,12 @@
             <?php if ($episode['description'] !== ''): ?>
             <p class="pod-episode-description"><?= $this->e(mb_strimwidth($episode['description'], 0, 280, '…')) ?></p>
             <?php endif ?>
+            </div>
         </li>
         <?php endforeach ?>
     </ol>
     <?php if ($next !== null): ?>
-    <p><a class="btn btn-outline-secondary" href="/podcasts/<?= $this->e($show['hash']) ?>?next=<?= $next ?>">Older episodes</a></p>
+    <p class="pod-older"><a class="btn btn-outline-secondary" href="/podcasts/<?= $this->e($show['hash']) ?>?next=<?= $next ?>">Older episodes</a></p>
     <?php endif ?>
 </section>
 <?php elseif ($problem === null): ?>

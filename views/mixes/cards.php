@@ -3,7 +3,11 @@
 <?php /* A grid of cards that each lead to a mix: a station, a made-for-you
    mix, an artist's radio, a radio station. An icon stands in for a missing
    cover. */ ?>
-<ul class="lib-grid">
+<?php /** @var bool $row one row that scrolls sideways, as on home, rather than a grid */ ?>
+<?php $row ??= false ?>
+<?php /** @var bool $round round covers, for people (an artist's radio) */ ?>
+<?php $round ??= false ?>
+<ul class="<?= $row ? 'lib-row' : 'lib-grid' ?><?= $round ? ' lib-round' : '' ?>">
     <?php foreach ($cards as $card): ?>
     <li>
         <a class="lib-card" href="<?= $this->e($card['href']) ?>">

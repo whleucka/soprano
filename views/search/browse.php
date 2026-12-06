@@ -15,9 +15,13 @@
     <ul class="browse-tiles">
         <?php foreach ($list as $tile): ?>
         <?php $href = isset($tile['genre']) ? '/search/genre?' . http_build_query(['genre' => $tile['genre']]) : "/search/decade?decade={$tile['decade']}" ?>
+        <?php $name = isset($tile['genre']) ? $tile['genre'] : "{$tile['decade']}s" ?>
+        <?php /* Echo's coloured tiles. A genre keeps its colour from visit to
+           visit, so the hue is drawn from its name; the CSP allows no inline
+           style, so it is one of twelve classes the player theme colours. */ ?>
         <li>
-            <a class="browse-tile" href="<?= $this->e($href) ?>">
-                <span class="browse-tile-name"><?= $this->e(isset($tile['genre']) ? $tile['genre'] : "{$tile['decade']}s") ?></span>
+            <a class="browse-tile tile-hue-<?= crc32($name) % 12 ?>" href="<?= $this->e($href) ?>">
+                <span class="browse-tile-name"><?= $this->e($name) ?></span>
                 <span class="browse-tile-count"><?= $this->e($tile['albums']) ?> <?= $tile['albums'] === 1 ? 'album' : 'albums' ?></span>
             </a>
         </li>
