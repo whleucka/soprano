@@ -225,6 +225,8 @@
 }
 
 .lib-cover-sm.lib-cover-none { font-size: 2rem; }
+.lib-cover-md { flex: none; width: 96px; }
+.lib-cover-md.lib-cover-none { font-size: 2rem; }
 
 .lib-kind {
     margin: 0;
@@ -386,10 +388,10 @@
 
 /* The cover, with a play mark over it on hover. */
 .lib-track-play.lib-track-thumb { flex: 0 0 44px; }
-.lib-track-cover { display: block; width: 44px; height: 44px; border-radius: var(--r-1); object-fit: cover; }
-.lib-track-cover-none { display: grid; place-items: center; background: var(--line); color: var(--muted); }
+.lib-cover-thumb { width: 44px; border-radius: var(--r-1); }
+.lib-cover-thumb.lib-cover-none { border: 0; background: var(--line); font-size: 1rem; }
 .lib-track-play.lib-track-thumb .bi-play-fill { place-self: center; font-size: 1.5rem; }
-.lib-track-thumb:hover .lib-track-cover { opacity: 0.4; }
+.lib-track-thumb:hover .lib-cover { opacity: 0.4; }
 
 /* A track's play count, Echo's way: the mark and the number. */
 .lib-track-plays .bi { color: var(--accent); }
@@ -546,9 +548,40 @@
 .is-playing .lib-now-mark { display: grid; }
 /* A station's heart has the left corner. */
 .radio-play .lib-now-mark { left: auto; right: var(--s-2); }
-.is-playing:hover .lib-tcard-mark,
-.is-playing:hover .radio-play-mark,
-.is-playing:hover .pod-resume-mark { opacity: 0; }
+/* "Play this", over a card's cover on hover: the track, station, episode
+   and mix cards alike. Whatever holds it is .lib-playable. Over the cover's
+   foot on the left by default; .is-right and .is-top move it out of the way
+   of what else is there. A mix's mark is its own button, so it shows on
+   focus too. */
+.lib-play-mark {
+    position: absolute;
+    left: var(--s-2);
+    bottom: 2.6rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-strong);
+    font-size: 2rem;
+    line-height: 1;
+    /* A halo of the page's own colour, so the mark reads on a pale cover in
+       a dark theme and a dark cover in a light one. */
+    filter: drop-shadow(0 0 0.35rem var(--paper));
+    opacity: 0;
+    transition: opacity 120ms var(--ease);
+}
+
+.lib-play-mark.is-right { left: auto; right: var(--s-2); }
+.lib-play-mark.is-top { top: var(--s-2); bottom: auto; }
+
+.lib-playable:hover .lib-play-mark,
+.lib-playable:focus-visible .lib-play-mark,
+.lib-play-mark:focus-visible { opacity: 1; }
+
+/* The speaker says what plays; the mark would sit on it. */
+.is-playing:hover .lib-play-mark { opacity: 0; }
+
+/* A mix's own button is what plays, so it says so itself. */
+.lib-play-mark.is-playing { opacity: 1; color: var(--accent); }
 
 /* A track as a card: the cover plays it, with who played it last (or how
    often) in its corner. */
@@ -575,19 +608,6 @@
     font-size: var(--t-micro);
     font-weight: 600;
 }
-
-.lib-tcard-mark {
-    position: absolute;
-    left: var(--s-2);
-    bottom: 2.6rem;
-    font-size: 2rem;
-    color: var(--ink-strong);
-    opacity: 0;
-    transition: opacity 120ms var(--ease);
-}
-
-.lib-tcard-play:hover .lib-tcard-mark,
-.lib-tcard-play:focus-visible .lib-tcard-mark { opacity: 1; }
 
 .lib-tcard-play.is-playing .lib-card-title { color: var(--accent); }
 
@@ -717,18 +737,6 @@
 .radio-play .lib-card-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .radio-grid .lib-card-meta { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
-.radio-play-mark {
-    position: absolute;
-    right: var(--s-2);
-    bottom: 2.4rem;
-    font-size: 2rem;
-    color: var(--ink-strong);
-    opacity: 0;
-    transition: opacity 120ms var(--ease);
-}
-
-.radio-play:hover .radio-play-mark,
-.radio-play:focus-visible .radio-play-mark { opacity: 1; }
 .radio-play.is-playing .lib-card-title { color: var(--accent); }
 
 /* A logo is shown whole: cropping it to fill the square cuts its name. */
@@ -854,18 +862,6 @@
 
 .pod-resume.is-playing .pod-resume-title { color: var(--accent); }
 
-.pod-resume-mark {
-    position: absolute;
-    left: var(--s-2);
-    top: var(--s-2);
-    font-size: 2rem;
-    color: var(--ink-strong);
-    opacity: 0;
-    transition: opacity 120ms var(--ease);
-}
-
-.pod-resume:hover .pod-resume-mark,
-.pod-resume:focus-visible .pod-resume-mark { opacity: 1; }
 
 /* How far along, along the cover's foot. */
 .pod-resume-art { position: relative; display: block; }
@@ -951,11 +947,11 @@
 
 .lib-track-play > * { grid-area: 1 / 1; }
 .lib-track-play .lib-track-n { flex: none; }
-.lib-track-play .bi { visibility: hidden; text-align: right; color: var(--ink-strong); }
+.lib-track-play > .bi { visibility: hidden; text-align: right; color: var(--ink-strong); }
 .lib-track-play:hover .lib-track-n,
 .lib-track-play:focus-visible .lib-track-n { visibility: hidden; }
-.lib-track-play:hover .bi,
-.lib-track-play:focus-visible .bi { visibility: visible; }
+.lib-track-play:hover > .bi,
+.lib-track-play:focus-visible > .bi { visibility: visible; }
 .lib-track-play.is-playing .lib-track-n { color: var(--accent, var(--bs-primary)); font-weight: 600; }
 
 .lib-play-all { margin-bottom: var(--s-2); }
@@ -974,17 +970,3 @@
 [data-play].is-failed { border-color: var(--muted); color: var(--muted); }
 
 .lib-grid > li { position: relative; }
-.lib-card-play {
-    position: absolute;
-    top: var(--s-2);
-    left: var(--s-2);
-    display: grid;
-    place-items: center;
-    width: 2.2rem;
-    height: 2.2rem;
-    padding: 0;
-    border-radius: 50%;
-    font-size: 1.1rem;
-}
-
-.lib-card-play .bi { line-height: 1; }

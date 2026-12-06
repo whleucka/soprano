@@ -7,7 +7,7 @@
 <?php $here = "/stations/{$slug}" ?>
 
 <header class="lib-head">
-    <div class="lib-cover lib-cover-lg lib-cover-none" aria-hidden="true"><i class="bi <?= $this->e($station['icon']) ?>"></i></div>
+    <?= $this->partial('partials/library/cover', ['key' => null, 'size' => 'lg', 'icon' => $station['icon']]) ?>
     <div class="lib-head-text">
         <p class="lib-kind">Station</p>
         <h1 class="lib-title"><?= $this->e($station['name']) ?></h1>

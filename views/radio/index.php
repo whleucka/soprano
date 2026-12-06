@@ -17,9 +17,9 @@
         <?php foreach ($stations as $station): ?>
         <?php /* The liked group repeats a station, so only its own country's card carries the anchor. */ ?>
         <li<?= $heading !== 'Liked' ? ' id="station-' . $this->e($station['hash']) . '"' : '' ?>>
-            <button class="radio-play" type="button" data-play="/player/play/radio/<?= $this->e($station['hash']) ?>" data-track="<?= $this->e($station['hash']) ?>" title="Listen">
+            <button class="radio-play lib-playable" type="button" data-play="/player/play/radio/<?= $this->e($station['hash']) ?>" data-track="<?= $this->e($station['hash']) ?>" title="Listen">
                 <?= $this->partial('partials/library/cover', ['key' => $station['cover'], 'alt' => '', 'size' => 'sm', 'icon' => 'bi-broadcast-pin']) ?>
-                <i class="bi bi-play-circle-fill radio-play-mark" aria-hidden="true"></i>
+                <i class="bi bi-play-circle-fill lib-play-mark is-right" aria-hidden="true"></i>
                 <i class="bi bi-volume-up-fill lib-now-mark" aria-hidden="true"></i>
                 <span class="lib-card-title"><span class="visually-hidden">Listen to </span><?= $this->e($station['name']) ?></span>
             </button>

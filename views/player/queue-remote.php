@@ -13,11 +13,7 @@ $cover = is_string($item['cover'] ?? null) && $item['cover'] !== '' ? $item['cov
 ?>
 <div class="qp-now qp-remote">
     <a class="qp-now-art<?= $isRadio ? ' qp-now-logo' : '' ?>" href="<?= $this->e($home) ?>" tabindex="-1" aria-hidden="true">
-        <?php if ($cover !== null): ?>
-        <img src="<?= $this->e($cover) ?>" alt="" width="96" height="96">
-        <?php else: ?>
-        <span class="lib-track-cover-none"><i class="bi <?= $isRadio ? 'bi-broadcast' : 'bi-mic' ?>"></i></span>
-        <?php endif ?>
+        <?= $this->partial('partials/library/cover', ['src' => $cover, 'size' => 'md', 'icon' => $isRadio ? 'bi-broadcast' : 'bi-mic']) ?>
     </a>
     <div class="qp-now-text">
         <span class="qp-remote-kind"><?php if ($isRadio): ?><i class="bi bi-broadcast" aria-hidden="true"></i> Live radio<?php else: ?><i class="bi bi-mic" aria-hidden="true"></i> Podcast<?php endif ?></span>

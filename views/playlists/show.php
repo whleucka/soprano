@@ -14,7 +14,7 @@
 <?php $length = array_sum(array_map(static fn (array $t): int => $t['length_ms'] ?? 0, $tracks)) ?>
 
 <header class="lib-head">
-    <div class="lib-cover lib-cover-lg lib-cover-none" aria-hidden="true"><i class="bi bi-music-note-list"></i></div>
+    <?= $this->partial('partials/library/cover', ['key' => null, 'size' => 'lg', 'icon' => 'bi-music-note-list']) ?>
     <div class="lib-head-text">
         <p class="lib-kind"><a href="/playlists">Playlist</a><?php if ($playlist->isGenerated()): ?> · made for you<?php endif ?></p>
         <h1 class="lib-title"><?= $this->e($playlist->name) ?></h1>

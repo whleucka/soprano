@@ -7,10 +7,10 @@
 <ul class="lib-row">
     <?php foreach ($episodes as $episode): ?>
     <li>
-        <button class="pod-resume" type="button" data-play="/player/play/episode/<?= $this->e($episode['episode_id']) ?>" data-track="<?= $this->e($episode['episode_id']) ?>" title="Resume">
+        <button class="pod-resume lib-playable" type="button" data-play="/player/play/episode/<?= $this->e($episode['episode_id']) ?>" data-track="<?= $this->e($episode['episode_id']) ?>" title="Resume">
             <span class="pod-resume-art">
             <?= $this->partial('partials/library/cover', ['src' => $episode['art'], 'alt' => '', 'size' => 'sm', 'icon' => 'bi-mic']) ?>
-            <i class="bi bi-play-circle-fill pod-resume-mark" aria-hidden="true"></i>
+            <i class="bi bi-play-circle-fill lib-play-mark is-top" aria-hidden="true"></i>
             <i class="bi bi-volume-up-fill lib-now-mark" aria-hidden="true"></i>
             <?php if ($episode['progress'] !== null): ?>
             <progress class="pod-resume-bar" max="100" value="<?= $episode['progress']['percent'] ?>"><?= $episode['progress']['percent'] ?>%</progress>

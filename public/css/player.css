@@ -286,14 +286,7 @@ body:has(.ls) {
     background: linear-gradient(180deg, var(--player-raised), var(--player-panel));
 }
 
-.qp-now-art img,
-.qp-now-art .lib-track-cover-none {
-    display: grid;
-    width: 96px;
-    height: 96px;
-    border-radius: calc(var(--player-radius) / 1.5);
-    object-fit: cover;
-}
+.qp-now-art .lib-cover { border-radius: calc(var(--player-radius) / 1.5); }
 
 .qp-now-text { display: flex; flex-direction: column; min-width: 0; }
 
@@ -350,7 +343,7 @@ body:has(.ls) {
     text-transform: uppercase;
 }
 
-.qp-now-logo img { object-fit: contain; background: var(--player-raised); }
+.qp-now-logo .lib-cover { object-fit: contain; background: var(--player-raised); }
 .qp-remote-note { margin-top: var(--s-3); }
 
 /* On the queue page it is a card, not the panel's head. */

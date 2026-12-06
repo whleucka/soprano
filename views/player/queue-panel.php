@@ -18,14 +18,9 @@
 <?php elseif ($now === null): ?>
 <p class="qp-empty">Nothing is queued. Play something and it shows here.</p>
 <?php else: ?>
-<?php $art = $media->url($now['cover']) ?>
 <div class="qp-now">
     <a class="qp-now-art" href="/album/<?= $this->e($now['album_hash']) ?>" tabindex="-1" aria-hidden="true">
-        <?php if ($art !== null): ?>
-        <img src="<?= $this->e($art) ?>" alt="" width="96" height="96">
-        <?php else: ?>
-        <span class="lib-track-cover-none"><i class="bi bi-music-note"></i></span>
-        <?php endif ?>
+        <?= $this->partial('partials/library/cover', ['key' => $now['cover'], 'size' => 'md', 'icon' => 'bi-music-note']) ?>
     </a>
     <div class="qp-now-text">
         <a class="qp-now-title" href="/track/<?= $this->e($now['hash']) ?>"><?= $this->e($now['title']) ?></a>

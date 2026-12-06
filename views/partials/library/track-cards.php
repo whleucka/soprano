@@ -13,15 +13,10 @@
 <?php $playUrl = $tracks === [] ? null : '/player/play/list/' . $listings->remember($source, array_column($tracks, 'id')) ?>
 <ul class="lib-row">
     <?php foreach ($tracks as $i => $track): ?>
-    <?php $art = $media->url($track['cover']) ?>
     <li class="lib-tcard">
-        <button class="lib-tcard-play" type="button" data-play="<?= $this->e((string) $playUrl) ?>" data-index="<?= $i ?>" data-track="<?= $this->e($track['hash']) ?>">
-            <?php if ($art !== null): ?>
-            <img class="lib-cover lib-cover-sm" src="<?= $this->e($art) ?>" alt="" loading="lazy">
-            <?php else: ?>
-            <span class="lib-cover lib-cover-sm lib-cover-none" aria-hidden="true"><i class="bi bi-music-note"></i></span>
-            <?php endif ?>
-            <i class="bi bi-play-circle-fill lib-tcard-mark" aria-hidden="true"></i>
+        <button class="lib-tcard-play lib-playable" type="button" data-play="<?= $this->e((string) $playUrl) ?>" data-index="<?= $i ?>" data-track="<?= $this->e($track['hash']) ?>">
+            <?= $this->partial('partials/library/cover', ['key' => $track['cover'], 'size' => 'sm', 'icon' => 'bi-music-note']) ?>
+            <i class="bi bi-play-circle-fill lib-play-mark" aria-hidden="true"></i>
             <i class="bi bi-volume-up-fill lib-now-mark" aria-hidden="true"></i>
             <span class="lib-card-title"><span class="visually-hidden">Play </span><?= $this->e($track['title']) ?></span>
             <?php if (($who[$track['id']] ?? null) !== null): ?>

@@ -12,14 +12,14 @@
 <ul class="lib-grid lib-section">
     <li>
         <a class="lib-card" href="/playlists/<?= \App\Controllers\PlaylistController::LIKED ?>">
-            <div class="lib-cover lib-cover-sm lib-cover-none" aria-hidden="true"><i class="bi bi-heart-fill"></i></div>
+            <?= $this->partial('partials/library/cover', ['key' => null, 'size' => 'sm', 'icon' => 'bi-heart-fill']) ?>
             <span class="lib-card-title">Liked</span>
             <span class="lib-card-meta"><?= $liked ?> <?= $liked === 1 ? 'track' : 'tracks' ?></span>
         </a>
     </li>
     <li>
         <a class="lib-card" href="/playlists/<?= \App\Controllers\PlaylistController::RANDOM ?>">
-            <div class="lib-cover lib-cover-sm lib-cover-none" aria-hidden="true"><i class="bi bi-dice-6-fill"></i></div>
+            <?= $this->partial('partials/library/cover', ['key' => null, 'size' => 'sm', 'icon' => 'bi-dice-6-fill']) ?>
             <span class="lib-card-title">Random</span>
             <span class="lib-card-meta">The library, shuffled</span>
         </a>

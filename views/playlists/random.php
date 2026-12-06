@@ -6,7 +6,7 @@
 <?php $here = "/playlists/random?seed={$seed}" ?>
 
 <header class="lib-head">
-    <div class="lib-cover lib-cover-lg lib-cover-none" aria-hidden="true"><i class="bi bi-dice-6-fill"></i></div>
+    <?= $this->partial('partials/library/cover', ['key' => null, 'size' => 'lg', 'icon' => 'bi-dice-6-fill']) ?>
     <div class="lib-head-text">
         <p class="lib-kind"><a href="/playlists">Playlist</a></p>
         <h1 class="lib-title">Random</h1>

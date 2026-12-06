@@ -39,16 +39,13 @@
     <?php if ($discs && ($track['disc'] ?? 1) !== $disc): $disc = $track['disc'] ?? 1 ?>
     <li class="lib-disc">Disc <?= $this->e($disc) ?></li>
     <?php endif ?>
-    <?php $art = $numbered ? null : $media->url($track['cover']) ?>
     <li class="lib-track">
         <?= $this->partial('partials/library/heart', ['action' => "/track/{$track['hash']}/like", 'liked' => $track['liked'], 'label' => $track['title'], 'back' => $back, 'plain' => true, 'track' => $track['hash']]) ?>
         <button class="lib-track-play<?= $numbered ? '' : ' lib-track-thumb' ?>" type="button" data-play="<?= $this->e((string) $playUrl) ?>" data-index="<?= $i ?>" data-track="<?= $this->e($track['hash']) ?>" title="Play" tabindex="-1" aria-hidden="true">
             <?php if ($numbered): ?>
             <span class="lib-track-n"><?= $this->e($track['number'] ?? '') ?></span>
-            <?php elseif ($art !== null): ?>
-            <img class="lib-track-cover" src="<?= $this->e($art) ?>" alt="" width="44" height="44" loading="lazy">
             <?php else: ?>
-            <span class="lib-track-cover lib-track-cover-none"><i class="bi bi-music-note"></i></span>
+            <?= $this->partial('partials/library/cover', ['key' => $track['cover'], 'size' => 'thumb', 'icon' => 'bi-music-note']) ?>
             <?php endif ?>
             <i class="bi bi-play-fill"></i>
         </button>

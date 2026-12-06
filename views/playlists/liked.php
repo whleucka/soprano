@@ -4,7 +4,7 @@
 <?php $this->start('title') ?>Liked · Soprano<?php $this->stop() ?>
 
 <header class="lib-head">
-    <div class="lib-cover lib-cover-lg lib-cover-none" aria-hidden="true"><i class="bi bi-heart-fill"></i></div>
+    <?= $this->partial('partials/library/cover', ['key' => null, 'size' => 'lg', 'icon' => 'bi-heart-fill']) ?>
     <div class="lib-head-text">
         <p class="lib-kind"><a href="/playlists">Playlist</a></p>
         <h1 class="lib-title">Liked</h1>
