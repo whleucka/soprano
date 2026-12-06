@@ -283,15 +283,22 @@ as in P4.
 - **Old auth:** the skeleton's sign-in is the only one. Compared with Echo's:
   - Echo throttled sign-in to 10 a minute; the skeleton allows 5 in 10
     minutes per username and IP, and has two-factor and sign-in records.
-  - **Not carried over:** listeners signing themselves up. Echo had
-    `/register` (username of 3+ characters, password of 4+, behind
-    `CLIENT_REGISTER_ENABLED`); here an account is made with
-    `./hydra make:user` or in the admin.
-  - **Not carried over:** deleting your own account (`POST /profile/delete`).
-    The skeleton's admin refuses deleting the account you are signed in as.
-  - Both are for the owner to decide. Until then, the ledger says so.
+  - **Not carried over, decided 2026-12-06:** listeners signing themselves
+    up. Echo had `/register` (username of 3+ characters, password of 4+,
+    behind `CLIENT_REGISTER_ENABLED`). Accounts are made with
+    `./hydra make:user` or in the admin. Registration may come back as a
+    feature later.
+  - **Deleting your own account** came back (decided 2026-12-06) as a row
+    on Settings › Account, where Echo had `POST /profile/delete`.
+    - It needs your password, and the only admin cannot delete themselves.
+    - `App\Auth\AccountDeletion` deletes what is the account's. Plays stay
+      with no name on them, and so do the request log and the audit.
+    - It is written out rather than left to the foreign keys, so it is the
+      same on SQLite, and a test fails when a table with a `user_id` is not
+      in its lists.
 - **Tests:** `WrappedFlowTest` (5) and `WrappedTest` (6),
-  `PlayerSettingsFlowTest` (4), and `StatusFlowTest` (4).
+  `PlayerSettingsFlowTest` (4), `StatusFlowTest` (4), and
+  `AccountDeletionFlowTest` (4).
 - **Exit:** every Echo route has a row below, and every controller has an
   integration test.
 
@@ -384,13 +391,13 @@ The rows are filled in as each slice lands.
 | `GET /home/continue-listening` | A section of `/home` | P5e |
 | `GET /profile` | `GET /profile`: 301 to `/admin/settings/player` | P5f |
 | `POST /profile/settings` | `POST /admin/settings/player` | P5f |
-| `POST /profile/delete` | Not carried over; the owner decides (see P5f) | P5f |
+| `POST /profile/delete` | `POST /admin/settings/account` (`intent=delete`) | P5f |
 | `GET /wrapped` | `GET /wrapped` | P5f |
 | `GET /wrapped/{year}` | `GET /wrapped/{year}` | P5f |
 | `GET /api/v1/status` | `GET /api/v1/status` | P5f |
 | `GET /sign-in`, `POST /sign-in` | `GET /login`, `POST /login` (the skeleton's) | P5f |
 | `POST /sign-out` | `POST /logout` (the skeleton's) | P5f |
-| `GET /register`, `POST /register` | Not carried over; the owner decides (see P5f) | P5f |
+| `GET /register`, `POST /register` | Gone: accounts are made with `./hydra make:user` or in the admin; registration may return as a feature | P5f |
 | `GET /forgot-password`, `POST /forgot-password`, `GET /password-reset`, `POST /password-reset` | The skeleton's password reset | P5f |
 | `GET /admin`, `/admin/*`: modules, dashboard widgets, health, audit, sidebar, theme | The Hydra admin; the library's modules are P7 | P7 |
 | `GET /player`, `GET /player/*`: play, next, previous, progress, stream, client log | P4's player endpoints; the page and the rest are P6 | P6 |

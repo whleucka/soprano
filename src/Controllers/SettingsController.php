@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Admin\Avatar;
+use App\Auth\AccountDeletion;
 use App\Admin\Presenters\AccountPresenter;
 use App\Admin\Presenters\AppearancePresenter;
 use App\Admin\Presenters\RegionalPresenter;
@@ -29,6 +30,8 @@ use Hydra\Auth\Contracts\GuardInterface;
 use Hydra\Auth\Contracts\HasherInterface;
 use Hydra\Http\Exceptions\NotFoundException;
 use Hydra\Http\ParsedBody;
+use Hydra\Http\Responder;
+use Hydra\Session\Contracts\SessionInterface;
 use Hydra\Http\Status;
 use Hydra\Queue\Contracts\QueueInterface;
 use Hydra\Validation\Rules\Confirmed;
@@ -60,6 +63,8 @@ final class SettingsController
 
     private const AVATAR_FORM = 'avatar';
 
+    private const DELETE_FORM = 'delete';
+
     public function __construct(
         private readonly ModuleRegistry $registry,
         private readonly Chrome $chrome,
@@ -80,6 +85,9 @@ final class SettingsController
         private readonly LoggerInterface $logger,
         private readonly ApiTokenStoreInterface $apiTokens,
         private readonly Uploads $uploads,
+        private readonly AccountDeletion $deletion,
+        private readonly SessionInterface $session,
+        private readonly Responder $respond,
     ) {}
 
     public function saveAccount(Request $request): Response
@@ -96,6 +104,7 @@ final class SettingsController
         return match ($input->string('intent')) {
             self::EMAIL_FORM => $this->changeEmail($request, $user, $input),
             self::AVATAR_FORM => $this->changeAvatar($request, $user, $input),
+            self::DELETE_FORM => $this->deleteAccount($request, $user, $input),
             default => $this->changePassword($request, $user, $input),
         };
     }
@@ -242,6 +251,36 @@ final class SettingsController
         return $this->account($request, notice: Notice::success(
             "A link is on its way to {$data['email']}. Your address changes when you open it.",
         ));
+    }
+
+    /**
+     * The account's owner deleting it, as Echo's profile let them: the
+     * password again, and never the last admin, who would leave nobody to
+     * run the admin. The audit keeps that it happened; AccountDeletion says
+     * what goes and what stays.
+     */
+    private function deleteAccount(Request $request, User $user, ParsedBody $input): Response
+    {
+        $password = $input->string('current_password');
+
+        $errors = match (true) {
+            $password === '' || strlen($password) > self::MAX_PASSWORD => ['current_password' => 'Enter your password to delete your account.'],
+            $this->deletion->isLastAdmin($user->id) => ['current_password' => 'You are the only admin: make someone else an admin before deleting your account.'],
+            !$this->currentPassword->matches($user, $password) => ['current_password' => 'That is not your password: your account was not deleted.'],
+            default => [],
+        };
+
+        if ($errors !== []) {
+            return $this->account($request, $errors, self::DELETE_FORM, status: Status::UnprocessableEntity);
+        }
+
+        $this->record($user, 'account.deleted');
+        $this->deletion->delete($user->id);
+        $this->uploads->delete($user->avatar);
+        $this->guard->logout();
+        $this->session->flash('status', 'Your account has been deleted.');
+
+        return $this->respond->redirect('/login');
     }
 
     /**

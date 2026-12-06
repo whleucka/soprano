@@ -3,6 +3,7 @@
 <?php /** @var \App\ViewModels\ChangePasswordViewModel $vm */ ?>
 <?php /** @var \App\ViewModels\ChangeEmailViewModel $emailVm */ ?>
 <?php /** @var \App\ViewModels\AvatarViewModel $avatarVm */ ?>
+<?php /** @var \App\ViewModels\DeleteAccountViewModel $deleteVm */ ?>
 <?php $nonce = $this->e($this->cspNonce()) ?>
 <?= $this->partial('admin/settings/nav', ['current' => 'account']) ?>
 
@@ -143,6 +144,41 @@
 
             <div class="admin-form-actions">
                 <button class="btn btn-primary" type="submit">Change password</button>
+            </div>
+        </form>
+    </details>
+
+    <details class="settings-row" name="account"<?= $deleteVm->hasErrors() ? ' open' : '' ?>>
+        <summary>
+            <span class="settings-row-label">Delete account</span>
+            <span class="settings-row-value">Your likes, playlists and settings</span>
+            <span class="settings-row-action"><span class="when-closed">Delete</span><span class="when-open">Cancel</span></span>
+        </summary>
+
+        <?php /* A plain post, not htmx: a deleted account ends on the sign-in
+           page, not in a frame of a screen it can no longer see. */ ?>
+        <form id="delete-account-form" class="settings-row-form" method="post" action="/admin/settings/account">
+            <?= $this->csrf() ?>
+            <input type="hidden" name="intent" value="delete">
+
+            <?= $this->partial('admin/partials/errors', ['errors' => $deleteVm->formErrors()]) ?>
+
+            <p>This cannot be undone. Your likes, playlists, podcasts, radio favourites and settings are deleted, and you are signed out everywhere. Your plays stay in the library's counts, with no name on them.</p>
+            <input type="text" name="username" value="<?= $this->e($user->username) ?>" autocomplete="username" hidden>
+            <div class="mb-3">
+                <label class="form-label" for="delete_current_password">Your password</label>
+                <input type="password"
+                       id="delete_current_password"
+                       class="form-control<?= $deleteVm->hasError('current_password') ? ' is-invalid' : '' ?>"
+                       name="current_password"
+                       autocomplete="current-password">
+                <?php if ($deleteVm->hasError('current_password')): ?>
+                <span class="invalid-feedback d-block"><?= $this->e($deleteVm->error('current_password')) ?></span>
+                <?php endif ?>
+            </div>
+
+            <div class="admin-form-actions">
+                <button class="btn btn-danger" type="submit">Delete my account</button>
             </div>
         </form>
     </details>

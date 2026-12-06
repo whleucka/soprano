@@ -8,6 +8,7 @@ use App\Entities\User;
 use App\View\Avatars;
 use App\ViewModels\AvatarViewModel;
 use App\ViewModels\ChangeEmailViewModel;
+use App\ViewModels\DeleteAccountViewModel;
 use App\ViewModels\ChangePasswordViewModel;
 use Hydra\Admin\Contracts\PresenterInterface;
 use Hydra\Auth\Contracts\GuardInterface;
@@ -36,6 +37,7 @@ final class AccountPresenter implements PresenterInterface
             'user' => $user,
             'vm' => new ChangePasswordViewModel($form === 'password' ? $errors : []),
             'emailVm' => new ChangeEmailViewModel($form === 'email' ? $errors : []),
+            'deleteVm' => new DeleteAccountViewModel($form === 'delete' ? $errors : []),
             'avatarVm' => new AvatarViewModel($this->avatars->of($user), $form === 'avatar' ? $errors : []),
         ];
     }

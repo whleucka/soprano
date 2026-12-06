@@ -197,8 +197,8 @@ Order is chosen so the riskiest, most data-shaped work is proved first.
 - **Exit:** every old route has a new one (or a written reason it is gone);
   integration tests per controller.
 - **Exit met:** the ledger has a row for every Echo route, and `composer qa`
-  passes (1173 tests). Listener self-registration and self-deletion were not
-  carried over and wait on the owner's decision.
+  passes (1177 tests). Listeners can delete their own account. Self-sign-up
+  was not carried over: accounts are made with `make:user` for now.
 
 ### P6 — Frontend
 - Layout + persistent player, HTMX, design pass on Hydra themes (light/dark),
