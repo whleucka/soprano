@@ -50,7 +50,7 @@
 <?php if ($tracks === []): ?>
 <p class="lib-empty">No tracks yet. The <i class="bi bi-plus-lg" aria-hidden="true"></i><span class="visually-hidden">add</span> beside any track, album or artist puts them here.</p>
 <?php else: ?>
-<?= $this->partial('partials/library/tracks', ['tracks' => $tracks, 'back' => $base, 'showAlbum' => true, 'removeFrom' => $playlist->hash]) ?>
+<?= $this->partial('partials/library/tracks', ['tracks' => $tracks, 'back' => $base, 'showAlbum' => true, 'removeFrom' => $playlist->hash, 'source' => "playlist:{$playlist->hash}"]) ?>
 <?php endif ?>
 
 <?php if ($manage): ?>

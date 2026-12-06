@@ -118,6 +118,58 @@ for desktop and phone.
     on `#shell`.
   - `HtmxRedirectMiddleware` should pass boosted requests through.
 
+### P6b: Music player ✅ 2026-12-06
+
+- **One `<audio>` for the page's life**, in `#player` outside `#shell`,
+  driven by `public/js/player/player.js` (an ES module) from the `/player`
+  JSON. Nothing is rebuilt per track, so no state hangs on `window`
+  (`window.SopranoPlayer` is a read-only handle for debugging).
+- **`.js`, not `.mjs`:** nginx serves `.mjs` as `application/octet-stream`,
+  which a browser refuses as a module, and changing `docker/` needs asking.
+  Node reads the `.js` as ESM by its syntax.
+- **Decisions in `public/js/player/logic.js`**, tested by
+  `tests/js/player-logic.test.mjs` (13):
+  - `Advance`: the end-of-track move, retried at 4 s up to 3 times, a slow
+    answer waited for once before it is raced, recovered on `visible`,
+    `resume`, `pageshow`, `focus` and the 5 s watchdog with a fresh budget.
+    `Player::move` answers a retry naming the same play with the first
+    answer, so a retry cannot skip a track.
+  - `stallVerdict`: a playhead that neither moves nor buffers for 8 s is
+    loaded again from where it was, up to 3 times per stall.
+  - `levels`: a ReplayGain cut rides on the element's volume; only a boost
+    wires WebAudio, because an element routed through a suspended
+    AudioContext plays silent, which phones do on their own. (iOS ignores
+    `volume`, so a cut is lost there.)
+  - `LogBudget` and `logFields`: the diagnostics log, 300 lines a page and
+    bursts collapsed, in `ClientLog`'s field names, sent by `sendBeacon`
+    with `_token`.
+- **Play buttons:** every track list (`partials/library/tracks`) remembers
+  itself in the session (`App\Player\Listings`, the last 12, keyed by a
+  hash of the list) and each row's button posts to
+  `POST /player/play/list/{token}` with its `index`. One route covers an
+  album, an artist's top tracks, a playlist, Liked, a station, artist radio,
+  Random by seed, search, browse, the home rows and Wrapped's top tracks,
+  each with its own `source` (`album:{hash}`, `station:{slug}`, …). A token
+  this session was not shown is a 404, and the player reloads the page.
+- **The state's `now.track.liked`** is asked on every answer, so the bar's
+  heart follows a heart pressed on a page.
+- **Counting:** the outgoing play's position goes with every move; progress
+  is reported on pause, every 30 s, and by beacon on `pagehide`; the end of
+  the queue reports `ended`.
+- **On load** the bar shows the session's track, paused, with
+  `preload="metadata"`: a reload never starts music or fetches the stream.
+- **Checked in headless Chromium on dev:**
+  - A row's button played from that row, and the row was marked.
+  - Music kept playing across a boosted link, and back.
+  - A natural end moved on (`skipped 0`); next, previous and restart worked
+    (skips counted).
+  - The heart, pause, a volume kept in `localStorage`, Wrapped's buttons,
+    and the restore after a reload all worked.
+  - The diagnostics reached `soprano.log`, and the console was clean.
+- **Tests:** `PlayButtonsFlowTest` (5), and the Wrapped flow asserts its
+  buttons.
+- **Still to come:** radio stations and podcast episodes play in P6d.
+
 ### Play buttons
 
 P4 starts a queue from a track, an album or an artist. P6b adds the rest of

@@ -66,6 +66,32 @@
 </div>
 </div>
 </div>
-<?php /* The player, outside #view so no page swap replaces it. Filled by
-   P6b's player module; empty and hidden until something plays. */ ?>
-<div id="player" class="player-bar" hidden></div>
+<?php if ($user !== null): ?>
+<?php /* The player, outside #view so no page swap replaces it: one <audio>
+   for the life of the page, driven by public/js/player/player.js from the
+   JSON the /player routes answer. Hidden until something plays. The CSRF
+   token rides here because the module posts with fetch and sendBeacon. */ ?>
+<div id="player" class="player-bar" hidden data-csrf="<?= $this->e($this->csrfToken()) ?>">
+    <audio id="audio" preload="auto"></audio>
+    <div class="container-xl player-inner">
+        <a class="player-art" data-p="album" href="#" tabindex="-1" aria-hidden="true"><img data-p="cover" alt="" width="48" height="48" hidden></a>
+        <div class="player-meta">
+            <a class="player-title" data-p="title" href="#"></a>
+            <a class="player-artist" data-p="artist" href="#"></a>
+        </div>
+        <div class="player-controls">
+            <button class="btn btn-link player-btn" type="button" data-act="prev" title="Previous"><i class="bi bi-skip-start-fill" aria-hidden="true"></i><span class="visually-hidden">Previous</span></button>
+            <button class="btn btn-link player-btn player-toggle" type="button" data-act="toggle" title="Play"><i class="bi bi-play-circle-fill" aria-hidden="true"></i><span class="visually-hidden" data-p="toggle-label">Play</span></button>
+            <button class="btn btn-link player-btn" type="button" data-act="next" title="Next"><i class="bi bi-skip-end-fill" aria-hidden="true"></i><span class="visually-hidden">Next</span></button>
+        </div>
+        <div class="player-seek">
+            <span class="player-time" data-p="elapsed">0:00</span>
+            <input class="form-range" type="range" data-p="seek" min="0" max="1000" step="1" value="0" aria-label="Seek">
+            <span class="player-time" data-p="length">0:00</span>
+        </div>
+        <button class="btn btn-link player-btn" type="button" data-act="like" aria-pressed="false" title="Like"><i class="bi bi-heart" aria-hidden="true"></i><span class="visually-hidden">Like</span></button>
+        <input class="form-range player-volume" type="range" data-p="volume" min="0" max="100" step="1" value="100" aria-label="Volume">
+    </div>
+</div>
+<script nonce="<?= $this->e($this->cspNonce()) ?>" type="module" src="<?= $this->e($this->asset('/js/player/player.js')) ?>"></script>
+<?php endif ?>

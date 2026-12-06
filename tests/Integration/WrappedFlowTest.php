@@ -78,7 +78,9 @@ final class WrappedFlowTest extends TestCase
             ->assertSee('tracks hearted')
             ->assertSeeInOrder(['Top genres', 'Rock', 'Jazz'])
             ->assertSee('is not over yet')
-            ->assertSeeInOrder(['All time', '<dt>plays</dt><dd>7</dd>']);
+            ->assertSeeInOrder(['All time', '<dt>plays</dt><dd>7</dd>'])
+            // The top tracks play as a list, from the row pressed.
+            ->assertSeeInOrder(['Top tracks', 'data-play="/player/play/list/', 'data-index="0"', 'data-index="1"']);
         // 4 × 4 min + 5 min + 3 min + the skip's half minute: 24 minutes.
         $this->app->http()->get('/wrapped/2026')->assertSee('24 minutes');
         $this->app->http()->get('/wrapped/2025')->assertOk()->assertSee('1 plays')->assertDontSee('is not over yet');

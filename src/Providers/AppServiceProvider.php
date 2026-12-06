@@ -44,6 +44,7 @@ use App\Tasks\GenerateMixes;
 use App\Tasks\SyncLibrary;
 use App\Tasks\PruneSignIns;
 use App\View\{Avatars, Media, ThemeResolver, Themes, TimezoneResolver, Timezones, VerificationBanner};
+use App\Player\Listings;
 use Hydra\Admin\AdminServiceProvider;
 use Hydra\Admin\Contracts\TimezoneInterface;
 use Hydra\Admin\Events\AdminEvent;
@@ -517,6 +518,9 @@ final class AppServiceProvider extends ServiceProvider
                     'avatars' => $container->get(Avatars::class),
                     // Cover and picture URLs, and lengths, on the library pages.
                     'media' => $container->get(Media::class),
+                    // The track lists a page shows, kept so its play buttons
+                    // play that list (P6b). Reads the session only when used.
+                    'listings' => $container->get(Listings::class),
                 ],
                 // The layout links its stylesheets and scripts through
                 // asset(), so their names carry their content's hash and nginx

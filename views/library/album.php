@@ -32,5 +32,5 @@
 <?php if ($tracks === []): ?>
 <p class="lib-empty">This album has no tracks left in the library.</p>
 <?php else: ?>
-<?= $this->partial('partials/library/tracks', ['tracks' => $tracks, 'back' => $back, 'albumArtist' => $artist?->name, 'discs' => $discs > 1]) ?>
+<?= $this->partial('partials/library/tracks', ['tracks' => $tracks, 'back' => $back, 'albumArtist' => $artist?->name, 'discs' => $discs > 1, 'source' => "album:{$album->hash}"]) ?>
 <?php endif ?>

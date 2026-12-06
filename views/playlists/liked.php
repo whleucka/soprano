@@ -14,5 +14,5 @@
 <?php if ($tracks === []): ?>
 <p class="lib-empty">Nothing liked yet. A heart on any track, album or artist puts it here.</p>
 <?php else: ?>
-<?= $this->partial('partials/library/tracks', ['tracks' => $tracks, 'back' => '/playlists/liked', 'showAlbum' => true]) ?>
+<?= $this->partial('partials/library/tracks', ['tracks' => $tracks, 'back' => '/playlists/liked', 'showAlbum' => true, 'source' => 'liked']) ?>
 <?php endif ?>

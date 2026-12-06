@@ -2,6 +2,7 @@
 <?php /** @var array<string, mixed> $review from Listening\Wrapped::review() */ ?>
 <?php /** @var array<string, mixed> $allTime from Listening\Wrapped::allTime() */ ?>
 <?php /** @var list<int> $years */ ?>
+<?php /** @var \App\Player\Listings $listings */ ?>
 <?php /** @var bool $inProgress the year is not over */ ?>
 <?php $this->extends('layouts/app') ?>
 <?php $this->start('title') ?><?= $review['year'] ?> in review · Soprano<?php $this->stop() ?>
@@ -74,10 +75,12 @@
 <?php if ($review['top_tracks'] !== []): ?>
 <section class="lib-section" aria-labelledby="top-tracks">
     <h2 class="lib-h2" id="top-tracks">Top tracks</h2>
+    <?php $playUrl = '/player/play/list/' . $listings->remember('wrapped', array_column($review['top_tracks'], 'id')) ?>
+    <p class="lib-play-all"><button class="btn btn-primary btn-sm" type="button" data-play="<?= $this->e($playUrl) ?>" data-index="0"><i class="bi bi-play-fill" aria-hidden="true"></i> Play</button></p>
     <ol class="wr-bars">
-        <?php foreach ($review['top_tracks'] as $tr): ?>
+        <?php foreach ($review['top_tracks'] as $i => $tr): ?>
         <li>
-            <span class="wr-bar-label"><a href="/track/<?= $this->e($tr['hash']) ?>"><?= $this->e($tr['title']) ?></a> <span class="lib-card-meta"><?= $this->e($tr['artist']) ?></span></span>
+            <span class="wr-bar-label"><button class="btn btn-link btn-sm wr-play" type="button" data-play="<?= $this->e($playUrl) ?>" data-index="<?= $i ?>" data-track="<?= $this->e($tr['hash']) ?>" title="Play from here"><i class="bi bi-play-fill" aria-hidden="true"></i><span class="visually-hidden">Play <?= $this->e($tr['title']) ?></span></button> <a href="/track/<?= $this->e($tr['hash']) ?>"><?= $this->e($tr['title']) ?></a> <span class="lib-card-meta"><?= $this->e($tr['artist']) ?></span></span>
             <meter min="0" max="<?= $review['top_tracks'][0]['plays'] ?>" value="<?= $tr['plays'] ?>"></meter>
             <span class="wr-bar-count"><?= $n($tr['plays']) ?></span>
         </li>

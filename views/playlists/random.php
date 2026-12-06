@@ -17,5 +17,5 @@
 <?php if ($tracks === []): ?>
 <p class="lib-empty">The library is empty.</p>
 <?php else: ?>
-<?= $this->partial('partials/library/tracks', ['tracks' => $tracks, 'back' => $here, 'showAlbum' => true]) ?>
+<?= $this->partial('partials/library/tracks', ['tracks' => $tracks, 'back' => $here, 'showAlbum' => true, 'source' => 'random']) ?>
 <?php endif ?>

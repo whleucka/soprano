@@ -17,5 +17,5 @@
 <?php if ($tracks === []): ?>
 <p class="lib-empty">There is nothing by <?= $this->e($artist->name) ?> long enough to play.</p>
 <?php else: ?>
-<?= $this->partial('partials/library/tracks', ['tracks' => $tracks, 'back' => $here, 'showAlbum' => true]) ?>
+<?= $this->partial('partials/library/tracks', ['tracks' => $tracks, 'back' => $here, 'showAlbum' => true, 'source' => "radio:{$artist->hash}"]) ?>
 <?php endif ?>

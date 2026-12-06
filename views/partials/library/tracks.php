@@ -7,20 +7,35 @@
 <?php /** @var array<int, int> $plays track id => plays, for a most-played list */ ?>
 <?php /** @var string|null $removeFrom on a playlist's page: its hash, for each track's remove button */ ?>
 <?php /** @var array<int, ?string> $who track id => who played it last, for the household's listening */ ?>
+<?php /** @var \App\Player\Listings $listings */ ?>
+<?php /** @var string $source what plays from this list count as from (NowPlaying::SOURCE), e.g. "album:{hash}" */ ?>
 <?php $albumArtist ??= null ?>
 <?php $showAlbum ??= false ?>
 <?php $discs ??= false ?>
 <?php $plays ??= [] ?>
 <?php $who ??= [] ?>
 <?php $removeFrom ??= null ?>
+<?php $source ??= 'list' ?>
 <?php $disc = null ?>
+<?php /* The list is remembered as shown, so each play button plays this list
+   from its row (Player\Listings); the player module (public/js/player)
+   answers the buttons. */ ?>
+<?php $playUrl = $tracks === [] ? null : '/player/play/list/' . $listings->remember($source, array_column($tracks, 'id')) ?>
+<?php if ($playUrl !== null): ?>
+<p class="lib-play-all">
+    <button class="btn btn-primary btn-sm" type="button" data-play="<?= $this->e($playUrl) ?>" data-index="0"><i class="bi bi-play-fill" aria-hidden="true"></i> Play</button>
+</p>
+<?php endif ?>
 <ol class="lib-tracks">
     <?php foreach ($tracks as $i => $track): ?>
     <?php if ($discs && ($track['disc'] ?? 1) !== $disc): $disc = $track['disc'] ?? 1 ?>
     <li class="lib-disc">Disc <?= $this->e($disc) ?></li>
     <?php endif ?>
     <li class="lib-track">
-        <span class="lib-track-n"><?= $this->e($showAlbum || $plays !== [] ? $i + 1 : ($track['number'] ?? '')) ?></span>
+        <button class="lib-track-play" type="button" data-play="<?= $this->e((string) $playUrl) ?>" data-index="<?= $i ?>" data-track="<?= $this->e($track['hash']) ?>" title="Play from here">
+            <span class="lib-track-n"><?= $this->e($showAlbum || $plays !== [] ? $i + 1 : ($track['number'] ?? '')) ?></span>
+            <i class="bi bi-play-fill" aria-hidden="true"></i><span class="visually-hidden">Play <?= $this->e($track['title']) ?></span>
+        </button>
         <span class="lib-track-title">
             <a href="/track/<?= $this->e($track['hash']) ?>"><?= $this->e($track['title']) ?></a>
             <?php if ($albumArtist === null || $track['artist'] !== $albumArtist): ?>

@@ -9,4 +9,4 @@
 <p class="lib-kind"><a href="/search">Browse</a></p>
 <h1 class="lib-title"><?= $this->e($heading) ?></h1>
 <p class="lib-meta"><?= count($tracks) ?> <?= count($tracks) === 1 ? 'track' : 'tracks' ?><?= $capped ? ', the first ' . count($tracks) : '' ?></p>
-<?= $this->partial('partials/library/tracks', ['tracks' => $tracks, 'back' => $back, 'showAlbum' => true]) ?>
+<?= $this->partial('partials/library/tracks', ['tracks' => $tracks, 'back' => $back, 'showAlbum' => true, 'source' => 'browse']) ?>

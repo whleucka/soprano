@@ -34,7 +34,7 @@
 <?php if ($top !== []): ?>
 <section class="lib-section" aria-labelledby="top-tracks">
     <h2 class="lib-h2" id="top-tracks">Most played</h2>
-    <?= $this->partial('partials/library/tracks', ['tracks' => $top, 'back' => $back, 'albumArtist' => $artist->name, 'showAlbum' => true, 'plays' => $plays]) ?>
+    <?= $this->partial('partials/library/tracks', ['tracks' => $top, 'back' => $back, 'albumArtist' => $artist->name, 'showAlbum' => true, 'plays' => $plays, 'source' => "artist:{$artist->hash}"]) ?>
 </section>
 <?php endif ?>
 

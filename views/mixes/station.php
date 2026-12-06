@@ -18,5 +18,5 @@
 <?php if ($tracks === []): ?>
 <p class="lib-empty">Nothing to play here yet. Stations are built from the audio analysis, which works through the library a little each night<?= $slug === 'deep-cuts' ? '; Deep Cuts also needs some artists you have played or liked' : '' ?>.</p>
 <?php else: ?>
-<?= $this->partial('partials/library/tracks', ['tracks' => $tracks, 'back' => $here, 'showAlbum' => true]) ?>
+<?= $this->partial('partials/library/tracks', ['tracks' => $tracks, 'back' => $here, 'showAlbum' => true, 'source' => "station:{$slug}"]) ?>
 <?php endif ?>

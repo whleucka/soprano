@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Library\Identity;
 use App\Player\ClientLog;
 use App\Player\Outgoing;
+use App\Player\Listings;
 use App\Player\Player;
 use App\Repositories\AlbumRepository;
 use App\Repositories\ArtistRepository;
@@ -46,6 +47,7 @@ final class PlayerController extends Controller
         private readonly TrackPlayRepository $plays,
         private readonly PodcastProgressRepository $podcasts,
         private readonly ClientLog $clientLog,
+        private readonly Listings $listings,
         private readonly GuardInterface $guard,
     ) {
         parent::__construct($respond, $view);
@@ -103,6 +105,30 @@ final class PlayerController extends Controller
         );
 
         return $state === null ? throw new NotFoundException('There is no such artist, or they have no tracks.') : $this->respond->json($state);
+    }
+
+    /**
+     * A list a page showed (Listings), from the track at `index`: the play
+     * buttons on every track list.
+     */
+    #[Route('/play/list/{token}', methods: ['POST'])]
+    public function playListing(Request $request, string $token): Response
+    {
+        $listing = preg_match('/^[0-9a-f]{20}$/D', $token) === 1 ? $this->listings->find($token) : null;
+
+        if ($listing === null) {
+            throw new NotFoundException('That list is no longer here: load the page again.');
+        }
+
+        $state = $this->player->playList(
+            $this->userId(),
+            $listing['tracks'],
+            max(0, (int) self::field($request, 'index')),
+            $listing['source'],
+            self::outgoing($request),
+        );
+
+        return $state === null ? throw new NotFoundException('That list has no tracks.') : $this->respond->json($state);
     }
 
     /** `auto` marks a natural end of track, where the repeat mode decides. */

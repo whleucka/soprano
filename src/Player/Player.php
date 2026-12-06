@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Player;
 
+use App\Repositories\TrackLikeRepository;
 use App\Repositories\TrackPlayRepository;
 use App\Repositories\TrackRepository;
 use Psr\Log\LoggerInterface;
@@ -24,6 +25,7 @@ final class Player
         private readonly NowPlaying $nowPlaying,
         private readonly Playback $playback,
         private readonly LoggerInterface $log,
+        private readonly TrackLikeRepository $likes,
     ) {}
 
     /**
@@ -39,9 +41,17 @@ final class Player
         $next = $queue->peekNext();
         $nextTrack = $next === null ? null : $this->tracks->find($next);
         $stream = $nextTrack === null ? null : $this->playback->choose($nextTrack, $userId);
+        $now = $this->session->now();
+        $current = $queue->current();
+
+        // Asked on every answer, not kept with the rest of now playing: a
+        // heart pressed on a page would leave a kept one wrong.
+        if (is_array($now) && is_array($now['track'] ?? null)) {
+            $now['track']['liked'] = $current !== null && $this->likes->liked($userId, [$current]) !== [];
+        }
 
         return [
-            'now' => $this->session->now(),
+            'now' => $now,
             'queue' => [
                 'position' => $queue->index,
                 'count' => $queue->count(),

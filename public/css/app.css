@@ -559,3 +559,81 @@
     border-top: 1px solid var(--line);
     background: var(--surface, var(--bs-body-bg));
 }
+
+.player-inner {
+    display: flex;
+    gap: var(--s-3);
+    align-items: center;
+    padding-top: var(--s-2);
+    padding-bottom: var(--s-2);
+}
+
+.player-art img { display: block; border-radius: 4px; object-fit: cover; }
+
+.player-meta {
+    flex: 0 1 14rem;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.player-title,
+.player-artist {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.player-title { color: var(--ink-strong); }
+.player-artist { font-size: var(--t-small); color: var(--muted); }
+
+.player-controls { display: flex; align-items: center; }
+.player-btn { padding: var(--s-1); font-size: 1.25rem; color: var(--ink-strong); }
+.player-toggle { font-size: 2rem; line-height: 1; }
+
+.player-seek {
+    flex: 1 1 auto;
+    display: flex;
+    gap: var(--s-2);
+    align-items: center;
+}
+
+.player-time {
+    font-family: var(--font-mono);
+    font-size: var(--t-data);
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.player-volume { flex: 0 0 6rem; }
+
+@media (max-width: 767.98px) {
+    .player-inner { flex-wrap: wrap; }
+    .player-meta { flex: 1 1 0; }
+    .player-seek { order: 5; flex-basis: 100%; }
+    .player-volume { display: none; }
+}
+
+/* A track row's number turns into its play button on hover, and the row of
+   the track playing is marked on whatever page is in view. */
+.lib-track-play {
+    flex: 0 0 2rem;
+    display: grid;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+}
+
+.lib-track-play > * { grid-area: 1 / 1; }
+.lib-track-play .lib-track-n { flex: none; }
+.lib-track-play .bi { visibility: hidden; text-align: right; color: var(--ink-strong); }
+.lib-track-play:hover .lib-track-n,
+.lib-track-play:focus-visible .lib-track-n { visibility: hidden; }
+.lib-track-play:hover .bi,
+.lib-track-play:focus-visible .bi { visibility: visible; }
+.lib-track-play.is-playing .lib-track-n { color: var(--accent, var(--bs-primary)); font-weight: 600; }
+
+.lib-play-all { margin-bottom: var(--s-2); }
+.wr-play { padding: 0 var(--s-1); color: var(--muted); }
+.wr-play.is-playing { color: var(--accent, var(--bs-primary)); }

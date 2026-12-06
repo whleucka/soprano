@@ -329,12 +329,12 @@ final readonly class Wrapped
         ];
     }
 
-    /** @return list<array{hash: string, title: string, artist: string, artist_hash: string, cover: ?string, plays: int}> */
+    /** @return list<array{id: int, hash: string, title: string, artist: string, artist_hash: string, cover: ?string, plays: int}> */
     private function topTracks(int $userId, ?string $from, ?string $to, int $limit = 10): array
     {
         $w = self::window($userId, $from, $to);
         $rows = $this->db->select(
-            'SELECT t.hash, t.title, ar.name AS artist, ar.hash AS artist_hash, al.cover, COUNT(*) AS plays
+            'SELECT t.id, t.hash, t.title, ar.name AS artist, ar.hash AS artist_hash, al.cover, COUNT(*) AS plays
              FROM track_plays tp JOIN tracks t ON t.id = tp.track_id JOIN artists ar ON ar.id = t.artist_id JOIN albums al ON al.id = t.album_id
              WHERE ' . $w['where'] . ' AND ' . Mixes::NOT_SKIPPED . '
              GROUP BY t.id, t.hash, t.title, ar.name, ar.hash, al.cover
@@ -343,6 +343,7 @@ final readonly class Wrapped
         );
 
         return array_map(static fn (array $r): array => [
+            'id' => (int) $r['id'],
             'hash' => (string) $r['hash'],
             'title' => (string) $r['title'],
             'artist' => (string) $r['artist'],

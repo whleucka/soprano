@@ -4,5 +4,5 @@
 <?php if (isset($section['albums'])): ?>
 <?= $this->partial('partials/library/albums', ['albums' => $section['albums']]) ?>
 <?php else: ?>
-<?= $this->partial('partials/library/tracks', ['tracks' => $section['tracks'] ?? [], 'back' => $back, 'showAlbum' => true, 'plays' => $section['plays'] ?? [], 'who' => $section['who'] ?? []]) ?>
+<?= $this->partial('partials/library/tracks', ['tracks' => $section['tracks'] ?? [], 'back' => $back, 'showAlbum' => true, 'plays' => $section['plays'] ?? [], 'who' => $section['who'] ?? [], 'source' => 'home']) ?>
 <?php endif ?>
