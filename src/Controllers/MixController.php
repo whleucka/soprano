@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Auth\CurrentUser;
 use App\Library\Identity;
 use App\Mixes\ArtistRadio;
 use App\Mixes\Stations;
 use App\Repositories\ArtistRepository;
 use App\Repositories\TrackRepository;
 use Hydra\Auth\AuthenticateMiddleware;
-use Hydra\Auth\Contracts\GuardInterface;
 use Hydra\Http\Attributes\Route;
+use Hydra\Http\Attributes\RouteGroup;
 use Hydra\Http\Exceptions\NotFoundException;
 use Hydra\Http\Responder;
 use Hydra\View\Contracts\ViewInterface;
@@ -23,6 +24,7 @@ use Psr\Http\Message\ResponseInterface as Response;
  * In Echo neither had a page: a click dealt straight into the queue. Until
  * the player (P6), the page shows the deal; then it gains a play button.
  */
+#[RouteGroup(middleware: [AuthenticateMiddleware::class])]
 final class MixController extends Controller
 {
     public function __construct(
@@ -32,16 +34,16 @@ final class MixController extends Controller
         private readonly ArtistRadio $artistRadio,
         private readonly ArtistRepository $artists,
         private readonly TrackRepository $tracks,
-        private readonly GuardInterface $guard,
+        private readonly CurrentUser $currentUser,
     ) {
         parent::__construct($respond, $view);
     }
 
-    #[Route('/stations/{slug}', middleware: [AuthenticateMiddleware::class])]
+    #[Route('/stations/{slug}')]
     public function station(string $slug): Response
     {
         $station = Stations::STATIONS[$slug] ?? throw new NotFoundException('There is no such station.');
-        $user = (int) $this->guard->id();
+        $user = $this->currentUser->id();
 
         return $this->render('mixes/station', [
             'slug' => $slug,
@@ -50,7 +52,7 @@ final class MixController extends Controller
         ]);
     }
 
-    #[Route('/artist/{hash}/radio', middleware: [AuthenticateMiddleware::class])]
+    #[Route('/artist/{hash}/radio')]
     public function artist(string $hash): Response
     {
         $artist = Identity::isHash($hash) ? $this->artists->findByHash($hash) : null;
@@ -59,7 +61,7 @@ final class MixController extends Controller
             throw new NotFoundException('There is no such artist.');
         }
 
-        $user = (int) $this->guard->id();
+        $user = $this->currentUser->id();
 
         return $this->render('mixes/artist', [
             'artist' => $artist,

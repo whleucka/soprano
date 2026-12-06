@@ -13,6 +13,7 @@ use Hydra\Broadcast\StreamToken;
 use Hydra\Broadcast\Topic;
 use Hydra\Broadcast\TopicPolicy;
 use Hydra\Http\Attributes\Route;
+use Hydra\Http\Query;
 use Hydra\Http\Responder;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -38,9 +39,8 @@ final class StreamTokenController
         $user = $this->guard->user();
         assert($user instanceof User);
 
-        $asked = $request->getQueryParams()['topics'] ?? '';
         $topics = array_values(array_unique(array_filter(
-            array_map(trim(...), explode(',', is_string($asked) ? $asked : '')),
+            array_map(trim(...), explode(',', Query::fromRequest($request)->string('topics'))),
             static fn (string $topic): bool => $topic !== '',
         )));
 

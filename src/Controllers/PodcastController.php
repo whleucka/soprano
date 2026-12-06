@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Auth\CurrentUser;
 use App\Library\Identity;
 use App\Podcasts\Artwork;
 use App\Podcasts\Podcasts;
@@ -11,8 +12,8 @@ use App\Podcasts\Unavailable;
 use App\Repositories\PodcastProgressRepository;
 use App\Repositories\PodcastRepository;
 use Hydra\Auth\AuthenticateMiddleware;
-use Hydra\Auth\Contracts\GuardInterface;
 use Hydra\Http\Attributes\Route;
+use Hydra\Http\Attributes\RouteGroup;
 use Hydra\Http\Exceptions\NotFoundException;
 use Hydra\Http\ParsedBody;
 use Hydra\Http\Query;
@@ -32,6 +33,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
  * what is kept here (liked shows, progress) still shows. Playing an episode
  * is the player's, in P6.
  */
+#[RouteGroup(middleware: [AuthenticateMiddleware::class])]
 final class PodcastController extends Controller
 {
     public const MAX_QUERY = 200;
@@ -43,12 +45,12 @@ final class PodcastController extends Controller
         private readonly PodcastRepository $likes,
         private readonly PodcastProgressRepository $progress,
         private readonly Artwork $artwork,
-        private readonly GuardInterface $guard,
+        private readonly CurrentUser $currentUser,
     ) {
         parent::__construct($respond, $view);
     }
 
-    #[Route('/podcasts', middleware: [AuthenticateMiddleware::class])]
+    #[Route('/podcasts')]
     public function index(): Response
     {
         $genres = [];
@@ -67,12 +69,12 @@ final class PodcastController extends Controller
         return $this->render('podcasts/index', [
             'genres' => $genres,
             'problem' => $problem,
-            'liked' => $this->podcasts->liked($this->userId()),
-            'progress' => $this->podcasts->inProgress($this->userId()),
+            'liked' => $this->podcasts->liked($this->currentUser->id()),
+            'progress' => $this->podcasts->inProgress($this->currentUser->id()),
         ]);
     }
 
-    #[Route('/podcasts/search', middleware: [AuthenticateMiddleware::class])]
+    #[Route('/podcasts/search')]
     public function search(Request $request): Response
     {
         $query = Query::fromRequest($request);
@@ -84,7 +86,7 @@ final class PodcastController extends Controller
         }
 
         try {
-            $found = $this->podcasts->search($q, $offset, $this->userId());
+            $found = $this->podcasts->search($q, $offset, $this->currentUser->id());
         } catch (Unavailable $e) {
             return $this->unavailable($e, 'Podcast search');
         }
@@ -99,7 +101,7 @@ final class PodcastController extends Controller
         ]);
     }
 
-    #[Route('/podcasts/best', middleware: [AuthenticateMiddleware::class])]
+    #[Route('/podcasts/best')]
     public function best(Request $request): Response
     {
         $query = Query::fromRequest($request);
@@ -108,7 +110,7 @@ final class PodcastController extends Controller
         $page = max(1, (int) $query->int('page', 1));
 
         try {
-            $found = $this->podcasts->best($genre, $page, $this->userId());
+            $found = $this->podcasts->best($genre, $page, $this->currentUser->id());
         } catch (Unavailable $e) {
             return $this->unavailable($e, 'Best podcasts');
         }
@@ -124,7 +126,7 @@ final class PodcastController extends Controller
     }
 
     /** A picture for a podcast page, from ListenNotes by way of this site (Artwork). */
-    #[Route('/podcasts/art/{token}', middleware: [AuthenticateMiddleware::class])]
+    #[Route('/podcasts/art/{token}')]
     public function art(string $token): Response
     {
         $picture = strlen($token) <= 4096 ? $this->artwork->fetch($token) : null;
@@ -139,11 +141,11 @@ final class PodcastController extends Controller
     }
 
     /** Takes an episode out of Continue listening, from a page; the player has its own (P4). */
-    #[Route('/podcasts/progress/{episode}/dismiss', methods: ['POST'], middleware: [AuthenticateMiddleware::class])]
+    #[Route('/podcasts/progress/{episode}/dismiss', methods: ['POST'])]
     public function dismiss(Request $request, string $episode): Response
     {
         if (Identity::isHash($episode)) {
-            $this->progress->dismiss($this->userId(), $episode);
+            $this->progress->dismiss($this->currentUser->id(), $episode);
         }
 
         $back = ParsedBody::fromRequest($request)->string('back');
@@ -151,7 +153,7 @@ final class PodcastController extends Controller
         return $this->respond->redirect(LibraryController::isLocalPath($back) ? $back : '/podcasts');
     }
 
-    #[Route('/podcasts/{hash}', middleware: [AuthenticateMiddleware::class])]
+    #[Route('/podcasts/{hash}')]
     public function show(Request $request, string $hash): Response
     {
         if (!Identity::isHash($hash)) {
@@ -162,7 +164,7 @@ final class PodcastController extends Controller
         $next = $next !== null && $next > 0 ? $next : null;
 
         try {
-            $found = $this->podcasts->show($hash, $next, $this->userId());
+            $found = $this->podcasts->show($hash, $next, $this->currentUser->id());
         } catch (Unavailable $e) {
             // A liked show still has its snapshot: show that, without episodes.
             $kept = $this->likes->snapshot($hash);
@@ -171,7 +173,7 @@ final class PodcastController extends Controller
                 return $this->unavailable($e, 'Podcast');
             }
 
-            $found = ['show' => $kept + ['description' => '', 'liked' => isset($this->likes->likedAmong($this->userId(), [$hash])[$hash]), 'art' => $this->artwork->url($kept['image'])], 'episodes' => [], 'next' => null];
+            $found = ['show' => $kept + ['description' => '', 'liked' => isset($this->likes->likedAmong($this->currentUser->id(), [$hash])[$hash]), 'art' => $this->artwork->url($kept['image'])], 'episodes' => [], 'next' => null];
 
             return $this->render('podcasts/show', $found + ['problem' => $e->getMessage(), 'here' => "/podcasts/{$hash}"], Status::ServiceUnavailable);
         }
@@ -186,7 +188,7 @@ final class PodcastController extends Controller
         ]);
     }
 
-    #[Route('/podcasts/{hash}/like', methods: ['POST'], middleware: [AuthenticateMiddleware::class])]
+    #[Route('/podcasts/{hash}/like', methods: ['POST'])]
     public function like(Request $request, string $hash): Response
     {
         if (!Identity::isHash($hash)) {
@@ -194,7 +196,7 @@ final class PodcastController extends Controller
         }
 
         try {
-            $liked = $this->podcasts->toggleLike($hash, $this->userId());
+            $liked = $this->podcasts->toggleLike($hash, $this->currentUser->id());
         } catch (Unavailable $e) {
             return $this->unavailable($e, 'Podcast');
         }
@@ -211,8 +213,4 @@ final class PodcastController extends Controller
         return $this->render('podcasts/unavailable', ['title' => $title, 'problem' => $e->getMessage()], Status::ServiceUnavailable);
     }
 
-    private function userId(): int
-    {
-        return (int) $this->guard->id();
-    }
 }

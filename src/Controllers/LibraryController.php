@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Auth\CurrentUser;
 use App\Entities\Album;
 use App\Entities\Artist;
 use App\Entities\Track;
@@ -14,8 +15,8 @@ use App\Repositories\TrackLikeRepository;
 use App\Repositories\TrackLyricsRepository;
 use App\Repositories\TrackRepository;
 use Hydra\Auth\AuthenticateMiddleware;
-use Hydra\Auth\Contracts\GuardInterface;
 use Hydra\Http\Attributes\Route;
+use Hydra\Http\Attributes\RouteGroup;
 use Hydra\Http\Exceptions\NotFoundException;
 use Hydra\Http\Responder;
 use Hydra\View\Contracts\ViewInterface;
@@ -30,6 +31,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
  * swaps in place is P6's to decide. A heart is a POST: from a form it goes
  * back where it was clicked, and asked for JSON it answers with the state.
  */
+#[RouteGroup(middleware: [AuthenticateMiddleware::class])]
 final class LibraryController extends Controller
 {
     /** How many of an artist's tracks the "most played" list shows. */
@@ -43,16 +45,16 @@ final class LibraryController extends Controller
         private readonly TrackRepository $tracks,
         private readonly TrackLikeRepository $likes,
         private readonly TrackLyricsRepository $lyrics,
-        private readonly GuardInterface $guard,
+        private readonly CurrentUser $currentUser,
     ) {
         parent::__construct($respond, $view);
     }
 
-    #[Route('/album/{hash}', middleware: [AuthenticateMiddleware::class])]
+    #[Route('/album/{hash}')]
     public function album(string $hash): Response
     {
         $album = $this->albumOrFail($hash);
-        $tracks = $this->tracks->rows($this->tracks->idsOfAlbum((int) $album->id), $this->userId());
+        $tracks = $this->tracks->rows($this->tracks->idsOfAlbum((int) $album->id), $this->currentUser->id());
 
         return $this->render('library/album', [
             'album' => $album,
@@ -64,7 +66,7 @@ final class LibraryController extends Controller
         ]);
     }
 
-    #[Route('/artist/{hash}', middleware: [AuthenticateMiddleware::class])]
+    #[Route('/artist/{hash}')]
     public function artist(string $hash): Response
     {
         $artist = $this->artistOrFail($hash);
@@ -75,13 +77,13 @@ final class LibraryController extends Controller
             'artist' => $artist,
             'stats' => $this->artists->stats($id),
             'albums' => $this->albums->discography($id),
-            'top' => $this->tracks->rows(array_keys($top), $this->userId()),
+            'top' => $this->tracks->rows(array_keys($top), $this->currentUser->id()),
             'plays' => $top,
-            'liked' => $this->likes->allLiked($this->userId(), $this->tracks->idsPerformedBy($id)),
+            'liked' => $this->likes->allLiked($this->currentUser->id(), $this->tracks->idsPerformedBy($id)),
         ]);
     }
 
-    #[Route('/track/{hash}', middleware: [AuthenticateMiddleware::class])]
+    #[Route('/track/{hash}')]
     public function track(string $hash): Response
     {
         $track = $this->trackOrFail($hash);
@@ -91,33 +93,33 @@ final class LibraryController extends Controller
             'track' => $track,
             'card' => $this->tracks->card($id),
             'lyrics' => $this->lyrics->find($id),
-            'liked' => $this->likes->allLiked($this->userId(), [$id]),
+            'liked' => $this->likes->allLiked($this->currentUser->id(), [$id]),
         ]);
     }
 
-    #[Route('/album/{hash}/like', methods: ['POST'], middleware: [AuthenticateMiddleware::class])]
+    #[Route('/album/{hash}/like', methods: ['POST'])]
     public function likeAlbum(Request $request, string $hash): Response
     {
         $album = $this->albumOrFail($hash);
-        $liked = $this->likes->toggle($this->userId(), $this->tracks->idsOfAlbum((int) $album->id));
+        $liked = $this->likes->toggle($this->currentUser->id(), $this->tracks->idsOfAlbum((int) $album->id));
 
         return $this->answerLike($request, $liked, "/album/{$album->hash}");
     }
 
-    #[Route('/artist/{hash}/like', methods: ['POST'], middleware: [AuthenticateMiddleware::class])]
+    #[Route('/artist/{hash}/like', methods: ['POST'])]
     public function likeArtist(Request $request, string $hash): Response
     {
         $artist = $this->artistOrFail($hash);
-        $liked = $this->likes->toggle($this->userId(), $this->tracks->idsPerformedBy((int) $artist->id));
+        $liked = $this->likes->toggle($this->currentUser->id(), $this->tracks->idsPerformedBy((int) $artist->id));
 
         return $this->answerLike($request, $liked, "/artist/{$artist->hash}");
     }
 
-    #[Route('/track/{hash}/like', methods: ['POST'], middleware: [AuthenticateMiddleware::class])]
+    #[Route('/track/{hash}/like', methods: ['POST'])]
     public function likeTrack(Request $request, string $hash): Response
     {
         $track = $this->trackOrFail($hash);
-        $liked = $this->likes->toggle($this->userId(), [(int) $track->id]);
+        $liked = $this->likes->toggle($this->currentUser->id(), [(int) $track->id]);
 
         return $this->answerLike($request, $liked, "/track/{$track->hash}");
     }
@@ -150,8 +152,4 @@ final class LibraryController extends Controller
         return $track?->id === null ? throw new NotFoundException('There is no such track.') : $track;
     }
 
-    private function userId(): int
-    {
-        return (int) $this->guard->id();
-    }
 }

@@ -83,7 +83,7 @@ final class PlayerDiagnosticsFlowTest extends TestCase
         $this->assertCount(PlayerController::LOG_BATCH, $paused);
     }
 
-    public function test_podcast_progress_and_dismiss_through_the_routes(): void
+    public function test_podcast_progress_through_the_route_and_dismiss_from_the_page(): void
     {
         $episode = str_repeat('e', 32);
         $progress = $this->app->get(PodcastProgressRepository::class);
@@ -92,7 +92,9 @@ final class PlayerDiagnosticsFlowTest extends TestCase
         $this->app->http()->post('/player/podcast/progress', ['episode' => $episode, 'position' => '120000'])->assertStatus(204);
         $this->assertSame(120_000, $progress->inProgress($this->user)[0]['position_ms'] ?? null);
 
-        $this->app->http()->post('/player/podcast/dismiss', ['episode' => $episode])->assertStatus(204);
+        // The player has no dismiss of its own: Continue listening's cross is the page's.
+        $this->app->http()->post('/player/podcast/dismiss', ['episode' => $episode])->assertStatus(404);
+        $this->app->http()->post("/podcasts/progress/{$episode}/dismiss")->assertRedirect('/podcasts');
         $this->assertSame([], $progress->inProgress($this->user));
     }
 

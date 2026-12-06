@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Auth\CurrentUser;
 use App\Repositories\SearchRepository;
 use App\Repositories\TrackRepository;
 use Hydra\Auth\AuthenticateMiddleware;
-use Hydra\Auth\Contracts\GuardInterface;
 use Hydra\Http\Attributes\Route;
+use Hydra\Http\Query;
 use Hydra\Http\Attributes\RouteGroup;
 use Hydra\Http\Exceptions\NotFoundException;
 use Hydra\Http\Responder;
@@ -45,7 +46,7 @@ final class SearchController extends Controller
         ViewInterface $view,
         private readonly SearchRepository $search,
         private readonly TrackRepository $tracks,
-        private readonly GuardInterface $guard,
+        private readonly CurrentUser $currentUser,
     ) {
         parent::__construct($respond, $view);
     }
@@ -53,7 +54,7 @@ final class SearchController extends Controller
     #[Route('')]
     public function index(Request $request): Response
     {
-        $query = mb_substr(trim(self::param($request, 'q')), 0, self::MAX_QUERY);
+        $query = mb_substr(trim(Query::fromRequest($request)->string('q')), 0, self::MAX_QUERY);
 
         if ($query === '') {
             return $this->render('search/browse', [
@@ -67,14 +68,14 @@ final class SearchController extends Controller
             'query' => $query,
             'artists' => $this->search->artists($query, self::ARTISTS),
             'albums' => $this->search->albums($query, self::ALBUMS),
-            'tracks' => $this->tracks->rows($this->search->tracks($query, self::TRACKS), $this->userId()),
+            'tracks' => $this->tracks->rows($this->search->tracks($query, self::TRACKS), $this->currentUser->id()),
         ]);
     }
 
     #[Route('/genre')]
     public function genre(Request $request): Response
     {
-        $genre = trim(self::param($request, 'genre'));
+        $genre = trim(Query::fromRequest($request)->string('genre'));
         $ids = $genre === '' ? [] : $this->search->tracksInGenre($genre, self::BROWSE);
 
         if ($ids === []) {
@@ -87,7 +88,7 @@ final class SearchController extends Controller
     #[Route('/decade')]
     public function decade(Request $request): Response
     {
-        $decade = self::param($request, 'decade');
+        $decade = Query::fromRequest($request)->string('decade');
         $ids = preg_match('/^[12][0-9]{2}0$/D', $decade) === 1 ? $this->search->tracksInDecade((int) $decade, self::BROWSE) : [];
 
         if ($ids === []) {
@@ -104,20 +105,10 @@ final class SearchController extends Controller
             'query' => '',
             'heading' => $heading,
             'back' => $back,
-            'tracks' => $this->tracks->rows($ids, $this->userId()),
+            'tracks' => $this->tracks->rows($ids, $this->currentUser->id()),
             'capped' => count($ids) >= self::BROWSE,
         ]);
     }
 
-    private static function param(Request $request, string $name): string
-    {
-        $value = $request->getQueryParams()[$name] ?? '';
 
-        return is_string($value) ? $value : '';
-    }
-
-    private function userId(): int
-    {
-        return (int) $this->guard->id();
-    }
 }

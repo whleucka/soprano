@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Auth\CurrentUser;
 use App\Library\Identity;
 use App\Entities\Track;
 use App\Player\Playback;
 use App\Player\Stream;
 use App\Repositories\TrackRepository;
 use Hydra\Auth\AuthenticateMiddleware;
-use Hydra\Auth\Contracts\GuardInterface;
 use Hydra\Http\Attributes\Route;
+use Hydra\Http\Query;
+use Hydra\Http\Attributes\RouteGroup;
 use Hydra\Http\Exceptions\NotFoundException;
 use Hydra\Http\Responder;
 use Hydra\View\Contracts\ViewInterface;
@@ -25,6 +27,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
  * to fetch it, so the gain that came with that answer matches the bytes
  * that arrive. Without it, the stream chooses as Playback does.
  */
+#[RouteGroup(middleware: [AuthenticateMiddleware::class])]
 final class StreamController extends Controller
 {
     public function __construct(
@@ -32,12 +35,12 @@ final class StreamController extends Controller
         ViewInterface $view,
         private readonly TrackRepository $tracks,
         private readonly Playback $playback,
-        private readonly GuardInterface $guard,
+        private readonly CurrentUser $currentUser,
     ) {
         parent::__construct($respond, $view);
     }
 
-    #[Route('/player/stream/{hash}', middleware: [AuthenticateMiddleware::class])]
+    #[Route('/player/stream/{hash}')]
     public function stream(Request $request, string $hash): Response
     {
         $track = Identity::isHash($hash) ? $this->tracks->findByHash($hash) : null;
@@ -46,7 +49,7 @@ final class StreamController extends Controller
             throw new NotFoundException('There is no such track.');
         }
 
-        $variant = $request->getQueryParams()['v'] ?? null;
+        $variant = Query::fromRequest($request)->string('v');
         [$file, $type] = match ($variant) {
             Stream::SOURCE => [$this->playback->source($track), $track->mimeType],
             Stream::OPUS => [$this->playback->opus($track), 'audio/ogg'],
@@ -65,7 +68,7 @@ final class StreamController extends Controller
     /** @return array{0: ?string, 1: string} */
     private function chosen(Track $track): array
     {
-        $stream = $this->playback->choose($track, (int) $this->guard->id());
+        $stream = $this->playback->choose($track, $this->currentUser->id());
 
         return $stream === null ? [null, ''] : [$stream->file, $stream->contentType];
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Auth\CurrentUser;
 use App\Library\Identity;
 use App\Player\ClientLog;
 use App\Player\Outgoing;
@@ -19,8 +20,8 @@ use App\Repositories\TrackPlayRepository;
 use App\Repositories\TrackRepository;
 use App\View\Media;
 use Hydra\Auth\AuthenticateMiddleware;
-use Hydra\Auth\Contracts\GuardInterface;
 use Hydra\Http\Attributes\Route;
+use Hydra\Http\ParsedBody;
 use Hydra\Http\Attributes\RouteGroup;
 use Hydra\Http\Exceptions\NotFoundException;
 use Hydra\Http\Exceptions\ServiceUnavailableException;
@@ -59,7 +60,7 @@ final class PlayerController extends Controller
         private readonly RadioRepository $radio,
         private readonly Podcasts $podcastApi,
         private readonly Media $media,
-        private readonly GuardInterface $guard,
+        private readonly CurrentUser $currentUser,
     ) {
         parent::__construct($respond, $view);
     }
@@ -67,14 +68,14 @@ final class PlayerController extends Controller
     #[Route('')]
     public function state(): Response
     {
-        return $this->respond->json($this->player->state($this->userId()));
+        return $this->respond->json($this->player->state($this->currentUser->id()));
     }
 
     /** The queue, track by track, with the state. */
     #[Route('/queue')]
     public function queue(): Response
     {
-        return $this->respond->json([...$this->player->state($this->userId()), 'tracks' => $this->player->tracks($this->userId())]);
+        return $this->respond->json([...$this->player->state($this->currentUser->id()), 'tracks' => $this->player->tracks($this->currentUser->id())]);
     }
 
     /** One track from outside the queue. `source` says where it came from. */
@@ -83,7 +84,7 @@ final class PlayerController extends Controller
     {
         $track = $this->trackOrFail($hash);
 
-        return $this->respond->json($this->player->playOne($this->userId(), (int) $track->id, self::field($request, 'source'), self::outgoing($request)));
+        return $this->respond->json($this->player->playOne($this->currentUser->id(), (int) $track->id, self::source($request), self::outgoing($request)));
     }
 
     /** An album from the top, or from `index`. */
@@ -92,9 +93,9 @@ final class PlayerController extends Controller
     {
         $album = Identity::isHash($hash) ? $this->albums->findByHash($hash) : null;
         $state = $album?->id === null ? null : $this->player->playList(
-            $this->userId(),
+            $this->currentUser->id(),
             $this->tracks->idsOfAlbum($album->id),
-            (int) self::field($request, 'index'),
+            ParsedBody::fromRequest($request)->int('index', 0),
             'album',
             self::outgoing($request),
         );
@@ -108,7 +109,7 @@ final class PlayerController extends Controller
     {
         $artist = Identity::isHash($hash) ? $this->artists->findByHash($hash) : null;
         $state = $artist?->id === null ? null : $this->player->playList(
-            $this->userId(),
+            $this->currentUser->id(),
             $this->tracks->idsOfArtist($artist->id),
             0,
             'artist',
@@ -132,9 +133,9 @@ final class PlayerController extends Controller
         }
 
         $state = $this->player->playList(
-            $this->userId(),
+            $this->currentUser->id(),
             $listing['tracks'],
-            max(0, (int) self::field($request, 'index')),
+            max(0, ParsedBody::fromRequest($request)->int('index', 0)),
             $listing['source'],
             self::outgoing($request),
         );
@@ -146,13 +147,13 @@ final class PlayerController extends Controller
     #[Route('/play/radio/{hash}', methods: ['POST'])]
     public function playRadio(Request $request, string $hash): Response
     {
-        $station = Identity::isHash($hash) ? $this->radio->find($hash, $this->userId()) : null;
+        $station = Identity::isHash($hash) ? $this->radio->find($hash, $this->currentUser->id()) : null;
 
         if ($station === null) {
             throw new NotFoundException('There is no such station.');
         }
 
-        return $this->respond->json($this->player->playRemote($this->userId(), [
+        return $this->respond->json($this->player->playRemote($this->currentUser->id(), [
             'type' => 'radio',
             'station' => [
                 'hash' => $station['hash'],
@@ -168,7 +169,7 @@ final class PlayerController extends Controller
     #[Route('/play/episode/{id}', methods: ['POST'])]
     public function playEpisode(Request $request, string $id): Response
     {
-        return $this->episode($request, fn (): ?array => Identity::isHash($id) ? $this->podcastApi->listen($id, $this->userId()) : null);
+        return $this->episode($request, fn (): ?array => Identity::isHash($id) ? $this->podcastApi->listen($id, $this->currentUser->id()) : null);
     }
 
     /** Echo's "just listen": an episode picked at random. */
@@ -176,7 +177,7 @@ final class PlayerController extends Controller
     #[Route('/just-listen', methods: ['POST'])]
     public function justListen(Request $request): Response
     {
-        return $this->episode($request, fn (): ?array => $this->podcastApi->surprise($this->userId()));
+        return $this->episode($request, fn (): ?array => $this->podcastApi->surprise($this->currentUser->id()));
     }
 
     /**
@@ -200,7 +201,7 @@ final class PlayerController extends Controller
 
         $episode = $found['episode'];
 
-        return $this->respond->json($this->player->playRemote($this->userId(), [
+        return $this->respond->json($this->player->playRemote($this->currentUser->id(), [
             'type' => 'podcast',
             'episode' => [
                 'id' => $episode['id'],
@@ -217,56 +218,56 @@ final class PlayerController extends Controller
     #[Route('/next', methods: ['POST'])]
     public function next(Request $request): Response
     {
-        return $this->respond->json($this->player->move($this->userId(), true, self::flag($request, 'auto'), self::outgoing($request)));
+        return $this->respond->json($this->player->move($this->currentUser->id(), true, ParsedBody::fromRequest($request)->bool('auto', false), self::outgoing($request)));
     }
 
     #[Route('/prev', methods: ['POST'])]
     public function prev(Request $request): Response
     {
-        return $this->respond->json($this->player->move($this->userId(), false, false, self::outgoing($request)));
+        return $this->respond->json($this->player->move($this->currentUser->id(), false, false, self::outgoing($request)));
     }
 
     /** Plays the queue's track at `index`. */
     #[Route('/jump', methods: ['POST'])]
     public function jump(Request $request): Response
     {
-        return $this->respond->json($this->player->jump($this->userId(), (int) self::field($request, 'index'), self::outgoing($request)));
+        return $this->respond->json($this->player->jump($this->currentUser->id(), ParsedBody::fromRequest($request)->int('index', 0), self::outgoing($request)));
     }
 
     /** `track` at the end of the queue, or after the current one with `next`. */
     #[Route('/queue/add', methods: ['POST'])]
     public function add(Request $request): Response
     {
-        $track = $this->trackOrFail((string) self::field($request, 'track'));
+        $track = $this->trackOrFail(ParsedBody::fromRequest($request)->string('track'));
 
-        return $this->respond->json($this->player->add($this->userId(), (int) $track->id, self::flag($request, 'next')));
+        return $this->respond->json($this->player->add($this->currentUser->id(), (int) $track->id, ParsedBody::fromRequest($request)->bool('next', false)));
     }
 
     /** Everything but the track playing goes. */
     #[Route('/queue/clear', methods: ['POST'])]
     public function clear(): Response
     {
-        return $this->respond->json($this->player->clear($this->userId()));
+        return $this->respond->json($this->player->clear($this->currentUser->id()));
     }
 
     #[Route('/queue/remove', methods: ['POST'])]
     public function remove(Request $request): Response
     {
-        $track = $this->trackOrFail((string) self::field($request, 'track'));
+        $track = $this->trackOrFail(ParsedBody::fromRequest($request)->string('track'));
 
-        return $this->respond->json($this->player->remove($this->userId(), (int) $track->id));
+        return $this->respond->json($this->player->remove($this->currentUser->id(), (int) $track->id));
     }
 
     #[Route('/shuffle', methods: ['POST'])]
     public function shuffle(): Response
     {
-        return $this->respond->json($this->player->toggleShuffle($this->userId()));
+        return $this->respond->json($this->player->toggleShuffle($this->currentUser->id()));
     }
 
     #[Route('/repeat', methods: ['POST'])]
     public function repeat(): Response
     {
-        return $this->respond->json($this->player->cycleRepeat($this->userId()));
+        return $this->respond->json($this->player->cycleRepeat($this->currentUser->id()));
     }
 
     /**
@@ -276,13 +277,13 @@ final class PlayerController extends Controller
     #[Route('/plays/{id}/progress', methods: ['POST'])]
     public function progress(Request $request, string $id): Response
     {
-        $duration = self::field($request, 'duration');
+        $input = ParsedBody::fromRequest($request);
         $found = ctype_digit($id) && $this->plays->finish(
             (int) $id,
-            $this->userId(),
-            (int) self::field($request, 'position'),
-            $duration === null ? null : (int) $duration,
-            self::flag($request, 'ended'),
+            $this->currentUser->id(),
+            $input->int('position', 0),
+            $input->int('duration'),
+            $input->bool('ended', false),
         );
 
         if (!$found) {
@@ -300,24 +301,11 @@ final class PlayerController extends Controller
     #[Route('/podcast/progress', methods: ['POST'])]
     public function podcastProgress(Request $request): Response
     {
-        $episode = (string) self::field($request, 'episode');
-        $duration = self::field($request, 'duration');
+        $input = ParsedBody::fromRequest($request);
+        $episode = $input->string('episode');
 
         if (Identity::isHash($episode)) {
-            $this->podcasts->save($this->userId(), $episode, (int) self::field($request, 'position'), $duration === null ? null : (int) $duration);
-        }
-
-        return $this->respond->noContent();
-    }
-
-    /** Takes an episode out of Continue listening. */
-    #[Route('/podcast/dismiss', methods: ['POST'])]
-    public function podcastDismiss(Request $request): Response
-    {
-        $episode = (string) self::field($request, 'episode');
-
-        if (Identity::isHash($episode)) {
-            $this->podcasts->dismiss($this->userId(), $episode);
+            $this->podcasts->save($this->currentUser->id(), $episode, $input->int('position', 0), $input->int('duration'));
         }
 
         return $this->respond->noContent();
@@ -337,14 +325,15 @@ final class PlayerController extends Controller
     #[Route('/log', methods: ['POST'])]
     public function log(Request $request): Response
     {
+        // One event is the whole form, which a field reader cannot hand over.
         $body = $request->getParsedBody();
         $body = is_array($body) ? $body : [];
-        $batch = is_string($body['batch'] ?? null) ? json_decode($body['batch'], true) : null;
+        $batch = json_decode(ParsedBody::fromRequest($request)->string('batch', 'null'), true);
         $events = is_array($batch) ? array_slice(array_values($batch), 0, self::LOG_BATCH) : [$body];
 
         foreach ($events as $fields) {
             if (is_array($fields)) {
-                $this->clientLog->record($this->userId(), $fields);
+                $this->clientLog->record($this->currentUser->id(), $fields);
             }
         }
 
@@ -358,34 +347,19 @@ final class PlayerController extends Controller
         return $track?->id === null ? throw new NotFoundException('There is no such track in the library.') : $track;
     }
 
-    private function userId(): int
-    {
-        return (int) $this->guard->id();
-    }
-
-
     private static function outgoing(Request $request): ?Outgoing
     {
-        $from = self::field($request, 'from');
-        $duration = self::field($request, 'duration');
+        $input = ParsedBody::fromRequest($request);
+        $from = $input->int('from');
 
-        return $from === null || !ctype_digit($from) ? null : new Outgoing(
-            (int) $from,
-            (int) self::field($request, 'position'),
-            $duration === null || !is_numeric($duration) ? null : (int) $duration,
-        );
+        return $from === null || $from < 1 ? null : new Outgoing($from, $input->int('position', 0), $input->int('duration'));
     }
 
-    private static function flag(Request $request, string $name): bool
+    /** What a play counts as from (NowPlaying::SOURCE), or null when the request names nothing. */
+    private static function source(Request $request): ?string
     {
-        return in_array(self::field($request, $name), ['1', 'true'], true);
-    }
+        $input = ParsedBody::fromRequest($request);
 
-    private static function field(Request $request, string $name): ?string
-    {
-        $body = $request->getParsedBody();
-        $value = is_array($body) ? ($body[$name] ?? null) : null;
-
-        return is_scalar($value) ? (is_bool($value) ? ($value ? '1' : '0') : (string) $value) : null;
+        return $input->has('source') ? $input->string('source') : null;
     }
 }

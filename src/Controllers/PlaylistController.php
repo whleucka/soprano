@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Auth\CurrentUser;
 use App\Auth\Intended;
 use App\Config\AppConfig;
 use App\Authorization\EditPlaylistTracks;
@@ -17,7 +18,6 @@ use App\Repositories\ListeningRepository;
 use App\Repositories\PlaylistRepository;
 use App\Repositories\TrackRepository;
 use Hydra\Auth\AuthenticateMiddleware;
-use Hydra\Auth\Contracts\GuardInterface;
 use Hydra\Authorization\Contracts\GateInterface;
 use Hydra\Http\Attributes\Route;
 use Hydra\Http\Exceptions\NotFoundException;
@@ -65,7 +65,7 @@ final class PlaylistController extends Controller
         private readonly AlbumRepository $albums,
         private readonly ArtistRepository $artists,
         private readonly ListeningRepository $listening,
-        private readonly GuardInterface $guard,
+        private readonly CurrentUser $currentUser,
         private readonly GateInterface $gate,
         private readonly Validator $validator,
         private readonly Intended $intended,
@@ -96,7 +96,7 @@ final class PlaylistController extends Controller
                 : $this->renderPicker($input->string('src'), $input->string('ref'), $selection, $error, $name, Status::UnprocessableEntity);
         }
 
-        $playlist = $this->playlists->create($this->userId(), $name);
+        $playlist = $this->playlists->create($this->currentUser->id(), $name);
 
         if ($selection !== null) {
             $this->playlists->toggle($playlist->id, $selection['ids']);
@@ -113,9 +113,9 @@ final class PlaylistController extends Controller
     #[Route('/playlists/add', middleware: [AuthenticateMiddleware::class])]
     public function add(Request $request): Response
     {
-        $query = $request->getQueryParams();
-        $src = is_string($query['src'] ?? null) ? $query['src'] : '';
-        $ref = is_string($query['ref'] ?? null) ? $query['ref'] : '';
+        $query = Query::fromRequest($request);
+        $src = $query->string('src');
+        $ref = $query->string('ref');
         $selection = $this->selection($src, $ref) ?? throw new NotFoundException('There is nothing like that to add.');
 
         return $this->renderPicker($src, $ref, $selection);
@@ -136,7 +136,7 @@ final class PlaylistController extends Controller
 
         return $this->render('playlists/random', [
             'seed' => $seed,
-            'tracks' => $this->tracks->rows($this->random->deal($seed), $this->userId()),
+            'tracks' => $this->tracks->rows($this->random->deal($seed), $this->currentUser->id()),
         ]);
     }
 
@@ -145,7 +145,7 @@ final class PlaylistController extends Controller
     {
         if ($hash === self::LIKED) {
             return $this->render('playlists/liked', [
-                'tracks' => $this->tracks->rows($this->listening->recentlyLiked($this->userId(), self::LIKED_LIMIT), $this->userId()),
+                'tracks' => $this->tracks->rows($this->listening->recentlyLiked($this->currentUser->id(), self::LIKED_LIMIT), $this->currentUser->id()),
             ]);
         }
 
@@ -239,11 +239,11 @@ final class PlaylistController extends Controller
     {
         $playlist = $this->visibleOrFail($hash);
 
-        if ($playlist->userId === $this->userId()) {
+        if ($playlist->userId === $this->currentUser->id()) {
             throw new NotFoundException('You own this playlist; delete it instead.');
         }
 
-        $this->playlists->removeMember($playlist->id, $this->userId());
+        $this->playlists->removeMember($playlist->id, $this->currentUser->id());
 
         return $this->respond->redirect('/playlists');
     }
@@ -255,7 +255,7 @@ final class PlaylistController extends Controller
     #[Route('/invite/{token}')]
     public function invitation(string $token): Response
     {
-        if (!$this->guard->check()) {
+        if (!$this->currentUser->check()) {
             $this->intended->remember("/invite/{$token}");
 
             return $this->respond->redirect('/login');
@@ -269,7 +269,7 @@ final class PlaylistController extends Controller
 
         // Already in (the owner opening their own link, or a second click):
         // nothing to accept, so straight there.
-        if ($this->playlists->findVisible($playlist->hash, $this->userId()) !== null) {
+        if ($this->playlists->findVisible($playlist->hash, $this->currentUser->id()) !== null) {
             return $this->respond->redirect("/playlists/{$playlist->hash}");
         }
 
@@ -290,8 +290,8 @@ final class PlaylistController extends Controller
             return $this->render('playlists/invite', ['playlist' => null], Status::NotFound);
         }
 
-        if ($playlist->userId !== $this->userId()) {
-            $this->playlists->join($playlist->id, $this->userId());
+        if ($playlist->userId !== $this->currentUser->id()) {
+            $this->playlists->join($playlist->id, $this->currentUser->id());
         }
 
         return $this->respond->redirect("/playlists/{$playlist->hash}");
@@ -300,8 +300,8 @@ final class PlaylistController extends Controller
     private function renderIndex(?string $error = null, string $name = '', Status $status = Status::Ok): Response
     {
         return $this->render('playlists/index', [
-            'playlists' => $this->playlists->listFor($this->userId()),
-            'liked' => count($this->listening->recentlyLiked($this->userId(), self::LIKED_LIMIT)),
+            'playlists' => $this->playlists->listFor($this->currentUser->id()),
+            'liked' => count($this->listening->recentlyLiked($this->currentUser->id(), self::LIKED_LIMIT)),
             'error' => $error,
             'name' => $name,
         ], $status);
@@ -315,7 +315,7 @@ final class PlaylistController extends Controller
             'ref' => $ref,
             'label' => $selection['label'],
             'count' => count($selection['ids']),
-            'playlists' => $this->playlists->pickFor($this->userId(), $selection['ids']),
+            'playlists' => $this->playlists->pickFor($this->currentUser->id(), $selection['ids']),
             'error' => $error,
             'name' => $name,
         ], $status);
@@ -327,10 +327,10 @@ final class PlaylistController extends Controller
 
         return $this->render('playlists/show', [
             'playlist' => $playlist,
-            'owned' => $playlist->userId === $this->userId(),
+            'owned' => $playlist->userId === $this->currentUser->id(),
             'owner' => $this->playlists->ownerName($playlist),
             'manage' => $manage,
-            'tracks' => $this->tracks->rows($this->playlists->trackIds($playlist->id), $this->userId()),
+            'tracks' => $this->tracks->rows($this->playlists->trackIds($playlist->id), $this->currentUser->id()),
             'members' => $manage ? $this->playlists->members($playlist->id) : [],
             'invite' => $manage && $playlist->inviteToken !== null ? "{$this->app->url}/invite/{$playlist->inviteToken}" : null,
             'error' => $error,
@@ -374,7 +374,7 @@ final class PlaylistController extends Controller
 
     private function visibleOrFail(string $hash): Playlist
     {
-        $playlist = Identity::isHash($hash) ? $this->playlists->findVisible($hash, $this->userId()) : null;
+        $playlist = Identity::isHash($hash) ? $this->playlists->findVisible($hash, $this->currentUser->id()) : null;
 
         return $playlist ?? throw new NotFoundException('There is no such playlist.');
     }
@@ -407,8 +407,4 @@ final class PlaylistController extends Controller
         return $this->respond->redirect(LibraryController::isLocalPath($back) ? $back : $fallback);
     }
 
-    private function userId(): int
-    {
-        return (int) $this->guard->id();
-    }
 }

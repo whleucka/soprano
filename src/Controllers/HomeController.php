@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Auth\CurrentUser;
 use App\Mixes\ArtistRadio;
 use App\Mixes\AutoPlaylists;
 use App\Listening\Wrapped;
@@ -15,7 +16,6 @@ use App\Repositories\RadioRepository;
 use Hydra\Admin\Contracts\TimezoneInterface;
 use App\Repositories\TrackRepository;
 use Hydra\Auth\AuthenticateMiddleware;
-use Hydra\Auth\Contracts\GuardInterface;
 use Hydra\Http\Attributes\Route;
 use Hydra\Http\Exceptions\NotFoundException;
 use Hydra\Http\Responder;
@@ -68,7 +68,7 @@ final class HomeController extends Controller
         ViewInterface $view,
         private readonly ListeningRepository $listening,
         private readonly TrackRepository $tracks,
-        private readonly GuardInterface $guard,
+        private readonly CurrentUser $currentUser,
         private readonly ClockInterface $clock,
         private readonly SiteMeta $site,
         private readonly Stations $stations,
@@ -85,7 +85,7 @@ final class HomeController extends Controller
     #[Route('/')]
     public function index(): Response
     {
-        if ($this->guard->check()) {
+        if ($this->currentUser->check()) {
             return $this->respond->redirect(self::PATH);
         }
 
@@ -105,7 +105,7 @@ final class HomeController extends Controller
             $sections[$slug] = $this->section($slug, self::ON_HOME);
         }
 
-        $user = (int) $this->guard->id();
+        $user = $this->currentUser->id();
         $local = $this->clock->now()->setTimezone($this->timezone->zone());
         $hour = (int) $local->format('G');
 
@@ -172,7 +172,7 @@ final class HomeController extends Controller
      */
     private function section(string $slug, int $limit): array
     {
-        $user = (int) $this->guard->id();
+        $user = $this->currentUser->id();
         $now = $this->clock->now()->setTimezone(new \DateTimeZone('UTC'));
         $ago = static fn (string $modify): string => $now->modify($modify)->format('Y-m-d H:i:s');
 

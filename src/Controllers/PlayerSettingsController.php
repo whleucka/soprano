@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Auth\CurrentUser;
 use App\Admin\Presenters\PlayerSettingsPresenter;
 use App\Player\PlayerSession;
 use App\Player\PlayerSettings;
@@ -12,8 +13,8 @@ use Hydra\Admin\ModuleRegistry;
 use Hydra\Admin\Notice;
 use Hydra\Admin\Renderer;
 use Hydra\Auth\AuthenticateMiddleware;
-use Hydra\Auth\Contracts\GuardInterface;
 use Hydra\Http\Attributes\Route;
+use Hydra\Http\Attributes\RouteGroup;
 use Hydra\Http\Exceptions\NotFoundException;
 use Hydra\Http\ParsedBody;
 use Hydra\Http\Responder;
@@ -24,13 +25,14 @@ use Psr\Http\Message\ServerRequestInterface as Request;
  * The settings module's Player screen: Echo's profile switches. Echo's
  * /profile is now this screen, and its stats moved to Wrapped.
  */
+#[RouteGroup(middleware: [AuthenticateMiddleware::class])]
 final class PlayerSettingsController
 {
     public function __construct(
         private readonly ModuleRegistry $registry,
         private readonly Chrome $chrome,
         private readonly Renderer $renderer,
-        private readonly GuardInterface $guard,
+        private readonly CurrentUser $currentUser,
         private readonly PlayerSettings $settings,
         private readonly PlayerSession $session,
         private readonly PlayerSettingsPresenter $presenter,
@@ -38,7 +40,7 @@ final class PlayerSettingsController
     ) {}
 
     /** Echo's profile page: the player switches live in settings now. */
-    #[Route('/profile', middleware: [AuthenticateMiddleware::class])]
+    #[Route('/profile')]
     public function profile(): Response
     {
         return $this->respond->redirect('/admin/settings/player', 301);
@@ -46,7 +48,7 @@ final class PlayerSettingsController
 
     public function save(Request $request): Response
     {
-        $id = (int) ($this->guard->id() ?? throw new NotFoundException);
+        $id = $this->currentUser->id();
         $input = ParsedBody::fromRequest($request);
         $shuffle = $input->string('shuffle') === '1';
         $repeat = $input->string('repeat');

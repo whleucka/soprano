@@ -10,6 +10,7 @@ use App\Http\Middleware\RedirectAuthenticatedMiddleware;
 use App\ViewModels\TwoFactorViewModel;
 use Hydra\Auth\TwoFactorChallenge;
 use Hydra\Http\Attributes\Route;
+use Hydra\Http\Query;
 use Hydra\Http\Htmx;
 use Hydra\Http\ParsedBody;
 use Hydra\Http\Responder;
@@ -47,7 +48,7 @@ final class TwoFactorChallengeController extends Controller
         }
 
         return $this->render('auth/two-factor/index', [
-            'vm' => new TwoFactorViewModel(recovery: isset($request->getQueryParams()['recovery'])),
+            'vm' => new TwoFactorViewModel(recovery: Query::fromRequest($request)->has('recovery')),
         ]);
     }
 

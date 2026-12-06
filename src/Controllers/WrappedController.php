@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Auth\CurrentUser;
 use App\Listening\Wrapped;
 use Hydra\Admin\Contracts\TimezoneInterface;
 use Hydra\Auth\AuthenticateMiddleware;
-use Hydra\Auth\Contracts\GuardInterface;
 use Hydra\Http\Attributes\Route;
+use Hydra\Http\Attributes\RouteGroup;
 use Hydra\Http\Exceptions\NotFoundException;
 use Hydra\Http\Responder;
 use Hydra\View\Contracts\ViewInterface;
@@ -20,26 +21,27 @@ use Psr\Http\Message\ResponseInterface as Response;
  * season (Wrapped::isSeason). Its foot has the listener's all-time numbers,
  * which Echo kept on /profile.
  */
+#[RouteGroup(middleware: [AuthenticateMiddleware::class])]
 final class WrappedController extends Controller
 {
     public function __construct(
         Responder $respond,
         ViewInterface $view,
         private readonly Wrapped $wrapped,
-        private readonly GuardInterface $guard,
+        private readonly CurrentUser $currentUser,
         private readonly ClockInterface $clock,
         private readonly TimezoneInterface $timezone,
     ) {
         parent::__construct($respond, $view);
     }
 
-    #[Route('/wrapped', middleware: [AuthenticateMiddleware::class])]
+    #[Route('/wrapped')]
     public function index(): Response
     {
         return $this->year(Wrapped::seasonYear($this->now()));
     }
 
-    #[Route('/wrapped/{year}', middleware: [AuthenticateMiddleware::class])]
+    #[Route('/wrapped/{year}')]
     public function show(string $year): Response
     {
         $now = $this->now();
@@ -53,7 +55,7 @@ final class WrappedController extends Controller
 
     private function year(int $year): Response
     {
-        $user = (int) $this->guard->id();
+        $user = $this->currentUser->id();
         $zone = $this->timezone->zone();
         $now = $this->now();
 

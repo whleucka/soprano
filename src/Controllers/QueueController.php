@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Auth\CurrentUser;
 use App\Player\PlayerSession;
 use App\Repositories\TrackRepository;
 use Hydra\Auth\AuthenticateMiddleware;
-use Hydra\Auth\Contracts\GuardInterface;
 use Hydra\Http\Attributes\Route;
+use Hydra\Http\Attributes\RouteGroup;
 use Hydra\Http\Responder;
 use Hydra\View\Contracts\ViewInterface;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -19,6 +20,7 @@ use Psr\Http\Message\ResponseInterface as Response;
  * buttons are answered by the player module, which asks the page to draw
  * its list again after each change (soprano:queue).
  */
+#[RouteGroup(middleware: [AuthenticateMiddleware::class])]
 final class QueueController extends Controller
 {
     /** A random queue holds thousands; the page shows the next this many. */
@@ -32,12 +34,12 @@ final class QueueController extends Controller
         ViewInterface $view,
         private readonly PlayerSession $session,
         private readonly TrackRepository $tracks,
-        private readonly GuardInterface $guard,
+        private readonly CurrentUser $currentUser,
     ) {
         parent::__construct($respond, $view);
     }
 
-    #[Route('/queue', middleware: [AuthenticateMiddleware::class])]
+    #[Route('/queue')]
     public function index(): Response
     {
         return $this->render('player/queue', $this->lists());
@@ -48,7 +50,7 @@ final class QueueController extends Controller
      * (P6e): no layout, asked for when the panel opens and again after each
      * change while it is open.
      */
-    #[Route('/queue/panel', middleware: [AuthenticateMiddleware::class])]
+    #[Route('/queue/panel')]
     public function panel(): Response
     {
         return $this->render('player/queue-panel', $this->lists(), layout: false);
@@ -62,7 +64,7 @@ final class QueueController extends Controller
      */
     private function lists(): array
     {
-        $queue = $this->session->queue((int) $this->guard->id());
+        $queue = $this->session->queue($this->currentUser->id());
         $around = $queue->around();
         $upcoming = array_slice($around['upcoming'], 0, self::UPCOMING);
         $earlier = array_reverse(array_slice($around['earlier'], -self::EARLIER));
