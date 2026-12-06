@@ -2,7 +2,7 @@
 <?php /** @var \App\ViewModels\ForgotPasswordViewModel $vm */ ?>
 <?php $this->extends('layouts/base') ?>
 
-<?php $this->start('title') ?>Forgot password · Hydra<?php $this->stop() ?>
+<?php $this->start('title') ?>Forgot password · Soprano<?php $this->stop() ?>
 
 <div class="auth">
     <div class="auth-inner">

@@ -1,7 +1,7 @@
 <?php /** @var \App\View\Template $this */ ?>
 <?php $this->extends('layouts/base') ?>
 
-<?php $this->start('title') ?>Verify email · Hydra<?php $this->stop() ?>
+<?php $this->start('title') ?>Verify email · Soprano<?php $this->stop() ?>
 
 <div class="auth">
     <div class="auth-inner">

@@ -2,7 +2,7 @@
 <?php /** @var \App\ViewModels\ResetPasswordViewModel $vm */ ?>
 <?php $this->extends('layouts/base') ?>
 
-<?php $this->start('title') ?>Reset password · Hydra<?php $this->stop() ?>
+<?php $this->start('title') ?>Reset password · Soprano<?php $this->stop() ?>
 
 <div class="auth">
     <div class="auth-inner">

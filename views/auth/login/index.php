@@ -2,7 +2,7 @@
 <?php /** @var \App\ViewModels\LoginViewModel $vm */ ?>
 <?php $this->extends('layouts/base') ?>
 
-<?php $this->start('title') ?>Sign in · Hydra<?php $this->stop() ?>
+<?php $this->start('title') ?>Sign in · Soprano<?php $this->stop() ?>
 
 <div class="auth">
     <div class="auth-inner">

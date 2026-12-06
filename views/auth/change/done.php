@@ -2,7 +2,7 @@
 <?php /** @var string $email */ ?>
 <?php $this->extends('layouts/base') ?>
 
-<?php $this->start('title') ?>Email changed · Hydra<?php $this->stop() ?>
+<?php $this->start('title') ?>Email changed · Soprano<?php $this->stop() ?>
 
 <div class="auth">
     <div class="auth-inner">

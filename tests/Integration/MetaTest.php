@@ -43,7 +43,7 @@ final class MetaTest extends TestCase
     {
         $body = $this->app->http()->get('/login')->assertOk()->body();
 
-        $this->assertStringContainsString('<title>Sign in · Hydra</title>', $body);
+        $this->assertStringContainsString('<title>Sign in · Soprano</title>', $body);
         $this->assertStringContainsString('<meta name="robots" content="noindex">', $body);
         $this->assertStringNotContainsString('og:title', $body);
     }

@@ -2,7 +2,7 @@
 <?php /** @var \App\ViewModels\TwoFactorViewModel $vm */ ?>
 <?php $this->extends('layouts/base') ?>
 
-<?php $this->start('title') ?>Two-factor sign in · Hydra<?php $this->stop() ?>
+<?php $this->start('title') ?>Two-factor sign in · Soprano<?php $this->stop() ?>
 
 <div class="auth">
     <div class="auth-inner">
