@@ -213,11 +213,49 @@ Order is chosen so the riskiest, most data-shaped work is proved first.
 - **Exit:** feature parity with old admin minus what the skeleton replaced.
 
 ### P8 — Data import & cutover
-- One-shot, idempotent `soprano:import-echo` reading the old MariaDB: users
-  (+ clients merged, password hashes carried), playlists, members, likes,
-  plays, podcast progress, features, transcode cache reuse. Joined by hash.
-- Dry run → compare counts → parallel run on a subdomain → switch Caddy →
-  keep old stack + DB dump for rollback for 30 days.
+- **Brought forward (2026-12-06), before P7:** the old admin keeps working
+  until the switch.
+- `soprano:import-echo` (`src/Import/EchoImport.php`) reads a dump of Echo's
+  database loaded into its own schema (`echo_import`) on the same server.
+  Done, with its test:
+  - Each Echo client becomes a user, with its argon2i hash carried as it
+    was (NUL padding stripped; Hydra rehashes on the next sign-in). The
+    is_admin client is the owner and takes Echo's admin email, verified.
+    The admin user's own password is dropped. The other clients had no
+    email and get `<username>@soprano.invalid`, unverified.
+  - Player switches go to preferences. Echo's `dark` theme has no
+    counterpart, so it is left out.
+  - Tracks are joined **by path**: Echo hashed the absolute `/music/…`
+    path, this app the relative one. Artists and albums are joined by
+    hash, which both make the same way. The sync must have run first.
+  - Playlists keep their hashes (shared links), and mixes their slots.
+    Likes, plays, members, station likes (all 91 stations match by hash),
+    podcasts, likes and progress all come across.
+  - Features, lyrics (and "looked, none"), artist MusicBrainz ids and
+    images, and album covers fill only what the library lacks. Images come
+    with `--covers=<Echo's public/>`.
+  - `--dry-run` does it all in a transaction and rolls back. A second run
+    refuses; `--replace` deletes every account, their plays and the
+    nameless ones first, so it is the whole history again, never twice.
+  - Not carried: remember-me tokens (everyone signs in once), Echo's
+    request log and audit, and email jobs.
+- **Staging: `soprano-next.williamhleucka.com`, on elitedesk beside the
+  live stack.** Elitedesk serves through **Traefik** (Docker labels on the
+  `proxy` network; Let's Encrypt by Cloudflare DNS challenge), not Caddy.
+  - A DNS-only Cloudflare record points to 192.168.0.103, LAN-only by an
+    IP allow-list, and has a real certificate (the phone needs HTTPS).
+  - The labels go in an untracked `docker-compose.local.yml` rather than
+    in `docker-compose.prod.yml` (ask first: compose change).
+- Runbook:
+  1. Migrate and `soprano:sync` against the same `/music`.
+  2. `mariadb-dump --single-transaction` of the live database, loaded into
+     `echo_import`, with SELECT granted to the app's user.
+  3. `soprano:import-echo --dry-run`, checking that nothing important is
+     in the unmatched list.
+  4. Import with `--covers`, then the daily-driver week. Re-import with
+     `--replace` just before the switch.
+  5. Move the `soprano.williamhleucka.com` labels to the new stack and
+     stop the old one. Keep it, and the dump, for 30 days to roll back.
 - **Exit:** old Soprano stopped; this repo becomes `soprano`.
 
 ## 7. Framework gaps
@@ -268,8 +306,9 @@ Add to this table as gaps appear; link the hydra PR when one exists.
    revisited in P6.
 3. **Schema freedom:** how far to rework tables in P1 vs. keep shapes close
    to make P8 trivial?
-4. **Hosting:** same box as old Soprano during the parallel run? (RAM for two
-   MariaDB + Redis stacks, shared transcode cache.)
+4. ~~Hosting~~: decided 2026-12-06. **The same box (elitedesk), side by
+   side.** It has 11 GiB free; the new stack's limits come to about
+   3.7 GB. See P8 for staging.
 
 5. ~~Search~~ — decided 2026-12-05: **`LIKE` on normalised title, artist
    and album**, portable and tested on SQLite. FULLTEXT only if it proves
@@ -294,4 +333,4 @@ Add to this table as gaps appear; link the hydra PR when one exists.
 - [x] P5 Controllers
 - [ ] P6 Frontend
 - [ ] P7 Admin
-- [ ] P8 Data import & cutover
+- [ ] P8 Data import & cutover (importer done; staging next)

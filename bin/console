@@ -22,6 +22,7 @@ use App\Console\Commands\MakeUserCommand;
 use App\Console\Commands\NotifyDemoCommand;
 use App\Console\Commands\ArtistImagesCommand;
 use App\Console\Commands\FeaturesCommand;
+use App\Console\Commands\ImportEchoCommand;
 use App\Console\Commands\LyricsCommand;
 use App\Console\Commands\TranscodeCommand;
 use App\Console\Commands\SyncCommand;
@@ -127,6 +128,7 @@ $application->addLazy([
     NotifyDemoCommand::class => static fn () => $container->get(NotifyDemoCommand::class),
     SyncCommand::class => static fn () => $container->get(SyncCommand::class),
     LyricsCommand::class => static fn () => $container->get(LyricsCommand::class),
+    ImportEchoCommand::class => static fn () => $container->get(ImportEchoCommand::class),
     ArtistImagesCommand::class => static fn () => $container->get(ArtistImagesCommand::class),
     TranscodeCommand::class => static fn () => $container->get(TranscodeCommand::class),
     FeaturesCommand::class => static fn () => $container->get(FeaturesCommand::class),

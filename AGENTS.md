@@ -42,6 +42,7 @@ php bin/console key:generate      # writes APP_KEY into .env
 | `src/Listeners` | event listeners |
 | `src/Tasks` | scheduled tasks |
 | `src/Library` | Soprano's music library: reading tags, the sync, covers |
+| `src/Import` | the one-shot import from Echo, P8 (`soprano:import-echo`) |
 | `src/Mail` | messages |
 | `src/Config` | typed configuration read from `.env` |
 | `src/Http/Middleware` | the app's own middleware |
