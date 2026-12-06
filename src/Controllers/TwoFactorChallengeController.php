@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Auth\Intended;
 use App\Auth\RememberMe;
 use App\Http\Middleware\RedirectAuthenticatedMiddleware;
 use App\ViewModels\TwoFactorViewModel;
@@ -33,6 +34,7 @@ final class TwoFactorChallengeController extends Controller
         private readonly TwoFactorChallenge $challenge,
         private readonly SessionInterface $session,
         private readonly RememberMe $rememberMe,
+        private readonly Intended $intended,
     ) {
         parent::__construct($respond, $view);
     }
@@ -65,7 +67,7 @@ final class TwoFactorChallengeController extends Controller
         if ($passed) {
             $this->rememberMe->keep();
 
-            return $this->respond->redirect(HomeController::PATH);
+            return $this->respond->redirect($this->intended->pull());
         }
 
         $message = match (true) {

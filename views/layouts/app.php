@@ -14,6 +14,7 @@
             <ul class="navbar-nav me-auto">
                 <li class="nav-item"><a class="nav-link" href="/home">Home</a></li>
                 <li class="nav-item"><a class="nav-link" href="/search">Search</a></li>
+                <li class="nav-item"><a class="nav-link" href="/playlists">Playlists</a></li>
             </ul>
             <?php if ($user !== null): ?>
             <div class="dropdown">

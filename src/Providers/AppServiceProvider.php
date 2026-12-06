@@ -10,6 +10,7 @@ use App\Config\{AppConfig, CspConfig, DbConfig, LibraryConfig, LogConfig, RouteC
 use App\Controllers\Api\MeController;
 use App\Controllers\LibraryController;
 use App\Controllers\PlayerController;
+use App\Controllers\PlaylistController;
 use App\Controllers\SearchController;
 use App\Controllers\StreamController;
 use App\Controllers\StreamTokenController;
@@ -145,6 +146,7 @@ final class AppServiceProvider extends ServiceProvider
         PlayerController::class,
         LibraryController::class,
         SearchController::class,
+        PlaylistController::class,
     ];
 
     /**

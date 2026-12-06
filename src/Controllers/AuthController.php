@@ -8,6 +8,7 @@ use Hydra\Http\ParsedBody;
 use App\Http\Middleware\LoginThrottleMiddleware;
 use App\Http\Middleware\RedirectAuthenticatedMiddleware;
 use Hydra\View\Contracts\ViewInterface;
+use App\Auth\Intended;
 use App\Auth\RememberMe;
 use App\ViewModels\LoginViewModel;
 use Hydra\Auth\SessionGuard;
@@ -64,6 +65,7 @@ final class AuthController extends Controller
         private readonly SessionInterface $session,
         private readonly RateLimiter $limiter,
         private readonly RememberMe $rememberMe,
+        private readonly Intended $intended,
     ) {
         parent::__construct($respond, $view);
     }
@@ -131,7 +133,7 @@ final class AuthController extends Controller
             $this->guard->login($user);
             $this->rememberMe->keep();
 
-            return $this->respond->redirect(HomeController::PATH);
+            return $this->respond->redirect($this->intended->pull());
         }
 
         // A failed login is deliberately vague

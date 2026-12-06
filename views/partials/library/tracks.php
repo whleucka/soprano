@@ -5,12 +5,14 @@
 <?php /** @var bool $showAlbum a list across albums names each track's album */ ?>
 <?php /** @var bool $discs more than one disc: a heading before each */ ?>
 <?php /** @var array<int, int> $plays track id => plays, for a most-played list */ ?>
+<?php /** @var string|null $removeFrom on a playlist's page: its hash, for each track's remove button */ ?>
 <?php /** @var array<int, ?string> $who track id => who played it last, for the household's listening */ ?>
 <?php $albumArtist ??= null ?>
 <?php $showAlbum ??= false ?>
 <?php $discs ??= false ?>
 <?php $plays ??= [] ?>
 <?php $who ??= [] ?>
+<?php $removeFrom ??= null ?>
 <?php $disc = null ?>
 <ol class="lib-tracks">
     <?php foreach ($tracks as $i => $track): ?>
@@ -35,6 +37,14 @@
         <?php endif ?>
         <span class="lib-track-len"><?= $this->e(\App\View\Media::duration($track['length_ms'])) ?></span>
         <?= $this->partial('partials/library/heart', ['action' => "/track/{$track['hash']}/like", 'liked' => $track['liked'], 'label' => $track['title'], 'back' => $back]) ?>
+        <a class="btn btn-sm btn-outline-secondary" href="/playlists/add?src=track&amp;ref=<?= $this->e($track['hash']) ?>" title="Add to a playlist"><i class="bi bi-plus-lg" aria-hidden="true"></i><span class="visually-hidden">Add <?= $this->e($track['title']) ?> to a playlist</span></a>
+        <?php if ($removeFrom !== null): ?>
+        <form method="post" action="/playlists/<?= $this->e($removeFrom) ?>/remove">
+            <?= $this->csrf() ?>
+            <input type="hidden" name="track" value="<?= $this->e($track['hash']) ?>">
+            <button class="btn btn-sm btn-outline-secondary" type="submit" title="Take off this playlist"><i class="bi bi-dash-lg" aria-hidden="true"></i><span class="visually-hidden">Take <?= $this->e($track['title']) ?> off this playlist</span></button>
+        </form>
+        <?php endif ?>
     </li>
     <?php endforeach ?>
 </ol>

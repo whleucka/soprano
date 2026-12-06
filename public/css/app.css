@@ -404,3 +404,54 @@
     font-size: var(--t-small);
     color: var(--muted);
 }
+
+/* Playlists ------------------------------------------------------------------ */
+
+.pl-name-form { max-width: 28rem; }
+
+.pl-rename,
+.pl-delete { position: relative; }
+
+.pl-rename > summary,
+.pl-delete > summary { list-style: none; }
+
+.pl-rename[open] > form,
+.pl-delete[open] > form {
+    position: absolute;
+    z-index: 2;
+    top: calc(100% + var(--s-2));
+    left: 0;
+    width: min(24rem, 80vw);
+    padding: var(--s-3);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-3);
+}
+
+.lib-h3 {
+    margin: var(--s-5) 0 var(--s-2);
+    font-size: var(--t-h3);
+}
+
+.pl-invite { max-width: 36rem; font-family: var(--font-mono); font-size: var(--t-data); }
+
+.pl-members,
+.pl-pick {
+    max-width: 36rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+}
+
+.pl-members li,
+.pl-pick li {
+    display: flex;
+    gap: var(--s-3);
+    align-items: center;
+    padding: var(--s-2) 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.pl-members li > span,
+.pl-pick li > a { flex: 1 1 auto; }

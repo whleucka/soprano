@@ -128,26 +128,38 @@ as in P4.
   deleted: the front door, sign-in to `/home`, each section, search by name
   in any case, browse, a genre and a decade.
 
-### P5c: Playlists
+### P5c: Playlists ✅ 2026-12-05
 
-- **Pages:** `/playlists` lists the listener's own playlists and the ones
-  shared with them. `/playlists/{hash}` shows one, with the role it is seen
-  in: owner or member.
-- **Changes** (all POST):
-  - create, rename, delete
-  - add or remove a track (Echo's `/toggle` and `/remove/{trackHash}`)
-  - turn the invite link on or off
-  - remove a member, leave
-- **Abilities:** `EditPlaylist` (the owner, and members for tracks only) and
-  `ManagePlaylist` (the owner only), as P7's admin will want them too.
-- **Invites:**
-  - `/invite/{token}` shows the playlist and an accept button.
-  - Accepting makes the listener a member.
-  - The owner, an existing member, and a dead token each get their own
-    answer.
-- **Tests:** a flow per change, each refused for someone without the right,
-  and the invite round trip.
-
+- **Pages:** `/playlists` lists "Liked" and the listener's own and joined
+  playlists, the most recently changed first. `/playlists/{hash}` shows one
+  with the controls for the role it is seen in: an owner renames, deletes
+  and shares; a member leaves. `/playlists/liked` is the likes as a
+  playlist, newest first. Anyone else's playlist is a 404, as in Echo.
+- **Adding:** Echo's picker modal is the page `/playlists/add?src=&ref=`
+  (src is track, album or artist), reached from a + on every track row and
+  an "Add to playlist" on the album and artist pages. Each playlist says
+  whether it holds them; a click adds what is missing, or takes them all off
+  when it holds them all (Echo's toggle), and goes back. "Or a new playlist"
+  creates one starting with them.
+- **Changes** (all POST, CSRF, redirect back): `/playlists` (create),
+  `/{hash}/rename`, `/{hash}/delete`, `/{hash}/tracks` (the picker's
+  toggle), `/{hash}/remove`, `/{hash}/invite` (a new link), `/{hash}/invite/off`,
+  `/{hash}/members/remove`, `/{hash}/leave`. The name field is `title`: a
+  field called `name` shadows `form.name` (AppViewsTest).
+- **Abilities:** `EditPlaylistTracks` (owner and members) and
+  `ManagePlaylist` (the owner, never on a generated mix); a refusal is a 403,
+  since the member can see the playlist.
+- **Invites:** `/invite/{token}` shows the playlist, its owner and its size
+  with a Join button. The owner or a member goes straight to the playlist; a
+  dead or malformed token gets "This invitation has ended" (404). A guest is
+  sent to sign in and brought back to the link afterwards (`App\Auth\Intended`,
+  which the password and two-factor steps both read).
+- **Left for later:** Echo's virtual "Random" playlist and the generated
+  mixes' list are P5d's; generated mixes already show, unmanageable, at their
+  hash. Play buttons are P6.
+- **Tests:** `PlaylistFlowTest` (22): each change, each refused for someone
+  without the right, the picker's counts, the invite round trip and its
+  three other answers, the guest's return, and Liked.
 ### P5d: Mixes and radio
 
 - **Ports:** Echo's `MixService`, `AutoPlaylistService` and
@@ -246,3 +258,22 @@ The rows are filled in as each slice lands.
 | `GET /search/results` | Folded into `GET /search?q=` | P5b |
 | `GET /search/hero`, `/search/top` | Folded into the search page | P5b |
 | `GET /search/clear` | Gone: the search is in the URL, not the session | P5b |
+| `GET /playlists` | `GET /playlists` | P5c |
+| `GET /playlists/load` | Folded into `GET /playlists` | P5c |
+| `GET /playlists/{hash}` | `GET /playlists/{hash}`; `liked` is `GET /playlists/liked`; `random` waits for P5d | P5c |
+| `GET /playlists/{hash}/actions` | Folded into the playlist page | P5c |
+| `GET /playlists/{hash}/tracks` | Folded into the playlist page | P5c |
+| `GET /playlists/modal` | `GET /playlists/add?src=&ref=` | P5c |
+| `GET /playlists/{hash}/toggle` | `POST /playlists/{hash}/tracks` | P5c |
+| `GET /playlists/{hash}/remove/{trackHash}` | `POST /playlists/{hash}/remove` | P5c |
+| `POST /playlists` | `POST /playlists` | P5c |
+| `GET /playlists/{hash}/rename` | Folded into the playlist page | P5c |
+| `POST /playlists/{hash}/rename` | `POST /playlists/{hash}/rename` | P5c |
+| `GET /playlists/{hash}/delete` | `POST /playlists/{hash}/delete` | P5c |
+| `GET /playlists/{hash}/collaborators` | Folded into the playlist page (its Sharing section) | P5c |
+| `POST /playlists/{hash}/invite` | `POST /playlists/{hash}/invite` | P5c |
+| `POST /playlists/{hash}/invite/disable` | `POST /playlists/{hash}/invite/off` | P5c |
+| `POST /playlists/{hash}/members/{uuid}/remove` | `POST /playlists/{hash}/members/remove` | P5c |
+| `POST /playlists/{hash}/leave` | `POST /playlists/{hash}/leave` | P5c |
+| `GET /invite/{token}` | `GET /invite/{token}` | P5c |
+| `POST /invite/{token}` | `POST /invite/{token}` | P5c |

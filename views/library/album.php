@@ -24,6 +24,7 @@
         </p>
         <div class="lib-actions">
             <?= $this->partial('partials/library/heart', ['action' => "/album/{$album->hash}/like", 'liked' => $liked, 'label' => $album->title, 'back' => $back]) ?>
+            <a class="btn btn-sm btn-outline-secondary" href="/playlists/add?src=album&amp;ref=<?= $this->e($album->hash) ?>"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add to playlist</a>
         </div>
     </div>
 </header>
