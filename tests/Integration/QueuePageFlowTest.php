@@ -72,11 +72,18 @@ final class QueuePageFlowTest extends TestCase
         $this->assertSame(1, substr_count($panel->body(), 'data-queue="remove"'));
     }
 
-    public function test_the_shell_has_the_panel_and_its_toggle(): void
+    public function test_the_shell_has_the_panel_and_the_bar_its_toggle(): void
     {
         $this->app->http()->get('/home')
             ->assertSee('<aside id="queue-panel" class="ls-queue" aria-label="Queue" hidden hx-get="/queue/panel" hx-trigger="soprano:panel"')
             ->assertSee('href="/queue" data-queue-toggle aria-controls="queue-panel"');
+
+        // One toggle, in the player bar; the sidebar no longer has Queue (the phone's tab does).
+        $body = $this->app->http()->get('/home')->body();
+        $this->assertSame(1, substr_count($body, 'data-queue-toggle'));
+        $this->assertStringContainsString('data-queue-toggle', substr($body, (int) strpos($body, 'id="player"')));
+        $this->assertStringNotContainsString('class="ls-link" href="/queue"', $body);
+        $this->assertStringContainsString('<a href="/queue"', substr($body, (int) strpos($body, 'ls-tabs')));
     }
 
     public function test_the_page_lists_now_playing_then_what_comes_then_what_played(): void

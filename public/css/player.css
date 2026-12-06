@@ -354,7 +354,9 @@ body:has(.ls) {
 .qp-list .lib-track-len { display: none; }
 
 /* The link that opens it, lit while it is open. */
-.ls-link[aria-expanded="true"] { color: var(--player-ink-strong); background: var(--player-raised); }
+/* The bar's queue button, lit while the panel is open. */
+.ls-queue-toggle { margin-right: var(--s-2); text-decoration: none; }
+.ls-queue-toggle[aria-expanded="true"] { color: var(--player-accent); }
 
 /* The keyboard shortcuts (?) ------------------------------------------------ */
 

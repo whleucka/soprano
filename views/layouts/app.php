@@ -58,7 +58,6 @@
             <li><a class="ls-link" href="/search"><i class="bi bi-search" aria-hidden="true"></i> <span>Search</span></a></li>
             <li><a class="ls-link" href="/radio"><i class="bi bi-broadcast" aria-hidden="true"></i> <span>Radio</span></a></li>
             <li><a class="ls-link" href="/podcasts"><i class="bi bi-mic" aria-hidden="true"></i> <span>Podcasts</span></a></li>
-            <li><a class="ls-link" href="/queue" data-queue-toggle aria-controls="queue-panel" aria-keyshortcuts="Q" title="Queue (Q)"><i class="bi bi-list-ol" aria-hidden="true"></i> <span>Queue</span></a></li>
             <li><a class="ls-link" href="/wrapped"><i class="bi bi-bar-chart" aria-hidden="true"></i> <span>Your listening</span></a></li>
         </ul>
     </nav>
@@ -195,6 +194,10 @@
         <span class="ls-time" data-p="length">0:00</span>
     </div>
     <div class="ls-bar-extras">
+        <?php /* The queue: on a wide screen it opens and closes the panel beside
+           the page (shell.js); narrower, it goes to the queue page. A phone has
+           the Queue tab instead, and no extras. */ ?>
+        <a class="ls-btn ls-btn-quiet ls-queue-toggle" href="/queue" data-queue-toggle aria-controls="queue-panel" aria-keyshortcuts="Q" title="Queue (Q)"><i class="bi bi-list-ol" aria-hidden="true"></i><span class="visually-hidden">Queue</span></a>
         <i class="bi bi-volume-up ls-time" aria-hidden="true"></i>
         <input class="ls-range ls-range-volume" type="range" data-p="volume" min="0" max="100" step="1" value="100" aria-label="Volume" aria-keyshortcuts="ArrowUp ArrowDown M" title="Volume (↑ ↓, M mutes)">
     </div>
