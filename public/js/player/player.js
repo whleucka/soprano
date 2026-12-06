@@ -925,25 +925,59 @@ function start(bar, decks, remote) {
         return move('/player/prev').catch((error) => plog('error', `prev ${error.message}`));
     }
 
-    async function like() {
+    function like() {
         const hash = now?.track?.hash;
 
-        if (!hash) {
+        return hash ? likeTrack(hash) : Promise.resolve();
+    }
+
+    /**
+     * Likes a track, or stops, from the bar or from a row's heart, and keeps
+     * every heart for it in step: the bar's, and each row's on the page.
+     */
+    async function likeTrack(hash) {
+        const answer = await post(`/track/${hash}/like`);
+
+        if (!answer) {
             return;
         }
 
-        const answer = await post(`/track/${hash}/like`);
+        const liked = answer.liked === true;
 
-        if (now?.track?.hash === hash && answer) {
-            now.track.liked = answer.liked === true;
+        if (now?.track?.hash === hash) {
+            now.track.liked = liked;
             show();
         }
 
+        document.querySelectorAll(`form[data-like-track="${CSS.escape(hash)}"] button`).forEach((button) => {
+            button.setAttribute('aria-pressed', liked ? 'true' : 'false');
+            button.title = liked ? 'Unlike' : 'Like';
+            button.querySelector('i')?.setAttribute('class', `bi ${liked ? 'bi-heart-fill' : 'bi-heart'}`);
+            const label = button.querySelector('.visually-hidden');
+
+            if (label) {
+                label.textContent = label.textContent.replace(/^(Unlike|Like) /, liked ? 'Unlike ' : 'Like ');
+            }
+        });
+
         // Home's Recently liked asks for itself again.
-        if (answer) {
-            document.body.dispatchEvent(new CustomEvent('soprano:liked'));
-        }
+        document.body.dispatchEvent(new CustomEvent('soprano:liked'));
     }
+
+    // A row's heart likes in place: no page load, the scroll kept, and the
+    // bar's heart told. Caught on the way down, before htmx's boost sees the
+    // form; without the player the form posts as it always did.
+    document.addEventListener('submit', (event) => {
+        const form = event.target.closest?.('form[data-like-track]');
+
+        if (!form) {
+            return;
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+        likeTrack(form.dataset.likeTrack).catch((error) => plog('error', `like ${error.message}`));
+    }, true);
 
     const actions = {
         toggle, next, prev: previous, like,

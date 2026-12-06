@@ -41,7 +41,7 @@
     <?php endif ?>
     <?php $art = $numbered ? null : $media->url($track['cover']) ?>
     <li class="lib-track">
-        <?= $this->partial('partials/library/heart', ['action' => "/track/{$track['hash']}/like", 'liked' => $track['liked'], 'label' => $track['title'], 'back' => $back, 'plain' => true]) ?>
+        <?= $this->partial('partials/library/heart', ['action' => "/track/{$track['hash']}/like", 'liked' => $track['liked'], 'label' => $track['title'], 'back' => $back, 'plain' => true, 'track' => $track['hash']]) ?>
         <button class="lib-track-play<?= $numbered ? '' : ' lib-track-thumb' ?>" type="button" data-play="<?= $this->e((string) $playUrl) ?>" data-index="<?= $i ?>" data-track="<?= $this->e($track['hash']) ?>" title="Play" tabindex="-1" aria-hidden="true">
             <?php if ($numbered): ?>
             <span class="lib-track-n"><?= $this->e($track['number'] ?? '') ?></span>
