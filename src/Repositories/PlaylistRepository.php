@@ -232,6 +232,73 @@ final class PlaylistRepository
         return (string) ($this->db->selectOne('SELECT username FROM users WHERE id = ?', [$playlist->userId])['username'] ?? '');
     }
 
+    /**
+     * A listener's generated mixes, in the order the home page shows them.
+     *
+     * @param list<string> $order slots, first to last
+     * @return list<array{hash: string, name: string, slot: string, tracks: int, cover: ?string}>
+     */
+    public function generatedFor(int $userId, array $order): array
+    {
+        $rows = $this->db->select(
+            'SELECT p.hash, p.name, p.slot,
+                    (SELECT COUNT(*) FROM playlist_tracks pt WHERE pt.playlist_id = p.id) AS tracks,
+                    (SELECT al.cover FROM playlist_tracks pt JOIN tracks t ON t.id = pt.track_id JOIN albums al ON al.id = t.album_id
+                     WHERE pt.playlist_id = p.id ORDER BY pt.id LIMIT 1) AS cover
+             FROM playlists p WHERE p.user_id = ? AND p.slot IS NOT NULL',
+            [$userId],
+        );
+
+        $rank = array_flip($order);
+        usort($rows, static fn (array $a, array $b): int => ($rank[$a['slot']] ?? PHP_INT_MAX) <=> ($rank[$b['slot']] ?? PHP_INT_MAX));
+
+        return array_map(static fn (array $row): array => [
+            'hash' => (string) $row['hash'],
+            'name' => (string) $row['name'],
+            'slot' => (string) $row['slot'],
+            'tracks' => (int) $row['tracks'],
+            'cover' => $row['cover'] === null ? null : (string) $row['cover'],
+        ], $rows);
+    }
+
+    /**
+     * Puts a generated mix's tracks in place, in this order, under the same
+     * hash as before so a link to it keeps working, as a daily mix does. A
+     * slot not there yet is made; null tracks takes the slot away.
+     *
+     * @param list<int>|null $trackIds
+     */
+    public function publishSlot(int $userId, string $slot, string $name, ?array $trackIds): void
+    {
+        $this->db->transaction(function () use ($userId, $slot, $name, $trackIds): void {
+            $row = $this->db->selectOne('SELECT id FROM playlists WHERE user_id = ? AND slot = ?', [$userId, $slot]);
+            $id = $row === null ? null : (int) $row['id'];
+
+            if ($trackIds === null) {
+                if ($id !== null) {
+                    $this->delete($id);
+                }
+
+                return;
+            }
+
+            if ($id === null) {
+                $this->db->execute('INSERT INTO playlists (hash, user_id, name, slot) VALUES (?, ?, ?, ?)', [bin2hex(random_bytes(16)), $userId, $name, $slot]);
+                $id = (int) $this->db->lastInsertId();
+            }
+
+            $this->db->execute('DELETE FROM playlist_tracks WHERE playlist_id = ?', [$id]);
+
+            // One row at a time keeps the ids, which are the order, in the
+            // order given on any database.
+            foreach (array_values(array_unique($trackIds)) as $trackId) {
+                $this->db->execute('INSERT INTO playlist_tracks (playlist_id, track_id) VALUES (?, ?)', [$id, $trackId]);
+            }
+
+            $this->db->execute('UPDATE playlists SET name = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?', [$name, $id]);
+        });
+    }
+
     /** The list orders by updated_at, so a change to the tracks moves a playlist up. */
     private function touch(int $id): void
     {

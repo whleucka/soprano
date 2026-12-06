@@ -4,7 +4,13 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Mixes\ArtistRadio;
+use App\Mixes\AutoPlaylists;
+use App\Mixes\Stations;
 use App\Repositories\ListeningRepository;
+use App\Repositories\PlaylistRepository;
+use App\Repositories\RadioRepository;
+use Hydra\Admin\Contracts\TimezoneInterface;
 use App\Repositories\TrackRepository;
 use Hydra\Auth\AuthenticateMiddleware;
 use Hydra\Auth\Contracts\GuardInterface;
@@ -17,7 +23,8 @@ use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ResponseInterface as Response;
 
 /**
- * The front door, and a listener's home: what was added, played and liked.
+ * The front door, and a listener's home: the stations, the mixes made for
+ * them, what was added, played and liked, artist radio and favourite radio.
  *
  * Echo loaded each home section as its own htmx fragment; here they are one
  * page, and a section with nothing in it is left out. Each section's heading
@@ -52,6 +59,11 @@ final class HomeController extends Controller
         private readonly GuardInterface $guard,
         private readonly ClockInterface $clock,
         private readonly SiteMeta $site,
+        private readonly Stations $stations,
+        private readonly ArtistRadio $artistRadio,
+        private readonly PlaylistRepository $playlists,
+        private readonly RadioRepository $radio,
+        private readonly TimezoneInterface $timezone,
     ) {
         parent::__construct($respond, $view);
     }
@@ -80,7 +92,16 @@ final class HomeController extends Controller
             $sections[$slug] = $this->section($slug, self::ON_HOME);
         }
 
-        return $this->render('listening/home', ['sections' => $sections]);
+        $user = (int) $this->guard->id();
+        $hour = (int) $this->clock->now()->setTimezone($this->timezone->zone())->format('G');
+
+        return $this->render('listening/home', [
+            'sections' => $sections,
+            'stations' => $this->stations->available($hour),
+            'mixes' => $this->playlists->generatedFor($user, array_keys(AutoPlaylists::SLOTS)),
+            'seeds' => $this->artistRadio->seeds($user),
+            'radio' => $this->radio->liked($user, self::ON_HOME * 2),
+        ]);
     }
 
     #[Route('/home/{section}', middleware: [AuthenticateMiddleware::class])]

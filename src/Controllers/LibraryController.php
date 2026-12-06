@@ -101,7 +101,7 @@ final class LibraryController extends Controller
         $album = $this->albumOrFail($hash);
         $liked = $this->likes->toggle($this->userId(), $this->tracks->idsOfAlbum((int) $album->id));
 
-        return $this->answer($request, $liked, "/album/{$album->hash}");
+        return $this->answerLike($request, $liked, "/album/{$album->hash}");
     }
 
     #[Route('/artist/{hash}/like', methods: ['POST'], middleware: [AuthenticateMiddleware::class])]
@@ -110,7 +110,7 @@ final class LibraryController extends Controller
         $artist = $this->artistOrFail($hash);
         $liked = $this->likes->toggle($this->userId(), $this->tracks->idsPerformedBy((int) $artist->id));
 
-        return $this->answer($request, $liked, "/artist/{$artist->hash}");
+        return $this->answerLike($request, $liked, "/artist/{$artist->hash}");
     }
 
     #[Route('/track/{hash}/like', methods: ['POST'], middleware: [AuthenticateMiddleware::class])]
@@ -119,24 +119,7 @@ final class LibraryController extends Controller
         $track = $this->trackOrFail($hash);
         $liked = $this->likes->toggle($this->userId(), [(int) $track->id]);
 
-        return $this->answer($request, $liked, "/track/{$track->hash}");
-    }
-
-    /**
-     * Back to the page the heart was on, which a form names in `back`, or
-     * the thing's own page. Only a path on this site is followed, so a
-     * crafted form cannot send a listener elsewhere.
-     */
-    private function answer(Request $request, bool $liked, string $fallback): Response
-    {
-        if (str_contains($request->getHeaderLine('Accept'), 'application/json')) {
-            return $this->respond->json(['liked' => $liked]);
-        }
-
-        $body = $request->getParsedBody();
-        $back = is_array($body) && is_string($body['back'] ?? null) ? $body['back'] : '';
-
-        return $this->respond->redirect(self::isLocalPath($back) ? $back : $fallback);
+        return $this->answerLike($request, $liked, "/track/{$track->hash}");
     }
 
     /** "/album/x#tracks" yes; "//evil.example", "/\evil", "https://..." and control characters no. */

@@ -10,7 +10,9 @@ use App\Config\{AppConfig, CspConfig, DbConfig, LibraryConfig, LogConfig, RouteC
 use App\Controllers\Api\MeController;
 use App\Controllers\LibraryController;
 use App\Controllers\PlayerController;
+use App\Controllers\MixController;
 use App\Controllers\PlaylistController;
+use App\Controllers\RadioController;
 use App\Controllers\SearchController;
 use App\Controllers\StreamController;
 use App\Controllers\StreamTokenController;
@@ -33,6 +35,7 @@ use App\Tasks\QueueMissingArtistImages;
 use App\Tasks\QueueMissingFeatures;
 use App\Tasks\RefreshTranscodes;
 use App\Tasks\QueueMissingLyrics;
+use App\Tasks\GenerateMixes;
 use App\Tasks\SyncLibrary;
 use App\Tasks\PruneSignIns;
 use App\View\{Avatars, Media, ThemeResolver, Themes, TimezoneResolver, Timezones, VerificationBanner};
@@ -110,6 +113,7 @@ use Hydra\View\Contracts\MarkdownInterface;
 use Hydra\View\Contracts\ViewInterface;
 use Hydra\View\PhpView;
 use PDO;
+use Random\Randomizer;
 use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Hydra\Image\ImageOptions;
@@ -147,6 +151,8 @@ final class AppServiceProvider extends ServiceProvider
         LibraryController::class,
         SearchController::class,
         PlaylistController::class,
+        MixController::class,
+        RadioController::class,
     ];
 
     /**
@@ -234,6 +240,10 @@ final class AppServiceProvider extends ServiceProvider
 
     public function register(ContainerInterface $container): void
     {
+        // The mixes' randomness. Tests put a seeded one in its place, so a
+        // deal is the same every run.
+        $container->singleton(Randomizer::class, static fn (): Randomizer => new Randomizer());
+
         $container->singleton(AppConfig::class, function () use ($container) {
             return AppConfig::fromEnvironment($container->get(Environment::class));
         });
@@ -682,6 +692,7 @@ final class AppServiceProvider extends ServiceProvider
         $schedule->run(QueueMissingArtistImages::class)->dailyAt('04:30');
         $schedule->run(QueueMissingFeatures::class)->dailyAt('02:00');
         $schedule->run(RefreshTranscodes::class)->dailyAt('03:00');
+        $schedule->run(GenerateMixes::class)->dailyAt('04:15')->warnAfter(30);
 
         // Who may listen to what: a topic registered nowhere is heard by
         // nobody. `demo` is the home page's example; any signed-in user.

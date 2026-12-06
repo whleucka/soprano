@@ -17,6 +17,13 @@
             <span class="lib-card-meta"><?= $liked ?> <?= $liked === 1 ? 'track' : 'tracks' ?></span>
         </a>
     </li>
+    <li>
+        <a class="lib-card" href="/playlists/<?= \App\Controllers\PlaylistController::RANDOM ?>">
+            <div class="lib-cover lib-cover-sm lib-cover-none" aria-hidden="true"><i class="bi bi-dice-6-fill"></i></div>
+            <span class="lib-card-title">Random</span>
+            <span class="lib-card-meta">The library, shuffled</span>
+        </a>
+    </li>
     <?php foreach ($playlists as $playlist): ?>
     <li>
         <a class="lib-card" href="/playlists/<?= $this->e($playlist['hash']) ?>">

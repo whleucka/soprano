@@ -160,24 +160,48 @@ as in P4.
 - **Tests:** `PlaylistFlowTest` (22): each change, each refused for someone
   without the right, the picker's counts, the invite round trip and its
   three other answers, the guest's return, and Liked.
-### P5d: Mixes and radio
+### P5d: Mixes and radio ✅ 2026-12-05
 
-- **Ports:** Echo's `MixService`, `AutoPlaylistService` and
-  `StationService`, about 1,300 lines, moved to `src/Mixes` with unit
-  tests on fixed rows:
-  - made for you
-  - the per-user auto-playlists in `playlists.slot`
-  - feature-based stations
-  - artist radio
-- **Building:** mixes are built by a scheduled task, not on page load, if
-  Echo's timings say they are slow. I'll measure before choosing.
-- **Radio:** `/radio` lists the seeded internet stations, with likes
-  (`radio_station_likes`).
-- **Tests:**
-  - **MariaDB-only SQL:** `RAND()` and `DAYOFWEEK` become portable SQL or
-    PHP, so they are tested on SQLite.
-  - **The `mariadb` group:** gets what can't be made portable.
-
+- **`src/Mixes`:** Echo's `MixService`, `AutoPlaylistService` and
+  `StationService`, ported.
+  - `Affinity`: a listener's score per track (likes +3, plays decayed over
+    90 days, skips −2).
+  - `Dealer`: weighted sampling for the stations, ranking with jitter for
+    artist radio, both with a per-artist cap. The randomness is the
+    container's `Randomizer`, which tests seed.
+  - `Stations`: Echo's ten, thresholds and all.
+  - `ArtistRadio`: genre-gated neighbours. Co-occurrence now counts only
+    playlists the listener made, not the generated mixes, which only echo
+    their plays.
+  - `AutoPlaylists`: the six made-for-you slots, rebuilt in place by
+    `GenerateMixes` at 04:15. The morning and evening mixes read the
+    listener's own timezone; Echo's read the server's.
+  - `RandomPlaylist`: a seeded shuffle.
+- **Portable:** RAND, EXP, DATEDIFF, REGEXP, HOUR, INTERVAL and
+  PERCENTILE_CONT became PHP or plain SQL. All of it is tested on sqlite,
+  so no `mariadb` group was needed. The builders were also run by hand
+  against the dev MariaDB.
+- **Measured** on a synthetic 30,000-track library with 20,000 plays:
+  - a station deal takes about 290 ms, artist radio 90 ms, and Random 15 ms;
+  - the six nightly mixes take 0.6 s per listener;
+  - counting every station's pool takes 0.57 s and is cached for 6 hours
+    (Echo cached it for 1).
+  - Deals stay on demand; only the made-for-you mixes are built ahead.
+- **Pages:**
+  - `/stations/{slug}` and `/artist/{hash}/radio` show a fresh deal with
+    "Deal again". In Echo a click went straight to the queue; P6 adds play.
+  - `/playlists/random?seed=` takes its seed from the address, where Echo
+    kept it in the session; without one, it redirects to a fresh seed.
+  - `/radio` lists the stations, liked first, then by country.
+    `POST /radio/{hash}/like` answers as the library hearts do
+    (`Controller::answerLike`).
+  - Home gains Stations (the right-now pick, by the listener's clock),
+    Made for you, Artist radio and Favourite radio.
+- **Left for later:** the stations' covers are remote images, which the CSP
+  (`img-src 'self'`) refuses, so an icon stands in for now (to be decided).
+  Echo's `soprano:stations` tuning report is not ported. Playing is P6.
+- **Tests:** `MixesFlowTest` (13), plus unit tests for the dealer, the
+  stations' thresholds, filters and hours, and the genre family (17).
 ### P5e: Podcasts
 
 - **Search and best of:** use ListenNotes, cached, and answer cleanly when
@@ -260,7 +284,7 @@ The rows are filled in as each slice lands.
 | `GET /search/clear` | Gone: the search is in the URL, not the session | P5b |
 | `GET /playlists` | `GET /playlists` | P5c |
 | `GET /playlists/load` | Folded into `GET /playlists` | P5c |
-| `GET /playlists/{hash}` | `GET /playlists/{hash}`; `liked` is `GET /playlists/liked`; `random` waits for P5d | P5c |
+| `GET /playlists/{hash}` | `GET /playlists/{hash}`; `liked` is `GET /playlists/liked`; `random` is P5d's | P5c |
 | `GET /playlists/{hash}/actions` | Folded into the playlist page | P5c |
 | `GET /playlists/{hash}/tracks` | Folded into the playlist page | P5c |
 | `GET /playlists/modal` | `GET /playlists/add?src=&ref=` | P5c |
@@ -277,3 +301,12 @@ The rows are filled in as each slice lands.
 | `POST /playlists/{hash}/leave` | `POST /playlists/{hash}/leave` | P5c |
 | `GET /invite/{token}` | `GET /invite/{token}` | P5c |
 | `POST /invite/{token}` | `POST /invite/{token}` | P5c |
+| `GET /home/stations` | A section of `/home`; each station at `GET /stations/{slug}` | P5d |
+| `GET /home/artist-radio` | A section of `/home`; each at `GET /artist/{hash}/radio` | P5d |
+| `GET /home/made-for-you` | A section of `/home`; each mix at `GET /playlists/{hash}` | P5d |
+| `GET /home/favourite-radio` | A section of `/home` | P5d |
+| `GET /radio` | `GET /radio` | P5d |
+| `GET /radio/stations` | Folded into `GET /radio` | P5d |
+| `GET /radio/{hash}/like` | Folded into `GET /radio` (the heart's state) | P5d |
+| `GET /radio/{hash}/like-toggle` | `POST /radio/{hash}/like` | P5d |
+| `GET /playlists/random` | `GET /playlists/random?seed=` | P5d |

@@ -10,6 +10,7 @@ use App\Authorization\EditPlaylistTracks;
 use App\Authorization\ManagePlaylist;
 use App\Entities\Playlist;
 use App\Library\Identity;
+use App\Mixes\RandomPlaylist;
 use App\Repositories\AlbumRepository;
 use App\Repositories\ArtistRepository;
 use App\Repositories\ListeningRepository;
@@ -21,6 +22,7 @@ use Hydra\Authorization\Contracts\GateInterface;
 use Hydra\Http\Attributes\Route;
 use Hydra\Http\Exceptions\NotFoundException;
 use Hydra\Http\ParsedBody;
+use Hydra\Http\Query;
 use Hydra\Http\Responder;
 use Hydra\Http\Status;
 use Hydra\Validation\Rules\MaxLength;
@@ -49,6 +51,9 @@ final class PlaylistController extends Controller
     /** The virtual playlist that is the listener's likes. Not a hash, so no real playlist can have it. */
     public const LIKED = 'liked';
 
+    /** The virtual playlist that is the library shuffled; its seed is in the address. */
+    public const RANDOM = 'random';
+
     /** As many likes as "Liked" lists. */
     public const LIKED_LIMIT = 2500;
 
@@ -65,6 +70,7 @@ final class PlaylistController extends Controller
         private readonly Validator $validator,
         private readonly Intended $intended,
         private readonly AppConfig $app,
+        private readonly RandomPlaylist $random,
     ) {
         parent::__construct($respond, $view);
     }
@@ -113,6 +119,25 @@ final class PlaylistController extends Controller
         $selection = $this->selection($src, $ref) ?? throw new NotFoundException('There is nothing like that to add.');
 
         return $this->renderPicker($src, $ref, $selection);
+    }
+
+    /**
+     * The library shuffled. Without a seed, a fresh one is picked and the
+     * address takes it, so a reload, or "Shuffle again", is a choice.
+     */
+    #[Route('/playlists/random', middleware: [AuthenticateMiddleware::class])]
+    public function random(Request $request): Response
+    {
+        $seed = Query::fromRequest($request)->int('seed');
+
+        if ($seed === null || !RandomPlaylist::validSeed($seed)) {
+            return $this->respond->redirect('/playlists/random?seed=' . random_int(1, RandomPlaylist::MAX_SEED));
+        }
+
+        return $this->render('playlists/random', [
+            'seed' => $seed,
+            'tracks' => $this->tracks->rows($this->random->deal($seed), $this->userId()),
+        ]);
     }
 
     #[Route('/playlists/{hash}', middleware: [AuthenticateMiddleware::class])]

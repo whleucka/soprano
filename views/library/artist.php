@@ -24,6 +24,7 @@
         <div class="lib-actions">
             <?php if ($stats['tracks'] > 0): ?>
             <?= $this->partial('partials/library/heart', ['action' => "/artist/{$artist->hash}/like", 'liked' => $liked, 'label' => $artist->name, 'back' => $back]) ?>
+            <a class="btn btn-sm btn-outline-secondary" href="/artist/<?= $this->e($artist->hash) ?>/radio"><i class="bi bi-broadcast" aria-hidden="true"></i> Artist radio</a>
             <a class="btn btn-sm btn-outline-secondary" href="/playlists/add?src=artist&amp;ref=<?= $this->e($artist->hash) ?>"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add to playlist</a>
             <?php endif ?>
         </div>
