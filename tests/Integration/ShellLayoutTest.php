@@ -41,6 +41,18 @@ final class ShellLayoutTest extends TestCase
         $this->assertGreaterThan($view, $player);
     }
 
+    public function test_the_player_bar_links_are_boostable_from_the_start(): void
+    {
+        // htmx boosts links once, on load, and passes over one starting with
+        // '#': the player sets the real address later, so a '#' would make
+        // that link a whole page load, stopping the music.
+        $body = $this->app->http()->get('/home')->assertOk()->body();
+        $player = substr($body, (int) strpos($body, 'id="player"'));
+
+        $this->assertMatchesRegularExpression('/data-p="title" href="\/queue"/', $player);
+        $this->assertStringNotContainsString('href="#"', $player);
+    }
+
     public function test_the_shell_nonce_is_this_pages(): void
     {
         $response = $this->app->http()->get('/home');

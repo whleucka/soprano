@@ -512,6 +512,29 @@
     vertical-align: middle;
 }
 
+/* The card of what is playing says so with a speaker in its corner; the
+   play mark is for hover alone, where it means "play this". */
+.lib-now-mark {
+    position: absolute;
+    left: var(--s-2);
+    top: var(--s-2);
+    display: none;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 1rem;
+}
+
+.is-playing .lib-now-mark { display: grid; }
+/* A station's heart has the left corner. */
+.radio-play .lib-now-mark { left: auto; right: var(--s-2); }
+.is-playing:hover .lib-tcard-mark,
+.is-playing:hover .radio-play-mark,
+.is-playing:hover .pod-resume-mark { opacity: 0; }
+
 /* A track as a card: the cover plays it, with who played it last (or how
    often) in its corner. */
 .lib-tcard-play {
@@ -549,8 +572,7 @@
 }
 
 .lib-tcard-play:hover .lib-tcard-mark,
-.lib-tcard-play:focus-visible .lib-tcard-mark,
-.lib-tcard-play.is-playing .lib-tcard-mark { opacity: 1; }
+.lib-tcard-play:focus-visible .lib-tcard-mark { opacity: 1; }
 
 .lib-tcard-play.is-playing .lib-card-title { color: var(--accent); }
 
@@ -691,8 +713,7 @@
 }
 
 .radio-play:hover .radio-play-mark,
-.radio-play:focus-visible .radio-play-mark,
-.radio-play.is-playing .radio-play-mark { opacity: 1; }
+.radio-play:focus-visible .radio-play-mark { opacity: 1; }
 .radio-play.is-playing .lib-card-title { color: var(--accent); }
 
 /* A logo is shown whole: cropping it to fill the square cuts its name. */
@@ -818,8 +839,7 @@
 }
 
 .pod-resume:hover .pod-resume-mark,
-.pod-resume:focus-visible .pod-resume-mark,
-.pod-resume.is-playing .pod-resume-mark { opacity: 1; }
+.pod-resume:focus-visible .pod-resume-mark { opacity: 1; }
 
 /* How far along, along the cover's foot. */
 .pod-resume-art { position: relative; display: block; }

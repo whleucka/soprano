@@ -127,7 +127,10 @@
    from the JSON the /player routes answer. Hidden until something plays. The
    CSRF token rides here because the module posts with fetch and sendBeacon.
    The data-p and data-act names are what the module looks for; a player
-   theme restyles them and leaves them be. */ ?>
+   theme restyles them and leaves them be. Its links start at a real address,
+   never '#': htmx boosts links once, when the page loads, and passes over a
+   '#', so the player's later address would load a whole page and stop the
+   music. */ ?>
 <div id="player" class="ls-bar" hidden data-csrf="<?= $this->e($this->csrfToken()) ?>">
     <?php /* Two elements that take turns: the idle one buffers the next
        track, and a crossfade plays both (P6c). */ ?>
@@ -137,11 +140,11 @@
        through WebAudio (it would play silent there), so it has its own. */ ?>
     <audio data-remote preload="none"></audio>
     <div class="ls-bar-now">
-        <a class="ls-bar-art" data-p="album" href="#" tabindex="-1" aria-hidden="true"><img data-p="cover" alt="" width="64" height="64" hidden></a>
+        <a class="ls-bar-art" data-p="album" href="/queue" tabindex="-1" aria-hidden="true"><img data-p="cover" alt="" width="64" height="64" hidden></a>
         <button class="ls-btn ls-btn-heart" type="button" data-act="like" aria-pressed="false" title="Like"><i class="bi bi-heart" aria-hidden="true"></i><span class="visually-hidden">Like</span></button>
         <div class="ls-bar-meta">
-            <a class="ls-bar-title" data-p="title" href="#"></a>
-            <a class="ls-bar-artist" data-p="artist" href="#"></a>
+            <a class="ls-bar-title" data-p="title" href="/queue"></a>
+            <a class="ls-bar-artist" data-p="artist" href="/queue"></a>
         </div>
     </div>
     <div class="ls-bar-controls">

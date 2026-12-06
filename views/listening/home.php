@@ -51,16 +51,13 @@
 </section>
 <?php endif ?>
 
-<?php $icons = ['recently-added' => 'bi-plus-circle', 'recently-played' => 'bi-clock-history', 'top-played-month' => 'bi-calendar3', 'recently-liked' => 'bi-heart-fill', 'top-played' => 'bi-trophy', 'rediscover' => 'bi-arrow-repeat'] ?>
 <?php foreach ($sections as $slug => $section): ?>
-<?php if (($section['albums'] ?? $section['tracks'] ?? []) === []): ?>
+<?php $empty = ($section['albums'] ?? $section['tracks'] ?? []) === [] ?>
+<?php if ($empty && !isset(\App\Controllers\HomeController::LIVE[$slug])): ?>
 <?php continue ?>
 <?php endif ?>
-<?php $any = true ?>
-<section class="lib-section" aria-labelledby="<?= $this->e($slug) ?>">
-    <?= $this->partial('partials/library/row-head', ['id' => $slug, 'title' => \App\Controllers\HomeController::SECTIONS[$slug], 'icon' => $icons[$slug] ?? 'bi-music-note', 'more' => "/home/{$slug}"]) ?>
-    <?= $this->partial('listening/section-body', ['section' => $section, 'back' => '/home', 'row' => true]) ?>
-</section>
+<?php $any = $any || !$empty ?>
+<?= $this->partial('listening/home-section', ['slug' => $slug, 'section' => $section]) ?>
 <?php endforeach ?>
 
 <?php if ($seeds !== []): ?>

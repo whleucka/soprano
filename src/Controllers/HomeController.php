@@ -42,6 +42,15 @@ final class HomeController extends Controller
     /** Rows per section on the home page, and on a section's own page. */
     public const ON_HOME = 10;
 
+    /**
+     * The sections that keep themselves current while home is open, and the
+     * player's announcement each listens for (P6e).
+     */
+    public const LIVE = [
+        'recently-liked' => 'soprano:liked',
+        'recently-played' => 'soprano:played',
+    ];
+
     public const IN_FULL = 200;
 
     /** @var array<string, string> slug => heading, in page order */
@@ -110,6 +119,23 @@ final class HomeController extends Controller
             'wrapped' => Wrapped::isSeason($local) ? Wrapped::seasonYear($local) : null,
             'shows' => $this->podcasts->liked($user, self::ON_HOME * 2),
         ]);
+    }
+
+    /**
+     * One section as home shows it, on its own: what a live section asks for
+     * when the player announces a change (views/listening/home-section.php).
+     */
+    #[Route('/home/{section}/row', middleware: [AuthenticateMiddleware::class])]
+    public function row(string $section): Response
+    {
+        if (!isset(self::SECTIONS[$section])) {
+            throw new NotFoundException('There is no such section.');
+        }
+
+        return $this->render('listening/home-section', [
+            'slug' => $section,
+            'section' => $this->section($section, self::ON_HOME),
+        ], layout: false);
     }
 
     #[Route('/home/{section}', middleware: [AuthenticateMiddleware::class])]

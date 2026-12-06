@@ -11,6 +11,7 @@
             <span class="pod-resume-art">
             <?= $this->partial('partials/library/cover', ['src' => $episode['art'], 'alt' => '', 'size' => 'sm', 'icon' => 'bi-mic']) ?>
             <i class="bi bi-play-circle-fill pod-resume-mark" aria-hidden="true"></i>
+            <i class="bi bi-volume-up-fill lib-now-mark" aria-hidden="true"></i>
             <?php if ($episode['progress'] !== null): ?>
             <progress class="pod-resume-bar" max="100" value="<?= $episode['progress']['percent'] ?>"><?= $episode['progress']['percent'] ?>%</progress>
             <?php endif ?>

@@ -20,6 +20,7 @@
             <button class="radio-play" type="button" data-play="/player/play/radio/<?= $this->e($station['hash']) ?>" data-track="<?= $this->e($station['hash']) ?>" title="Listen">
                 <?= $this->partial('partials/library/cover', ['key' => $station['cover'], 'alt' => '', 'size' => 'sm', 'icon' => 'bi-broadcast-pin']) ?>
                 <i class="bi bi-play-circle-fill radio-play-mark" aria-hidden="true"></i>
+                <i class="bi bi-volume-up-fill lib-now-mark" aria-hidden="true"></i>
                 <span class="lib-card-title"><span class="visually-hidden">Listen to </span><?= $this->e($station['name']) ?></span>
             </button>
             <?php if ($station['location'] !== ''): ?><span class="lib-card-meta"><i class="bi bi-geo-alt" aria-hidden="true"></i> <?= $this->e($station['location']) ?></span><?php endif ?>

@@ -66,9 +66,33 @@ final class HomeFlowTest extends TestCase
             ->assertOk()
             ->assertSee('<title>Home · Soprano</title>')
             ->assertSeeInOrder(['Recently added', 'New Album', 'Old Album'])
-            // Nothing played or liked: those sections are left out.
-            ->assertDontSee('Recently played')
-            ->assertDontSee('Recently liked');
+            // Nothing played or liked: those sections are there but hidden,
+            // so the first play or like has somewhere to land.
+            ->assertSee('id="home-recently-played" aria-labelledby="recently-played" hidden')
+            ->assertSee('id="home-recently-liked" aria-labelledby="recently-liked" hidden')
+            // Sections that do not update themselves are left out.
+            ->assertDontSee('id="home-top-played"');
+    }
+
+    public function test_a_live_section_asks_for_itself_when_the_player_says_so(): void
+    {
+        $this->app->http()->get('/home')
+            ->assertSee('hx-get="/home/recently-liked/row" hx-trigger="soprano:liked from:body" hx-swap="outerHTML"')
+            ->assertSee('hx-get="/home/recently-played/row" hx-trigger="soprano:played from:body" hx-swap="outerHTML"');
+    }
+
+    public function test_a_section_s_row_on_its_own_is_what_home_shows(): void
+    {
+        $this->rows->track(1, 1, 1, 'Just Liked');
+        $this->app->pdo()->exec("INSERT INTO track_likes (user_id, track_id) VALUES ({$this->me}, 1)");
+
+        $row = $this->app->http()->get('/home/recently-liked/row')->assertOk();
+        $row->assertSee('<section class="lib-section" id="home-recently-liked"')
+            ->assertSee('Just Liked')
+            ->assertDontSee('<html')
+            ->assertDontSee(' hidden');
+
+        $this->app->http()->get('/home/nothing/row')->assertStatus(404);
     }
 
     public function test_recently_played_is_the_household_s_week_with_who_played_each(): void

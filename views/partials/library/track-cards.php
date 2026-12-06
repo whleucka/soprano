@@ -22,6 +22,7 @@
             <span class="lib-cover lib-cover-sm lib-cover-none" aria-hidden="true"><i class="bi bi-music-note"></i></span>
             <?php endif ?>
             <i class="bi bi-play-circle-fill lib-tcard-mark" aria-hidden="true"></i>
+            <i class="bi bi-volume-up-fill lib-now-mark" aria-hidden="true"></i>
             <span class="lib-card-title"><span class="visually-hidden">Play </span><?= $this->e($track['title']) ?></span>
             <?php if (($who[$track['id']] ?? null) !== null): ?>
             <span class="lib-tcard-tag"><i class="bi bi-clock-history" aria-hidden="true"></i> <?= $this->e($who[$track['id']]) ?></span>

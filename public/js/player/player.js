@@ -288,6 +288,12 @@ function start(bar, decks, remote) {
         changed();
         bar.hidden = false;
 
+        // A new play: home's Recently played asks for itself again. Not on
+        // a page load, which restores the play it already shows.
+        if (autoplay) {
+            document.body.dispatchEvent(new CustomEvent('soprano:played'));
+        }
+
         if (!autoplay) {
             return;
         }
@@ -556,12 +562,15 @@ function start(bar, decks, remote) {
 
         const track = now?.track ?? {};
 
+        // Never '#': htmx boosts a link when the page loads and passes over
+        // one that starts with '#', and a link it passed over reloads the
+        // page, which stops the music. The layout starts them at /queue too.
         return {
             title: track.title,
-            titleHref: track.hash ? `/track/${track.hash}` : '#',
+            titleHref: track.hash ? `/track/${track.hash}` : '/queue',
             artist: track.artist,
-            artistHref: track.artist_hash ? `/artist/${track.artist_hash}` : '#',
-            albumHref: track.album_hash ? `/album/${track.album_hash}` : '#',
+            artistHref: track.artist_hash ? `/artist/${track.artist_hash}` : '/queue',
+            albumHref: track.album_hash ? `/album/${track.album_hash}` : '/queue',
             album: track.album,
             cover: track.cover,
         };
@@ -928,6 +937,11 @@ function start(bar, decks, remote) {
         if (now?.track?.hash === hash && answer) {
             now.track.liked = answer.liked === true;
             show();
+        }
+
+        // Home's Recently liked asks for itself again.
+        if (answer) {
+            document.body.dispatchEvent(new CustomEvent('soprano:liked'));
         }
     }
 
