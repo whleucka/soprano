@@ -186,6 +186,47 @@ export function stallVerdict({ paused, error, readyState, currentTime, armedAt, 
  * skips (P6e). The player sends when `push` says the queue is full, every
  * FLUSH_MS, and when the page is hidden or left.
  */
+/**
+ * The player's keyboard shortcuts (P6e): the action a key asks for, or null.
+ * Never while typing, so a field keeps every key; never with Ctrl, Alt or
+ * Cmd, so the browser's own shortcuts stay its own. Space on a focused
+ * button or link presses that, as it always does.
+ */
+export const SHORTCUTS = {
+    ' ': 'toggle',
+    k: 'toggle',
+    n: 'next',
+    p: 'prev',
+    l: 'like',
+    s: 'shuffle',
+    r: 'repeat',
+    q: 'queue',
+    '/': 'search',
+    ArrowRight: 'forward',
+    ArrowLeft: 'back',
+    ArrowUp: 'louder',
+    ArrowDown: 'quieter',
+    m: 'mute',
+};
+
+export function shortcutFor({ key, ctrlKey = false, altKey = false, metaKey = false, target = null } = {}) {
+    if (ctrlKey || altKey || metaKey || typeof key !== 'string') {
+        return null;
+    }
+
+    const tag = String(target?.tagName ?? '').toUpperCase();
+
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) {
+        return null;
+    }
+
+    if (key === ' ' && (tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY')) {
+        return null;
+    }
+
+    return SHORTCUTS[key.length === 1 ? key.toLowerCase() : key] ?? null;
+}
+
 export class LogQueue {
     static MAX = 20;
 

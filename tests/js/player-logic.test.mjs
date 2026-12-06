@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    Advance, LogBudget, LogQueue, STALL_MAX_TRIES, formatTime, gainFactor, levels, logFields,
+    Advance, LogBudget, LogQueue, STALL_MAX_TRIES, shortcutFor, formatTime, gainFactor, levels, logFields,
     outgoing, previousAction, stallVerdict,
 } from '../../public/js/player/logic.js';
 
@@ -253,4 +253,23 @@ test('a full queue asks to be sent', () => {
     }
 
     assert.equal(full, true);
+});
+
+test('a key names the player action it stands for', () => {
+    assert.equal(shortcutFor({ key: ' ' }), 'toggle');
+    assert.equal(shortcutFor({ key: 'N' }), 'next');
+    assert.equal(shortcutFor({ key: 'l' }), 'like');
+    assert.equal(shortcutFor({ key: 'ArrowRight' }), 'forward');
+    assert.equal(shortcutFor({ key: '/' }), 'search');
+    assert.equal(shortcutFor({ key: 'x' }), null);
+});
+
+test('a shortcut gives way to typing, to the browser, and to a focused button', () => {
+    assert.equal(shortcutFor({ key: 'n', target: { tagName: 'input' } }), null);
+    assert.equal(shortcutFor({ key: 'n', target: { tagName: 'TEXTAREA' } }), null);
+    assert.equal(shortcutFor({ key: 'n', target: { tagName: 'DIV', isContentEditable: true } }), null);
+    assert.equal(shortcutFor({ key: 'r', ctrlKey: true }), null);
+    assert.equal(shortcutFor({ key: 'l', metaKey: true }), null);
+    assert.equal(shortcutFor({ key: ' ', target: { tagName: 'BUTTON' } }), null);
+    assert.equal(shortcutFor({ key: 'n', target: { tagName: 'BUTTON' } }), 'next');
 });

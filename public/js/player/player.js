@@ -16,7 +16,7 @@
 
 import {
     Advance, FLOOR, LogBudget, LogQueue, STALL_MS, crossfadeDue, fadeCurve, fadeLength, formatTime, gainFactor,
-    handoffWait, levels, logFields, outgoing, preloadDue, previousAction, stallVerdict,
+    handoffWait, levels, logFields, outgoing, preloadDue, previousAction, shortcutFor, stallVerdict,
 } from './logic.js';
 
 const bar = document.getElementById('player');
@@ -1090,6 +1090,60 @@ function start(bar, decks, remote) {
         shuffle: () => queueActions.shuffle(),
         repeat: () => queueActions.repeat(),
     };
+    // --- Keyboard shortcuts (logic.js, SHORTCUTS) ---------------------------
+
+    const SEEK_STEP = 10;
+    const VOLUME_STEP = 0.05;
+    let unmuted = volume || 1;
+
+    function setVolume(to) {
+        if (volume > 0) {
+            unmuted = volume;
+        }
+
+        ui.volume.value = String(Math.round(Math.min(1, Math.max(0, to)) * 100));
+        ui.volume.dispatchEvent(new Event('input'));
+    }
+
+    const keys = {
+        ...actions,
+        // The sidebar's link: the panel on a wide screen, the page elsewhere.
+        queue: () => document.querySelector('[data-queue-toggle]')?.click(),
+        search: () => {
+            const field = document.querySelector('.ls-top input[name="q"]');
+            field?.focus();
+            field?.select();
+        },
+        forward: () => seekBy(SEEK_STEP),
+        back: () => seekBy(-SEEK_STEP),
+        louder: () => setVolume(volume + VOLUME_STEP),
+        quieter: () => setVolume(volume - VOLUME_STEP),
+        mute: () => setVolume(volume > 0 ? 0 : unmuted),
+    };
+
+    /** A track only: a station has no place to seek to. */
+    function seekBy(seconds) {
+        if (!isTrack() || !Number.isFinite(audio.duration)) {
+            return;
+        }
+
+        touch();
+        audio.currentTime = Math.min(Math.max(0, audio.currentTime + seconds), Math.max(0, audio.duration - 1));
+        position();
+    }
+
+    document.addEventListener('keydown', (event) => {
+        const name = shortcutFor(event);
+
+        // Nothing to act on before anything has played, but / still searches.
+        if (!name || !keys[name] || (bar.hidden && name !== 'search')) {
+            return;
+        }
+
+        event.preventDefault();
+        keys[name]();
+    });
+
     bar.addEventListener('click', (event) => {
         const button = event.target.closest('[data-act]');
 
