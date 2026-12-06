@@ -550,3 +550,12 @@
 .wr-bars meter { width: 100%; }
 .wr-bar-count { text-align: right; font-variant-numeric: tabular-nums; }
 .wr-clock li { padding: 0; }
+
+/* The player bar: fixed to the foot of the window, outside #view. */
+.player-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 1030;
+    border-top: 1px solid var(--line);
+    background: var(--surface, var(--bs-body-bg));
+}

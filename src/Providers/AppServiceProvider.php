@@ -21,7 +21,7 @@ use App\Controllers\SearchController;
 use App\Controllers\StreamController;
 use App\Controllers\StreamTokenController;
 use App\Controllers\{AdminController, AuthController, EmailChangeController, EmailVerificationController, HomeController, PasswordResetController, TwoFactorChallengeController};
-use App\Http\Middleware\{RecordActivityMiddleware, RedirectUnauthenticatedMiddleware};
+use App\Http\Middleware\{BoostedRedirectMiddleware, RecordActivityMiddleware, RedirectUnauthenticatedMiddleware};
 use App\Listeners\AuditAccountEventsListener;
 use App\Listeners\AuditAdminEventsListener;
 use App\Library\TracksAdded;
@@ -230,7 +230,9 @@ final class AppServiceProvider extends ServiceProvider
         // Ahead of everything that costs anything, so a refused request never
         // reaches the session, the body parser or the database.
         RateLimitMiddleware::class,
-        HtmxRedirectMiddleware::class,
+        // Hydra's HtmxRedirectMiddleware, letting a boosted page follow its
+        // redirect and swap where it lands (the listener's shell, P6).
+        BoostedRedirectMiddleware::class,
         ParseBodyMiddleware::class,
         StartSessionMiddleware::class,
         // Right after the session it restores into, and ahead of everything

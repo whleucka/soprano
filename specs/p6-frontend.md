@@ -1,0 +1,138 @@
+# P6: Frontend
+
+Parent: `SPEC.md` §6. Status: **in progress**. Decisions approved 2026-12-06.
+
+P5 gave every page; P4 gave the player's JSON API. P6 joins them: a player
+that keeps playing while the listener moves between pages, the play buttons
+on every page, the queue page, radio and podcast audio, and a design pass
+for desktop and phone.
+
+## What Echo has
+
+- `hx-boost` on the layout: a link or form swaps `#view` only, so the
+  `<audio>` outside it keeps playing.
+- `player.js` (1180 lines) is re-run in global scope each time the server
+  swaps in the player partial, keeping state on `window.__…`. It holds:
+  - play, pause, next, previous, seek, volume (kept in localStorage), and the
+    lock screen controls (Media Session);
+  - ReplayGain through WebAudio for local files;
+  - buffering the next track near the end, and an opt-in crossfade;
+  - auto-advance with retries that cannot skip a track twice (P4 kept the
+    server half);
+  - stall recovery, and the playback diagnostics log;
+  - radio over HLS (`hls.js`), and podcast resume and progress.
+- `playlist.js` and the `/playlist*` routes: the queue as a side panel
+  (full screen on a phone).
+- `sw.js`, a service worker caching CSS, JS, images and covers, registered
+  on the live domain.
+- No CSP, so radio and podcast audio loads from anywhere.
+
+## Decisions (approved 2026-12-06)
+
+1. **Navigation stays `hx-boost`.** The layout gets a `#view` region, and
+   htmx swaps only that region, along with the title and history. Every
+   page already works without JavaScript (P5's whole-page decision), so a
+   failed swap is just an ordinary page load.
+2. **The player becomes one long-lived module driven by P4's JSON**, not a
+   server partial re-run on every track.
+   - Echo's `window.__crossfade` and `window.__preload` existed because
+     its script restarted on each swap. A module that stays loaded keeps
+     that state in ordinary variables.
+   - It is written as ES modules in `public/js/player/`, with no build
+     step. The decision-making parts are pure functions with `node --test`
+     tests: what to do at a track's end, retries, the crossfade curve,
+     when to buffer the next track, what counts as a skip. The DOM wiring
+     stays thin.
+3. **Radio and podcast audio comes from other sites, so the CSP widens for
+   audio only:**
+   - `media-src 'self' blob: https:`
+   - `connect-src 'self' https:` (hls.js fetches the playlist and its
+     segments itself)
+   - `img-src` stays `'self' data:`, and `script-src` stays nonce-locked.
+
+   Why not a list of hosts: the 91 stations span 22 hosts, and HLS
+   playlists redirect and point their segments at other CDNs (Akamai,
+   StreamTheWorld), so a list breaks quietly. Podcast audio goes through
+   tracking redirects to any host. Proxying through Soprano would hold a
+   PHP or nginx connection per listener for hours, and would make the
+   server fetch any URL a feed names.
+
+   The cost: script that slipped past the nonce could send data to any
+   HTTPS host. The nonce on `script-src` is what stops such a script from
+   running in the first place.
+4. **`hls.js` is vendored** as one file in `public/js/vendor/`, like htmx
+   and Bootstrap (Echo did the same). It runs with its web worker off, so
+   no `worker-src blob:` is needed. Safari plays HLS natively and skips it.
+5. **No service worker.** Hashed asset names already let browsers keep
+   files for a year, and Echo's offline cache was the source of its stale
+   pages. Echo's worker is still installed in listeners' browsers on the
+   live domain, though, so P6 ships a `/sw.js` that unregisters itself and
+   empties its caches. At cutover it replaces Echo's worker.
+6. **Bootstrap stays** (decided in P5). The design pass uses the theme from
+   Settings › Appearance for light and dark, and moving to Hydra's CSS stays
+   a later question.
+
+## Slices
+
+| Slice | What | Needs |
+|---|---|---|
+| P6a | Shell: `#view` and boost, title and history, theme, the bar the player lives in, the retiring `/sw.js` | none |
+| P6b | The music player: play buttons everywhere, controls, Media Session, ReplayGain, play logging, auto-advance, stall recovery, diagnostics | P6a |
+| P6c | The queue page; buffering the next track; crossfade | P6b |
+| P6d | Radio over HLS and podcast episodes (resume, progress, "just listen"); the CSP change | P6b |
+| P6e | Design pass for desktop and phone; keyboard shortcuts; the daily-driver week | the rest |
+
+### P6a: Shell ✅ 2026-12-06
+
+- **Boost:** `#shell` wraps `#view`. `#shell` carries the inherited boost
+  (`swap:outerSync select:#view target:#view`) and the inherited nonce, and
+  is never swapped. `#view` is the history element, so back and forward
+  re-fetch the page and take only its `#view`. `#player` sits outside
+  `#shell`.
+- **`public/js/shell.js`:**
+  - An answer with no `#view` (the sign-in page after the session ends,
+    the admin, an error page) becomes a full page load rather than an
+    empty screen. A refused POST stays with htmx's error handling.
+  - A new page starts at its top; back and forward keep the browser's
+    scroll.
+- **`App\Http\Middleware\BoostedRedirectMiddleware`** lets a boosted form
+  follow its redirect and swap where it lands. Hydra's
+  `HtmxRedirectMiddleware` would turn the redirect into a full page load.
+  Fragment requests still get Hydra's behaviour.
+- **Theme:** the listener's pages wear the Settings › Appearance palette.
+- **`public/sw.js`** empties every cache and unregisters, with no fetch
+  handler. It replaces Echo's worker at cutover.
+- **Checked in headless Chromium on dev (CDP):**
+  - A marker on `window` survived boosted links (including a second hop
+    from a swapped page), back and forward, a 422 form, and a form that
+    redirects.
+  - The admin, a 404 and an expired session were full page loads.
+  - The console was clean.
+  - `/sw.js` removed itself and Echo's cache.
+- **Tests:** `ShellLayoutTest` (6), `tests/js/shell.test.mjs` (6),
+  `tests/js/sw.test.mjs` (1).
+- **For the upstream list:**
+  - hx-csp's nonce rewrite matches `hx-nonce=` but not
+    `hx-nonce:inherited=`, so an inherited nonce inside a swapped fragment
+    keeps the response's value and is refused. That is why the boost sits
+    on `#shell`.
+  - `HtmxRedirectMiddleware` should pass boosted requests through.
+
+### Play buttons
+
+P4 starts a queue from a track, an album or an artist. P6b adds the rest of
+what Echo could play:
+- a playlist (and Liked, which is virtual);
+- a station, artist radio, a made-for-you mix, and Random by its seed;
+- a search's results;
+- Wrapped's top tracks;
+- a radio station, and a podcast episode.
+
+Each stays a `POST` with CSRF, and answers the queue as JSON.
+
+## Open with P6
+
+- **The rate limit:** 120 requests a minute app-wide, against a player's
+  requests (from P4). Measured during the daily-driver week.
+- **Real data for the week**, decided 2026-12-06: a fresh account against
+  the full library synced on dev. The importer stays in P8.

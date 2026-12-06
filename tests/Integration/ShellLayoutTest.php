@@ -1,0 +1,90 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Integration;
+
+use App\Repositories\PreferenceRepository;
+use App\Tests\Support\TestApp;
+use App\View\Themes;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\TestCase;
+
+/** The listener's shell (views/layouts/app.php): what boosted navigation and the player stand on. */
+#[CoversNothing]
+final class ShellLayoutTest extends TestCase
+{
+    private TestApp $app;
+
+    private int $listener;
+
+    protected function setUp(): void
+    {
+        $this->app = TestApp::boot();
+        $this->listener = $this->app->seed('listener');
+        $this->app->login('listener');
+    }
+
+    public function test_the_page_is_swapped_in_view_and_the_player_sits_outside_it(): void
+    {
+        $body = $this->app->http()->get('/home')->assertOk()->body();
+
+        $this->assertMatchesRegularExpression('/<div id="shell" hx-nonce:inherited="[^"]+" hx-boost:inherited="swap:outerSync select:#view target:#view">\s*<div id="view" hx-history-elt hx-nonce="[^"]+">/', $body);
+        $this->assertStringContainsString('/js/shell.', $body);
+
+        // The player comes after #shell closes: no swap reaches it.
+        $view = strpos($body, '<div id="view"');
+        $player = strpos($body, '<div id="player"');
+        $this->assertNotFalse($view);
+        $this->assertNotFalse($player);
+        $this->assertSame(1, substr_count($body, 'id="player"'));
+        $this->assertGreaterThan($view, $player);
+    }
+
+    public function test_the_shell_nonce_is_this_pages(): void
+    {
+        $response = $this->app->http()->get('/home');
+        preg_match('/hx-nonce:inherited="([^"]+)"/', $response->body(), $shell);
+        preg_match('/<script nonce="([^"]+)"/', $response->body(), $script);
+
+        $this->assertNotEmpty($shell[1] ?? null);
+        $this->assertSame($script[1] ?? null, $shell[1]);
+    }
+
+    public function test_links_into_the_admin_and_signing_out_are_not_boosted(): void
+    {
+        $this->app->http()->get('/home')
+            ->assertSee('href="/admin/settings" hx-boost="false" hx-nonce=')
+            ->assertSee('action="/logout" hx-boost="false" hx-nonce=');
+    }
+
+    public function test_the_listener_wears_their_theme(): void
+    {
+        $this->app->http()->get('/home')->assertSee('data-theme="' . Themes::FALLBACK . '"');
+
+        $other = array_values(array_diff($this->app->get(Themes::class)->names(), [Themes::FALLBACK]))[0];
+        $this->app->get(PreferenceRepository::class)->set($this->listener, Themes::PREFERENCE, $other);
+
+        $this->app->http()->get('/home')->assertSee('data-theme="' . $other . '"');
+    }
+
+    public function test_the_retiring_service_worker_is_served(): void
+    {
+        $script = (string) file_get_contents(dirname(__DIR__, 2) . '/public/sw.js');
+
+        $this->assertStringContainsString('caches.delete', $script);
+        $this->assertStringContainsString('registration.unregister', $script);
+        $this->assertStringNotContainsString("addEventListener('fetch'", $script);
+    }
+
+    public function test_a_boosted_form_follows_its_redirect_and_an_htmx_fragment_is_sent(): void
+    {
+        $boosted = $this->app->http()->post('/playlists', ['title' => 'Boosted'], ['HX-Request' => 'true', 'HX-Boosted' => 'true']);
+        $boosted->assertStatus(302);
+        $this->assertStringStartsWith('/playlists/', $boosted->header('Location'));
+
+        // A fragment request keeps Hydra's directive: there is no page to swap.
+        $fragment = $this->app->http()->post('/playlists', ['title' => 'Fragment'], ['HX-Request' => 'true']);
+        $fragment->assertOk()->assertSee('data-hydra-redirect="/playlists/');
+    }
+}
