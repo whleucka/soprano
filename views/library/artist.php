@@ -23,36 +23,32 @@
         </p>
         <div class="lib-actions">
             <?php if ($stats['tracks'] > 0): ?>
+            <?php /* Everything by them, album by album; Top tracks plays from a row. */ ?>
+            <button class="btn btn-primary btn-sm" type="button" data-play="/player/play/artist/<?= $this->e($artist->hash) ?>" title="Play"><i class="bi bi-play-fill" aria-hidden="true"></i> <span class="lib-label">Play</span></button>
             <?= $this->partial('partials/library/heart', ['action' => "/artist/{$artist->hash}/like", 'liked' => $liked, 'label' => $artist->name, 'back' => $back]) ?>
-            <a class="btn btn-sm btn-outline-secondary" href="/artist/<?= $this->e($artist->hash) ?>/radio"><i class="bi bi-broadcast" aria-hidden="true"></i> Artist radio</a>
-            <a class="btn btn-sm btn-outline-secondary" href="/playlists/add?src=artist&amp;ref=<?= $this->e($artist->hash) ?>"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add to playlist</a>
+            <a class="btn btn-sm btn-outline-secondary" href="/artist/<?= $this->e($artist->hash) ?>/radio" title="Artist radio"><i class="bi bi-broadcast" aria-hidden="true"></i> <span class="lib-label">Artist radio</span></a>
+            <a class="btn btn-sm btn-outline-secondary" href="/playlists/add?src=artist&amp;ref=<?= $this->e($artist->hash) ?>" title="Add to playlist"><i class="bi bi-plus-lg" aria-hidden="true"></i> <span class="lib-label">Add to playlist</span></a>
             <?php endif ?>
         </div>
     </div>
 </header>
 
+<?php /* Echo's artist page (P6e): their most played tracks, by everyone's
+   plays, each with its count; then the albums in a row that scrolls
+   sideways, as home's do. */ ?>
 <?php if ($top !== []): ?>
 <section class="lib-section" aria-labelledby="top-tracks">
-    <h2 class="lib-h2" id="top-tracks">Most played</h2>
-    <?= $this->partial('partials/library/tracks', ['tracks' => $top, 'back' => $back, 'albumArtist' => $artist->name, 'showAlbum' => true, 'plays' => $plays, 'source' => "artist:{$artist->hash}"]) ?>
+    <?= $this->partial('partials/library/row-head', ['id' => 'top-tracks', 'title' => 'Top tracks', 'icon' => 'bi-star-fill']) ?>
+    <?= $this->partial('partials/library/tracks', ['tracks' => $top, 'back' => $back, 'albumArtist' => $artist->name, 'showAlbum' => true, 'plays' => $plays, 'source' => "artist:{$artist->hash}", 'playAll' => false]) ?>
 </section>
 <?php endif ?>
 
-<?php foreach ([['albums', 'Albums', $own], ['appears-on', 'Appears on', $guest]] as [$id, $heading, $list]): ?>
+<?php foreach ([['albums', 'Albums', $own, 'bi-disc'], ['appears-on', 'Appears on', $guest, 'bi-people']] as [$id, $heading, $list, $icon]): ?>
 <?php if ($list !== []): ?>
 <section class="lib-section" aria-labelledby="<?= $this->e($id) ?>">
-    <h2 class="lib-h2" id="<?= $this->e($id) ?>"><?= $this->e($heading) ?></h2>
-    <ul class="lib-grid">
-        <?php foreach ($list as $album): ?>
-        <li>
-            <a class="lib-card" href="/album/<?= $this->e($album['hash']) ?>">
-                <?= $this->partial('partials/library/cover', ['key' => $album['cover'], 'alt' => '', 'size' => 'sm']) ?>
-                <span class="lib-card-title"><?= $this->e($album['title']) ?></span>
-                <span class="lib-card-meta"><?= $this->e($album['appears_on'] ? $album['artist'] : ($album['year'] ?? '')) ?></span>
-            </a>
-        </li>
-        <?php endforeach ?>
-    </ul>
+    <?= $this->partial('partials/library/row-head', ['id' => $id, 'title' => $heading, 'icon' => $icon]) ?>
+    <?php /* Their own albums say the year; ones they appear on, whose they are. */ ?>
+    <?= $this->partial('partials/library/albums', ['albums' => $list, 'byArtist' => $id === 'appears-on', 'row' => true]) ?>
 </section>
 <?php endif ?>
 <?php endforeach ?>

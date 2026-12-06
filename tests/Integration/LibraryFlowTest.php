@@ -125,7 +125,7 @@ final class LibraryFlowTest extends TestCase
         }
 
         $this->app->http()->get('/artist/' . md5('one'))
-            ->assertSee('Most played')
+            ->assertSee('Top tracks')
             ->assertSeeInOrder(['First', '2 plays', 'Second', '1 play'])
             ->assertDontSee('Guest Alone');
     }

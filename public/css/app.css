@@ -259,6 +259,19 @@
 
 .lib-section { margin-top: var(--s-6); }
 
+/* A header button's words, which a phone leaves to the icon (and the title
+   and a screen reader keep). */
+@media (max-width: 575.98px) {
+    .lib-actions .lib-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
 .lib-h2 {
     margin: 0 0 var(--s-3);
     font-size: var(--t-h2);
@@ -378,10 +391,12 @@
 .lib-track-play.lib-track-thumb .bi-play-fill { place-self: center; font-size: 1.5rem; }
 .lib-track-thumb:hover .lib-track-cover { opacity: 0.4; }
 
+/* A track's play count, Echo's way: the mark and the number. */
+.lib-track-plays .bi { color: var(--accent); }
+
 @media (max-width: 575.98px) {
     .lib-track { gap: var(--s-2); padding-inline: 0; }
-    .lib-track-who,
-    .lib-track-plays { display: none; }
+    .lib-track-who { display: none; }
 }
 
 .lib-grid {

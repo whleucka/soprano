@@ -17,12 +17,14 @@
 <?php $who ??= [] ?>
 <?php $removeFrom ??= null ?>
 <?php $source ??= 'list' ?>
+<?php /** @var bool $playAll a Play button over the list; a page with its own leaves it off */ ?>
+<?php $playAll ??= true ?>
 <?php $disc = null ?>
 <?php /* The list is remembered as shown, so each play button plays this list
    from its row (Player\Listings); the player module (public/js/player)
    answers the buttons. */ ?>
 <?php $playUrl = $tracks === [] ? null : '/player/play/list/' . $listings->remember($source, array_column($tracks, 'id')) ?>
-<?php if ($playUrl !== null): ?>
+<?php if ($playUrl !== null && $playAll): ?>
 <p class="lib-play-all">
     <button class="btn btn-primary btn-sm" type="button" data-play="<?= $this->e($playUrl) ?>" data-index="0"><i class="bi bi-play-fill" aria-hidden="true"></i> Play</button>
 </p>
@@ -62,7 +64,7 @@
         <span class="lib-track-who" title="Played last by"><i class="bi bi-person" aria-hidden="true"></i> <?= $this->e($who[$track['id']]) ?></span>
         <?php endif ?>
         <?php if (isset($plays[$track['id']])): ?>
-        <span class="lib-track-plays"><?= $this->e($plays[$track['id']]) ?> <?= $plays[$track['id']] === 1 ? 'play' : 'plays' ?></span>
+        <span class="lib-track-plays" title="<?= $this->e($plays[$track['id']]) ?> <?= $plays[$track['id']] === 1 ? 'play' : 'plays' ?>"><i class="bi bi-play-fill" aria-hidden="true"></i> <?= $this->e($plays[$track['id']]) ?><span class="visually-hidden"> <?= $plays[$track['id']] === 1 ? 'play' : 'plays' ?></span></span>
         <?php endif ?>
         <span class="lib-track-len"><?= $this->e(\App\View\Media::duration($track['length_ms'])) ?></span>
         <div class="dropdown lib-track-menu">
