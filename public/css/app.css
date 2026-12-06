@@ -479,3 +479,42 @@
 
 .radio-name { flex: 1 1 auto; }
 .radio-name .lib-card-meta { display: block; }
+
+/* Podcasts ------------------------------------------------------------------- */
+
+.pod-genres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pod-description { max-width: 48rem; margin-top: var(--s-4); }
+
+.pod-progress,
+.pod-episodes {
+    max-width: 48rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+}
+
+.pod-progress li,
+.pod-episodes li {
+    padding: var(--s-2) 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.pod-progress li {
+    display: flex;
+    gap: var(--s-3);
+    align-items: center;
+}
+
+.pod-progress-text { display: flex; flex: 1 1 auto; flex-direction: column; }
+.pod-episode-title { display: block; font-weight: 600; }
+.pod-episode-description { margin: var(--s-1) 0 0; color: var(--muted); font-size: var(--t-small); }
+.pod-bar { width: 100%; max-width: 16rem; height: 0.4rem; }

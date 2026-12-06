@@ -3,7 +3,8 @@
 <?php /** @var string|null $key the cover or picture's key on the public disk */ ?>
 <?php /** @var string $alt */ ?>
 <?php /** @var string $size 'lg' on a page's header, 'sm' in a grid */ ?>
-<?php $url = $media->url($key) ?>
+<?php /** @var string|null $src a ready address instead of a key: a podcast's art (Podcasts\Artwork) */ ?>
+<?php $url = isset($src) ? $src : $media->url($key ?? null) ?>
 <?php if ($url !== null): ?>
 <img class="lib-cover lib-cover-<?= $this->e($size) ?>" src="<?= $this->e($url) ?>" alt="<?= $this->e($alt) ?>" loading="lazy">
 <?php else: ?>

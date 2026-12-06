@@ -214,18 +214,43 @@ as in P4.
 - **Tests:** `MixesFlowTest` (13) and `FetchStationCoverTest` (5), plus
   unit tests for the dealer, the stations' thresholds, filters and hours,
   and the genre family (17).
-### P5e: Podcasts
+### P5e: Podcasts ✅ 2026-12-05
 
-- **Search and best of:** use ListenNotes, cached, and answer cleanly when
-  the key is missing or the quota is spent.
+- **ListenNotes** (`App\Podcasts\ListenNotes`) talks to API v2 directly
+  through `hydrakit/http-client`; Echo used ListenNotes' SDK.
+  - The key goes in an `X-ListenAPI-Key` header and is never logged.
+  - Only good answers are cached: searches for 10 minutes, shows and best
+    of for an hour, genres for a week.
+  - With no `LISTENNOTES_KEY`, nothing is asked and the pages say podcast
+    search is off. Echo called the mock server instead.
+  - Each failure gets its own 503 message: quota spent (429), key refused
+    (401/403), and down (no answer, 5xx, or not JSON).
+  - The free plan's 30-result search limit ends the "More" links.
 - **Pages:**
-  - **Show:** a show and its episodes.
-  - **Liked:** liked shows.
-  - **In progress:** episodes started but not finished (P4's
-    `podcast_progress`), with dismiss (P4 has the POST).
-- **Tests:** `FakeClient` scripts ListenNotes. One test checks a second
-  search is answered from the cache.
-
+  - `/podcasts` has the search, genres for best of, Continue listening
+    (with dismiss) and your liked shows.
+  - `/podcasts/search?q=&offset=` and `/podcasts/best?genre=&page=` page
+    on with a link, where Echo's htmx appended.
+  - `/podcasts/{hash}?next=` shows a show and its episodes, each with a
+    progress bar, and "Older episodes".
+  - `POST /podcasts/{hash}/like` keeps a snapshot in `podcasts` (Echo did
+    the same), so liked shows, and a liked show's page, still draw when
+    ListenNotes is off or down. Unliking needs no API call.
+  - `POST /podcasts/progress/{episode}/dismiss` redirects back, for the
+    pages. P4's `/podcast/dismiss` stays for the player.
+  - Home gains Continue listening and Your podcasts.
+- **Artwork** (`App\Podcasts\Artwork`) follows the covers decision: the
+  browser never asks another site for a picture.
+  - Search results are too many and too short-lived to copy to disk, so a
+    page's picture goes through `/podcasts/art/{token}`, fetched here and
+    cached for a week.
+  - It is not an open proxy. The token is the address signed with
+    `APP_KEY`, the host must be on listennotes.com over HTTPS, and only
+    JPEG, PNG, GIF and WebP are served (an SVG could carry script).
+- **Left for later:** playing an episode, and Echo's "just listen", are P6.
+- **Tests:** `PodcastFlowTest` (14). It scripts ListenNotes with
+  `FakeClient`, and checks that a second search is answered from the cache,
+  as is a second picture.
 ### P5f: Settings, wrapped, status, cleanup
 
 - **Settings:** a "Player" tab on the skeleton's settings for the five
@@ -322,3 +347,15 @@ The rows are filled in as each slice lands.
 | `GET /radio/{hash}/like` | Folded into `GET /radio` (the heart's state) | P5d |
 | `GET /radio/{hash}/like-toggle` | `POST /radio/{hash}/like` | P5d |
 | `GET /playlists/random` | `GET /playlists/random?seed=` | P5d |
+| `GET /podcasts` | `GET /podcasts` | P5e |
+| `GET /podcasts/search` | `GET /podcasts/search?q=&offset=` | P5e |
+| `GET /podcasts/best` | `GET /podcasts/best?genre=&page=` | P5e |
+| `GET /podcasts/liked` | Folded into `GET /podcasts` | P5e |
+| `GET /podcasts/in-progress` | Folded into `GET /podcasts` | P5e |
+| `GET /podcasts/progress/{episodeId}/dismiss` | `POST /podcasts/progress/{episode}/dismiss` | P5e |
+| `GET /podcasts/{hash}` | `GET /podcasts/{hash}` | P5e |
+| `GET /podcasts/{hash}/episodes` | `GET /podcasts/{hash}?next=` | P5e |
+| `GET /podcasts/{hash}/like` | Folded into the show page (the heart's state) | P5e |
+| `GET /podcasts/{hash}/like-toggle` | `POST /podcasts/{hash}/like` | P5e |
+| `GET /home/my-podcasts` | A section of `/home` | P5e |
+| `GET /home/continue-listening` | A section of `/home` | P5e |

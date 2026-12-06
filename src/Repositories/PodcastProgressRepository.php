@@ -139,4 +139,34 @@ final class PodcastProgressRepository
             'duration_sec' => $row['duration_sec'] === null ? null : (int) $row['duration_sec'],
         ];
     }
+
+    /**
+     * Where someone is in each of these episodes, for an episode list.
+     *
+     * @param list<string> $episodeIds
+     * @return array<string, array{position_ms: int, duration_sec: ?int}>
+     */
+    public function positions(int $userId, array $episodeIds): array
+    {
+        if ($episodeIds === []) {
+            return [];
+        }
+
+        $in = implode(', ', array_fill(0, count($episodeIds), '?'));
+        $rows = $this->db->select(
+            "SELECT episode_id, position_ms, duration_sec FROM podcast_progress WHERE user_id = ? AND position_ms > 0 AND episode_id IN ({$in})",
+            [$userId, ...$episodeIds],
+        );
+
+        $out = [];
+
+        foreach ($rows as $row) {
+            $out[(string) $row['episode_id']] = [
+                'position_ms' => (int) $row['position_ms'],
+                'duration_sec' => $row['duration_sec'] === null ? null : (int) $row['duration_sec'],
+            ];
+        }
+
+        return $out;
+    }
 }

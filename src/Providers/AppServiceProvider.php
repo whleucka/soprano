@@ -6,12 +6,13 @@ namespace App\Providers;
 
 use App\Admin\Actions\FlushCache;
 use App\Admin\Modules\{AccessModule, ActivityModule, AuditModule, DashboardModule, FailedJobsModule, FilesModule, JobsModule, LogsModule, MailModule, RateLimitsModule, ScheduledRunsModule, SchedulerModule, SessionsModule, SettingsModule, SystemHealthModule, UsersModule};
-use App\Config\{AppConfig, CspConfig, DbConfig, LibraryConfig, LogConfig, RouteConfig, TranscodeConfig};
+use App\Config\{AppConfig, CspConfig, DbConfig, LibraryConfig, LogConfig, PodcastConfig, RouteConfig, TranscodeConfig};
 use App\Controllers\Api\MeController;
 use App\Controllers\LibraryController;
 use App\Controllers\PlayerController;
 use App\Controllers\MixController;
 use App\Controllers\PlaylistController;
+use App\Controllers\PodcastController;
 use App\Controllers\RadioController;
 use App\Controllers\SearchController;
 use App\Controllers\StreamController;
@@ -154,6 +155,7 @@ final class AppServiceProvider extends ServiceProvider
         PlaylistController::class,
         MixController::class,
         RadioController::class,
+        PodcastController::class,
     ];
 
     /**
@@ -279,6 +281,9 @@ final class AppServiceProvider extends ServiceProvider
             return TranscodeConfig::fromEnvironment($container->get(Environment::class));
         });
 
+        $container->singleton(PodcastConfig::class, function () use ($container) {
+            return PodcastConfig::fromEnvironment($container->get(Environment::class));
+        });
         $container->singleton(LibraryConfig::class, function () use ($container) {
             return LibraryConfig::fromEnvironment($container->get(Environment::class));
         });

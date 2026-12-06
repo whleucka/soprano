@@ -16,6 +16,7 @@
                 <li class="nav-item"><a class="nav-link" href="/search">Search</a></li>
                 <li class="nav-item"><a class="nav-link" href="/playlists">Playlists</a></li>
                 <li class="nav-item"><a class="nav-link" href="/radio">Radio</a></li>
+                <li class="nav-item"><a class="nav-link" href="/podcasts">Podcasts</a></li>
             </ul>
             <?php if ($user !== null): ?>
             <div class="dropdown">

@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Mixes\ArtistRadio;
 use App\Mixes\AutoPlaylists;
 use App\Mixes\Stations;
+use App\Podcasts\Podcasts;
 use App\Repositories\ListeningRepository;
 use App\Repositories\PlaylistRepository;
 use App\Repositories\RadioRepository;
@@ -24,7 +25,8 @@ use Psr\Http\Message\ResponseInterface as Response;
 
 /**
  * The front door, and a listener's home: the stations, the mixes made for
- * them, what was added, played and liked, artist radio and favourite radio.
+ * them, podcast episodes to carry on with, what was added, played and
+ * liked, artist radio, favourite radio and liked podcasts.
  *
  * Echo loaded each home section as its own htmx fragment; here they are one
  * page, and a section with nothing in it is left out. Each section's heading
@@ -64,6 +66,7 @@ final class HomeController extends Controller
         private readonly PlaylistRepository $playlists,
         private readonly RadioRepository $radio,
         private readonly TimezoneInterface $timezone,
+        private readonly Podcasts $podcasts,
     ) {
         parent::__construct($respond, $view);
     }
@@ -101,6 +104,8 @@ final class HomeController extends Controller
             'mixes' => $this->playlists->generatedFor($user, array_keys(AutoPlaylists::SLOTS)),
             'seeds' => $this->artistRadio->seeds($user),
             'radio' => $this->radio->liked($user, self::ON_HOME * 2),
+            'listening' => $this->podcasts->inProgress($user, self::ON_HOME),
+            'shows' => $this->podcasts->liked($user, self::ON_HOME * 2),
         ]);
     }
 
