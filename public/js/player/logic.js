@@ -180,6 +180,41 @@ export function stallVerdict({ paused, error, readyState, currentTime, armedAt, 
  * Caps on the diagnostics log: it must never become what breaks playback,
  * so a stuck loop cannot flood it. Bursts of one event collapse to one.
  */
+/**
+ * Diagnostics wait here and travel together: every change of track is half a
+ * dozen media events, and a request each spent the app's rate limit on a few
+ * skips (P6e). The player sends when `push` says the queue is full, every
+ * FLUSH_MS, and when the page is hidden or left.
+ */
+export class LogQueue {
+    static MAX = 20;
+
+    static FLUSH_MS = 10_000;
+
+    constructor() {
+        this.items = [];
+    }
+
+    /** Queues one event's fields; true when the queue is full and should go. */
+    push(fields, now) {
+        this.items.push({ fields, at: now });
+
+        return this.items.length >= LogQueue.MAX;
+    }
+
+    /** Everything queued, each with how long ago it happened (`ag`), and empties the queue. */
+    drain(now) {
+        const out = this.items.map(({ fields, at }) => ({ ...fields, ag: String(Math.max(0, now - at)) }));
+        this.items = [];
+
+        return out;
+    }
+
+    get size() {
+        return this.items.length;
+    }
+}
+
 export class LogBudget {
     static MAX = 300;
 

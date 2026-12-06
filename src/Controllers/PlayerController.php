@@ -42,6 +42,9 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 #[RouteGroup(prefix: '/player', middleware: [AuthenticateMiddleware::class])]
 final class PlayerController extends Controller
 {
+    /** The most events one log request is taken for; the player sends 20. */
+    public const LOG_BATCH = 50;
+
     public function __construct(
         Responder $respond,
         ViewInterface $view,
@@ -321,16 +324,29 @@ final class PlayerController extends Controller
     }
 
     /**
-     * A playback event from the player (see ClientLog). Sent with
+     * Playback events from the player (see ClientLog). Sent with
      * navigator.sendBeacon(), which can set no header, so the CSRF token
      * rides in the form as `_token`. Always 204: the player does nothing
      * with an answer.
+     *
+     * They come together, as `batch`: a JSON list of events. One request
+     * each spent the app-wide rate limit on a few skipped tracks, every
+     * change of track being half a dozen media events (P6e). One event in
+     * the form itself is still taken.
      */
     #[Route('/log', methods: ['POST'])]
     public function log(Request $request): Response
     {
         $body = $request->getParsedBody();
-        $this->clientLog->record($this->userId(), is_array($body) ? $body : []);
+        $body = is_array($body) ? $body : [];
+        $batch = is_string($body['batch'] ?? null) ? json_decode($body['batch'], true) : null;
+        $events = is_array($batch) ? array_slice(array_values($batch), 0, self::LOG_BATCH) : [$body];
+
+        foreach ($events as $fields) {
+            if (is_array($fields)) {
+                $this->clientLog->record($this->userId(), $fields);
+            }
+        }
 
         return $this->respond->noContent();
     }

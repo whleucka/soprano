@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Integration;
 
 use App\Player\ClientLog;
+use App\Controllers\PlayerController;
 use App\Repositories\PodcastProgressRepository;
 use App\Tests\Support\TestApp;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -54,6 +55,32 @@ final class PlayerDiagnosticsFlowTest extends TestCase
         $this->assertNotNull($pause);
         $this->assertArrayNotHasKey('track', $pause['context']);
         $this->assertArrayNotHasKey('audio_context', $pause['context']);
+    }
+
+    public function test_a_batch_of_events_is_one_request_and_each_keeps_its_moment(): void
+    {
+        $batch = json_encode([
+            ['e' => 'abort', 'ty' => 'track', 'ag' => '4200'],
+            ['e' => 'not-an-event'],
+            'not even a list of fields',
+            ['e' => 'playing', 'ty' => 'track', 'rs' => '4', 'ag' => '3900'],
+        ]);
+
+        $this->app->http()->post('/player/log', ['batch' => $batch])->assertStatus(204);
+
+        $this->assertSame(4200, $this->line('Player: abort')['context']['ago_ms'] ?? null);
+        $this->assertSame(4, $this->line('Player: playing')['context']['ready_state'] ?? null);
+        $this->assertNull($this->line('Player: not-an-event'));
+    }
+
+    public function test_a_batch_is_capped(): void
+    {
+        $batch = json_encode(array_fill(0, PlayerController::LOG_BATCH + 10, ['e' => 'pause']));
+
+        $this->app->http()->post('/player/log', ['batch' => $batch])->assertStatus(204);
+
+        $paused = array_filter($this->app->log()->records(), static fn (array $r): bool => $r['message'] === 'Player: pause');
+        $this->assertCount(PlayerController::LOG_BATCH, $paused);
     }
 
     public function test_podcast_progress_and_dismiss_through_the_routes(): void

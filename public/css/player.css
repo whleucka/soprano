@@ -23,10 +23,15 @@ body:has(.ls) {
 
 /* While a page loads ------------------------------------------------------- */
 
+/* Echo's rainbow. htmx sets .htmx-request on it for the length of a swap
+   (hx-indicator on #shell): it grows towards the right while the request is
+   out, then fills the width and fades as the request ends. Without that
+   finish a page that answers in a few milliseconds, as most do, would never
+   show it at all. */
 .ls-loading {
     position: fixed;
     inset: 0 0 auto 0;
-    height: 3px;
+    height: 4px;
     z-index: 2000;
     pointer-events: none;
     background: linear-gradient(90deg,
@@ -34,15 +39,15 @@ body:has(.ls) {
         var(--player-loading-4), var(--player-loading-5), var(--player-loading-6),
         var(--player-loading-1));
     background-size: 300% 100%;
-    transform: scaleX(0);
+    transform: scaleX(1);
     transform-origin: left center;
     opacity: 0;
-    transition: opacity 200ms ease-out 80ms;
+    transition: opacity 350ms ease-out 200ms;
 }
 
 .ls-loading.htmx-request {
     opacity: 1;
-    transition: opacity 80ms ease-in;
+    transition: none;
     animation:
         ls-progress 4s cubic-bezier(0.1, 0.7, 0.1, 1) forwards,
         ls-rainbow 1.2s linear infinite;

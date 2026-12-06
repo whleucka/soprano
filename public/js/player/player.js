@@ -15,7 +15,7 @@
    them. */
 
 import {
-    Advance, FLOOR, LogBudget, STALL_MS, crossfadeDue, fadeCurve, fadeLength, formatTime, gainFactor,
+    Advance, FLOOR, LogBudget, LogQueue, STALL_MS, crossfadeDue, fadeCurve, fadeLength, formatTime, gainFactor,
     handoffWait, levels, logFields, outgoing, preloadDue, previousAction, stallVerdict,
 } from './logic.js';
 
@@ -149,6 +149,7 @@ function start(bar, decks, remote) {
     // --- Diagnostics --------------------------------------------------------
 
     const budget = new LogBudget();
+    const logs = new LogQueue();
 
     /**
      * `deck` names the element the line is about. During a fade the
@@ -163,7 +164,7 @@ function start(bar, decks, remote) {
             return;
         }
 
-        beacon('/player/log', logFields(event, deck, {
+        const full = logs.push(logFields(event, deck, {
             type: kind(),
             hash: offscreen ? null : hashOf(now),
             visible: document.visibilityState === 'visible',
@@ -171,8 +172,21 @@ function start(bar, decks, remote) {
             ui: Date.now() - touched < 1000,
             note: offscreen ? ['offscreen-el', note].filter(Boolean).join(' ') : note,
             crossfade: xf !== null,
-        }));
+        }), Date.now());
+
+        // A page on its way out may not get another chance.
+        if (full || event === 'pagehide' || (event === 'visibility' && document.visibilityState === 'hidden')) {
+            sendLogs();
+        }
     }
+
+    function sendLogs() {
+        if (logs.size > 0) {
+            beacon('/player/log', { batch: JSON.stringify(logs.drain(Date.now())) });
+        }
+    }
+
+    setInterval(sendLogs, LogQueue.FLUSH_MS);
 
     /** A listener for the deck playing only: the other is buffering, fading out or idle. */
     const onCurrent = (type, handler) => elements.forEach((deck) => deck.addEventListener(type, (event) => {

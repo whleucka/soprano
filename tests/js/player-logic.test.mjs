@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    Advance, LogBudget, STALL_MAX_TRIES, formatTime, gainFactor, levels, logFields,
+    Advance, LogBudget, LogQueue, STALL_MAX_TRIES, formatTime, gainFactor, levels, logFields,
     outgoing, previousAction, stallVerdict,
 } from '../../public/js/player/logic.js';
 
@@ -230,4 +230,27 @@ test('the fade keeps the power steady: in² + out² holds at the peak²', () => 
 
     // Each side tops out at its own ReplayGain, not at 1.
     assert.ok(Math.abs(fadeCurve(0.5, true).at(-1)[1] - 0.5) < 1e-9);
+});
+
+test('diagnostics wait and go together, each saying how long ago it happened', () => {
+    const queue = new LogQueue();
+
+    assert.equal(queue.push({ e: 'abort' }, 1_000), false);
+    assert.equal(queue.push({ e: 'playing' }, 1_400), false);
+    assert.equal(queue.size, 2);
+
+    assert.deepEqual(queue.drain(5_000), [{ e: 'abort', ag: '4000' }, { e: 'playing', ag: '3600' }]);
+    assert.equal(queue.size, 0);
+    assert.deepEqual(queue.drain(6_000), []);
+});
+
+test('a full queue asks to be sent', () => {
+    const queue = new LogQueue();
+    let full = false;
+
+    for (let i = 0; i < LogQueue.MAX; i++) {
+        full = queue.push({ e: 'waiting' }, i);
+    }
+
+    assert.equal(full, true);
 });

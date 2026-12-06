@@ -86,6 +86,9 @@ final class ClientLog
             // absence is the signal: something outside the page stopped play.
             'ui' => $int('ui', 1),
             'note' => $note === '' ? null : $note,
+            // How long before the batch was sent it happened: events travel
+            // together, so their own moment would otherwise be lost.
+            'ago_ms' => $int('ag', self::DAY_MS),
         ], static fn (mixed $value): bool => $value !== null);
 
         $this->log->info("Player: {$event}", $context);
