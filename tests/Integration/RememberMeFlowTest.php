@@ -37,7 +37,7 @@ final class RememberMeFlowTest extends TestCase
 
     public function test_ticked_the_sign_in_sets_a_cookie_that_signs_the_browser_in_again(): void
     {
-        $response = $this->signIn('clerk', remember: true)->assertRedirect('/admin');
+        $response = $this->signIn('clerk', remember: true)->assertRedirect('/home');
 
         $cookie = $this->rememberCookie($response);
         $this->assertNotNull($cookie, 'no remember-me cookie was set');
@@ -56,7 +56,7 @@ final class RememberMeFlowTest extends TestCase
 
     public function test_unticked_there_is_no_cookie_and_nothing_remembered(): void
     {
-        $response = $this->signIn('clerk', remember: false)->assertRedirect('/admin');
+        $response = $this->signIn('clerk', remember: false)->assertRedirect('/home');
 
         $this->assertNull($this->rememberCookie($response));
         $this->assertNull($this->app->db()->selectOne('SELECT id FROM sign_ins WHERE remember_hash IS NOT NULL'));
@@ -90,7 +90,7 @@ final class RememberMeFlowTest extends TestCase
         $password = $this->signIn('clerk', remember: true)->assertRedirect('/two-factor');
         $this->assertNull($this->rememberCookie($password), 'not before the second factor');
 
-        $code = $this->app->http()->post('/two-factor', ['code' => $this->code()])->assertRedirect('/admin');
+        $code = $this->app->http()->post('/two-factor', ['code' => $this->code()])->assertRedirect('/home');
         $this->assertNotNull($this->rememberCookie($code));
     }
 

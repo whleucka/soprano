@@ -53,14 +53,14 @@ final class TwoFactorLoginFlowTest extends TestCase
 
     public function test_an_account_without_one_signs_in_as_before(): void
     {
-        $this->app->login('boss')->assertRedirect('/admin');
+        $this->app->login('boss')->assertRedirect('/home');
     }
 
     public function test_the_right_code_signs_in(): void
     {
         $this->app->login('clerk');
 
-        $this->http->post('/two-factor', ['code' => $this->code()])->assertRedirect('/admin');
+        $this->http->post('/two-factor', ['code' => $this->code()])->assertRedirect('/home');
         $this->http->get('/admin')->assertRedirect('/admin/dashboard');
     }
 
@@ -91,7 +91,7 @@ final class TwoFactorLoginFlowTest extends TestCase
         $this->http->get('/two-factor?recovery=1')->assertOk()->assertSee('Recovery code');
 
         $this->http->post('/two-factor', ['code_type' => 'recovery', 'code' => strtoupper($this->codes[3])])
-            ->assertRedirect('/admin');
+            ->assertRedirect('/home');
         $this->app->work();
         $this->app->mailer()->assertSentTo('clerk@example.com');
         $this->assertStringContainsString('9 recovery codes left', (string) $this->app->mailer()->sent()[0]->getText());
@@ -106,7 +106,7 @@ final class TwoFactorLoginFlowTest extends TestCase
     public function test_a_recovery_code_used_to_sign_in_is_audited_with_how_many_are_left(): void
     {
         $this->app->login('clerk');
-        $this->http->post('/two-factor', ['code_type' => 'recovery', 'code' => $this->codes[3]])->assertRedirect('/admin');
+        $this->http->post('/two-factor', ['code_type' => 'recovery', 'code' => $this->codes[3]])->assertRedirect('/home');
 
         $rows = $this->app->db()->select("SELECT * FROM audit WHERE message = 'account.recovery_code_used'");
 

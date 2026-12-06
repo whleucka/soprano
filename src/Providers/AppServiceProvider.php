@@ -10,6 +10,7 @@ use App\Config\{AppConfig, CspConfig, DbConfig, LibraryConfig, LogConfig, RouteC
 use App\Controllers\Api\MeController;
 use App\Controllers\LibraryController;
 use App\Controllers\PlayerController;
+use App\Controllers\SearchController;
 use App\Controllers\StreamController;
 use App\Controllers\StreamTokenController;
 use App\Controllers\{AdminController, AuthController, EmailChangeController, EmailVerificationController, HomeController, PasswordResetController, TwoFactorChallengeController};
@@ -143,6 +144,7 @@ final class AppServiceProvider extends ServiceProvider
         StreamController::class,
         PlayerController::class,
         LibraryController::class,
+        SearchController::class,
     ];
 
     /**

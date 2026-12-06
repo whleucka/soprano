@@ -6,13 +6,14 @@
    stays put between pages is P6's; the links are added as their pages land. */ ?>
 <nav class="navbar navbar-expand-md app-nav" aria-label="Main">
     <div class="container-xl">
-        <a class="navbar-brand app-brand" href="/">Soprano</a>
+        <a class="navbar-brand app-brand" href="/home">Soprano</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#app-nav-links" aria-controls="app-nav-links" aria-expanded="false" aria-label="Menu">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="app-nav-links">
             <ul class="navbar-nav me-auto">
-                <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="/home">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="/search">Search</a></li>
             </ul>
             <?php if ($user !== null): ?>
             <div class="dropdown">

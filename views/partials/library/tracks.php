@@ -5,10 +5,12 @@
 <?php /** @var bool $showAlbum a list across albums names each track's album */ ?>
 <?php /** @var bool $discs more than one disc: a heading before each */ ?>
 <?php /** @var array<int, int> $plays track id => plays, for a most-played list */ ?>
+<?php /** @var array<int, ?string> $who track id => who played it last, for the household's listening */ ?>
 <?php $albumArtist ??= null ?>
 <?php $showAlbum ??= false ?>
 <?php $discs ??= false ?>
 <?php $plays ??= [] ?>
+<?php $who ??= [] ?>
 <?php $disc = null ?>
 <ol class="lib-tracks">
     <?php foreach ($tracks as $i => $track): ?>
@@ -25,6 +27,9 @@
             <span class="lib-track-by"><a href="/album/<?= $this->e($track['album_hash']) ?>"><?= $this->e($track['album']) ?></a></span>
             <?php endif ?>
         </span>
+        <?php if (($who[$track['id']] ?? null) !== null): ?>
+        <span class="lib-track-who" title="Played last by"><i class="bi bi-person" aria-hidden="true"></i> <?= $this->e($who[$track['id']]) ?></span>
+        <?php endif ?>
         <?php if (isset($plays[$track['id']])): ?>
         <span class="lib-track-plays"><?= $this->e($plays[$track['id']]) ?> <?= $plays[$track['id']] === 1 ? 'play' : 'plays' ?></span>
         <?php endif ?>

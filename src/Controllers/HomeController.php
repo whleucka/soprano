@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Repositories\ListeningRepository;
+use App\Repositories\TrackRepository;
 use Hydra\Auth\AuthenticateMiddleware;
 use Hydra\Auth\Contracts\GuardInterface;
 use Hydra\Http\Attributes\Route;
+use Hydra\Http\Exceptions\NotFoundException;
 use Hydra\Http\Responder;
 use Hydra\Seo\SiteMeta;
 use Hydra\View\Contracts\ViewInterface;
@@ -14,14 +17,38 @@ use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ResponseInterface as Response;
 
 /**
- * The public front door: everything reachable without an account, and for a
- * signed-in visitor, a box that refreshes live when `demo` is broadcast.
+ * The front door, and a listener's home: what was added, played and liked.
+ *
+ * Echo loaded each home section as its own htmx fragment; here they are one
+ * page, and a section with nothing in it is left out. Each section's heading
+ * links to the whole of it (`/home/{section}`), where Echo used a "More"
+ * search feed.
  */
 final class HomeController extends Controller
 {
+    /** Where a listener lands after signing in, and where `/` sends them. */
+    public const PATH = '/home';
+
+    /** Rows per section on the home page, and on a section's own page. */
+    public const ON_HOME = 10;
+
+    public const IN_FULL = 200;
+
+    /** @var array<string, string> slug => heading, in page order */
+    public const SECTIONS = [
+        'recently-added' => 'Recently added',
+        'recently-played' => 'Recently played',
+        'top-played-month' => 'Top this month',
+        'recently-liked' => 'Recently liked',
+        'top-played' => 'Top played',
+        'rediscover' => 'Rediscover',
+    ];
+
     public function __construct(
         Responder $respond,
         ViewInterface $view,
+        private readonly ListeningRepository $listening,
+        private readonly TrackRepository $tracks,
         private readonly GuardInterface $guard,
         private readonly ClockInterface $clock,
         private readonly SiteMeta $site,
@@ -29,21 +56,94 @@ final class HomeController extends Controller
         parent::__construct($respond, $view);
     }
 
+    /** A guest gets the front door; a listener goes home. */
     #[Route('/')]
     public function index(): Response
     {
+        if ($this->guard->check()) {
+            return $this->respond->redirect(self::PATH);
+        }
+
         return $this->render('home', [
-            'demo' => $this->guard->check() ? $this->clock->now() : null,
             // The one public page, so the one that asks to be indexed and
             // previewed; every page without a Meta is noindex (layouts/base).
-            'meta' => $this->site->page('Home', 'A small PHP framework created by Will Hleucka.', '/'),
+            'meta' => $this->site->page('Home', 'Your music library, streamed to your browser.', '/'),
         ]);
     }
 
-    /** The live box on its own, which it fetches to replace itself on sse:demo. */
+    #[Route('/home', middleware: [AuthenticateMiddleware::class])]
+    public function home(): Response
+    {
+        $sections = [];
+
+        foreach (array_keys(self::SECTIONS) as $slug) {
+            $sections[$slug] = $this->section($slug, self::ON_HOME);
+        }
+
+        return $this->render('listening/home', ['sections' => $sections]);
+    }
+
+    #[Route('/home/{section}', middleware: [AuthenticateMiddleware::class])]
+    public function full(string $section): Response
+    {
+        if (!isset(self::SECTIONS[$section])) {
+            throw new NotFoundException('There is no such section.');
+        }
+
+        return $this->render('listening/section', [
+            'slug' => $section,
+            'heading' => self::SECTIONS[$section],
+            'section' => $this->section($section, self::IN_FULL),
+        ]);
+    }
+
+    /**
+     * The skeleton's live-update box on its own, which refetches itself on
+     * sse:demo; `./hydra broadcast:demo` checks the SSE stack with it. No page
+     * shows it now: P6's live parts replace it, and then it goes.
+     */
     #[Route('/stream/demo', middleware: [AuthenticateMiddleware::class])]
     public function demo(): Response
     {
         return $this->render('partials/stream-demo', ['at' => $this->clock->now()], layout: false);
+    }
+
+    /**
+     * One section's rows: `albums` for recently added, otherwise `tracks`
+     * (TrackRepository::rows()), with `plays` per track where it is counted
+     * and `who` played it where it is the household's.
+     *
+     * @return array{albums?: list<array<string, mixed>>, tracks?: list<array<string, mixed>>, plays?: array<int, int>, who?: array<int, ?string>}
+     */
+    private function section(string $slug, int $limit): array
+    {
+        $user = (int) $this->guard->id();
+        $now = $this->clock->now()->setTimezone(new \DateTimeZone('UTC'));
+        $ago = static fn (string $modify): string => $now->modify($modify)->format('Y-m-d H:i:s');
+
+        if ($slug === 'recently-added') {
+            return ['albums' => $this->listening->recentlyAdded($limit)];
+        }
+
+        if ($slug === 'recently-played') {
+            $played = $this->listening->recentlyPlayed($ago('-1 week'), $limit);
+
+            return [
+                'tracks' => $this->tracks->rows(array_column($played, 'track_id'), $user),
+                'who' => array_column($played, 'username', 'track_id'),
+            ];
+        }
+
+        if ($slug === 'recently-liked') {
+            return ['tracks' => $this->tracks->rows($this->listening->recentlyLiked($user, $limit), $user)];
+        }
+
+        $plays = match ($slug) {
+            'top-played' => $this->listening->topPlayed($user, null, $limit),
+            'top-played-month' => $this->listening->topPlayed($user, $ago('-1 month'), $limit),
+            default => $this->listening->rediscover($user, $ago('-30 days'), $limit),
+        };
+
+        return ['tracks' => $this->tracks->rows(array_keys($plays), $user), 'plays' => $plays];
     }
 }

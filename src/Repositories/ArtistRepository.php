@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Library\SearchText;
 use App\Entities\Artist;
 use Hydra\Database\Contracts\ConnectionInterface;
 
@@ -48,7 +49,7 @@ final class ArtistRepository
     {
         $this->db->execute(
             sprintf(
-                'INSERT INTO artists (%s) VALUES (%s)',
+                'INSERT INTO artists (%s, search_name) VALUES (%s, ?)',
                 implode(', ', self::COLUMNS),
                 implode(', ', array_fill(0, count(self::COLUMNS), '?')),
             ),
@@ -58,6 +59,7 @@ final class ArtistRepository
                 $artist->musicbrainzId,
                 $artist->image,
                 $artist->imageCheckedAt,
+                SearchText::normalise($artist->name),
             ],
         );
 
@@ -187,5 +189,20 @@ final class ArtistRepository
             createdAt: (string) $row['created_at'],
             updatedAt: (string) $row['updated_at'],
         );
+    }
+
+    /**
+     * Fills search_name for rows written before it existed (or imported without
+     * it), up to $limit of them. Returns how many it filled.
+     */
+    public function fillSearch(int $limit): int
+    {
+        $rows = $this->db->select('SELECT id, name FROM artists WHERE search_name IS NULL ORDER BY id LIMIT ?', [$limit]);
+
+        foreach ($rows as $row) {
+            $this->db->execute('UPDATE artists SET search_name = ? WHERE id = ?', [SearchText::normalise((string) $row['name']), (int) $row['id']]);
+        }
+
+        return count($rows);
     }
 }

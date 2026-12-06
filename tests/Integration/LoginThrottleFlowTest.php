@@ -74,7 +74,7 @@ final class LoginThrottleFlowTest extends TestCase
             $this->attempt('boss', 'wrong', '203.0.113.' . $i);
         }
 
-        $this->attempt('clerk', TestApp::PASSWORD, '198.51.100.1')->assertRedirect('/admin');
+        $this->attempt('clerk', TestApp::PASSWORD, '198.51.100.1')->assertRedirect('/home');
     }
 
     private function attempt(string $username, string $password, string $peer): TestResponse

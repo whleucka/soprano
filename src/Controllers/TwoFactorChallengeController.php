@@ -65,7 +65,7 @@ final class TwoFactorChallengeController extends Controller
         if ($passed) {
             $this->rememberMe->keep();
 
-            return $this->respond->redirect('/admin');
+            return $this->respond->redirect(HomeController::PATH);
         }
 
         $message = match (true) {

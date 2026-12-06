@@ -323,6 +323,7 @@
 
 .lib-track-by a { color: inherit; }
 
+.lib-track-who,
 .lib-track-plays,
 .lib-track-len {
     font-family: var(--font-mono);
@@ -362,4 +363,44 @@
     max-width: 36rem;
     line-height: 1.8;
     white-space: normal;
+}
+
+/* Search and browse ---------------------------------------------------------- */
+
+.search-form {
+    max-width: 36rem;
+    margin: var(--s-3) 0 var(--s-5);
+}
+
+.browse-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: var(--s-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.browse-tile {
+    display: block;
+    padding: var(--s-4);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--r-3);
+    color: var(--ink-strong);
+    text-decoration: none;
+}
+
+.browse-tile:hover { border-color: var(--accent); }
+
+.browse-tile-name {
+    display: block;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.browse-tile-count {
+    display: block;
+    font-size: var(--t-small);
+    color: var(--muted);
 }

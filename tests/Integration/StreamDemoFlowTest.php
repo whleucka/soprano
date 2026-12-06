@@ -8,7 +8,11 @@ use App\Tests\Support\TestApp;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/** The skeleton's smallest proof that live updates work: a box on the home page that refetches itself on sse:demo. */
+/**
+ * The skeleton's smallest proof that live updates work: a box that refetches
+ * itself on sse:demo. No page shows it since Soprano's home replaced the
+ * skeleton's; P6's live parts replace it, and then it goes.
+ */
 #[CoversNothing]
 final class StreamDemoFlowTest extends TestCase
 {
@@ -19,17 +23,12 @@ final class StreamDemoFlowTest extends TestCase
         $this->app = TestApp::boot();
     }
 
-    public function test_a_guest_sees_no_demo(): void
-    {
-        $this->app->http()->get('/')->assertOk()->assertDontSee('data-stream');
-    }
-
-    public function test_a_signed_in_home_page_listens_on_demo_and_refetches_its_box(): void
+    public function test_the_box_listens_on_demo_and_refetches_itself(): void
     {
         $this->app->seed('viewer');
         $this->app->login('viewer');
 
-        $this->app->http()->get('/')->assertOk()->assertSeeInOrder([
+        $this->app->http()->get('/stream/demo')->assertOk()->assertSeeInOrder([
             'id="stream-demo"',
             'data-stream="demo"',
             'hx-nonce="',

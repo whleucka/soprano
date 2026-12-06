@@ -91,29 +91,42 @@ as in P4.
   served, the album heart likes its 17 tracks, and a POST without the CSRF
   token is a 403.
 
-### P5b: Home and search
+### P5b: Home and search ✅ 2026-12-06
 
-- **Home:**
-  - Sections: recently added, recently played, top played (all time and
-    this month), recently liked, rediscover, continue listening (podcasts)
-    and favourite radio.
-  - One repository method per section, each with a limit. A section with
-    no rows is left out.
-  - `/` sends a signed-in listener to `/home`.
-- **Search:**
-  - `/search?q=` matches with `LIKE` on normalised title, artist and album
-    (§9.5). Results are grouped into artists, albums and tracks, each with
-    a cap.
-  - An empty query shows browse instead: genres, and decades from the
-    album year.
-  - `/search/genre/{genre}` and `/search/decade/{decade}` list tracks.
-  - Echo's `/search/feed`, `/hero`, `/top`, `/results` and `/clear` are
-    fragments, and fold into the page.
-- **Tests:**
-  - Each home section on seeded plays and likes.
-  - Search matches case and accents, and `%` and `_` in a query are taken
-    literally.
-  - Genres and decades are listed.
+- **Front door:** `/` is a public page with "Sign in" for a guest, and
+  sends a listener to `/home`. Signing in, and passing two-factor, land on
+  `/home` (`HomeController::PATH`); the admin is a menu item. The skeleton's
+  live-update box is off the page; its `/stream/demo` fragment and
+  `broadcast:demo` stay until P6's live parts replace them.
+- **Home** (`ListeningRepository`): recently added (albums), recently
+  played (the household's last week, one row per track at its latest play,
+  with who played it; skips count), top this month, recently liked, top
+  played, and rediscover (played through 3+ times, untouched for 30 days, a
+  recent skip being a touch). Ten rows each, an empty section left out;
+  each heading links to `/home/{section}` with up to 200. Continue
+  listening and favourite radio come with P5e and P5d.
+- **Search text:** `App\Library\SearchText` lower-cases, takes accents off
+  (intl's Latin-ASCII) and makes punctuation single spaces. Migration
+  `20261206_000000` adds `tracks.search_title`, `albums.search_title` and
+  `artists.search_name`; the repositories write them with each row, and
+  `SearchIndex` fills any still null on every sync tick (the dev library
+  was caught up on the first one: 105 rows).
+- **Search** (`SearchRepository`): `/search?q=` in the URL, so it can be
+  bookmarked. Artists (12), albums (12), tracks (100; a band's name finds
+  their tracks); equal, then starts with, then a word starts with, then
+  contains. A query is normalised the same way, so it carries no LIKE
+  wildcard.
+- **Browse:** `/search` with no query lists genres (albums with one, the
+  most used first) and decades by album year. Echo's query-string shape is
+  kept, `/search/genre?genre=` and `/search/decade?decade=`, since a genre
+  can hold a slash. Up to 500 tracks each. Echo also put an album titled
+  "90s Hits" in the 1990s; a year tag does that now.
+- **Tests:** `HomeFlowTest` (9), `SearchFlowTest` (12), `SearchTextTest`.
+  Skeleton tests that expected `/admin` after signing in now expect
+  `/home`.
+- **Real run, through nginx** on the dev library, as a throwaway user since
+  deleted: the front door, sign-in to `/home`, each section, search by name
+  in any case, browse, a genre and a decade.
 
 ### P5c: Playlists
 
@@ -217,3 +230,19 @@ The rows are filled in as each slice lands.
 | `GET /track/{hash}/actions` | Folded into the track page | P5a |
 | `GET /track/{hash}/like` | Folded into the track page and every track list | P5a |
 | `GET /track/{hash}/like-toggle` | `POST /track/{hash}/like` | P5a |
+| `GET /` | `GET /`: the front door, or to `/home` | P5b |
+| `GET /home` | `GET /home` | P5b |
+| `GET /home/recently-added` | A section of `/home`, whole at `/home/recently-added` | P5b |
+| `GET /home/recently-played` | A section of `/home`, whole at `/home/recently-played` | P5b |
+| `GET /home/top-played` | A section of `/home`, whole at `/home/top-played` | P5b |
+| `GET /home/top-played-month` | A section of `/home`, whole at `/home/top-played-month` | P5b |
+| `GET /home/recently-liked` | A section of `/home`, whole at `/home/recently-liked` | P5b |
+| `GET /home/rediscover` | A section of `/home`, whole at `/home/rediscover` | P5b |
+| `GET /search` | `GET /search` (browse) and `GET /search?q=` (results) | P5b |
+| `GET /search/feed/{feed}` | `GET /home/{section}` | P5b |
+| `GET /search/genre` | `GET /search/genre?genre=` | P5b |
+| `GET /search/decade` | `GET /search/decade?decade=` | P5b |
+| `GET /search/browse` | Folded into `GET /search` | P5b |
+| `GET /search/results` | Folded into `GET /search?q=` | P5b |
+| `GET /search/hero`, `/search/top` | Folded into the search page | P5b |
+| `GET /search/clear` | Gone: the search is in the URL, not the session | P5b |

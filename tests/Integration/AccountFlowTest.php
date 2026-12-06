@@ -47,7 +47,7 @@ final class AccountFlowTest extends TestCase
 
         $this->http->post('/logout');
         $this->app->login('clerk')->assertStatus(422);
-        $this->app->login('clerk', self::NEW_PASSWORD)->assertRedirect('/admin');
+        $this->app->login('clerk', self::NEW_PASSWORD)->assertRedirect('/home');
     }
 
     public function test_the_change_is_audited_without_the_password(): void

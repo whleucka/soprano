@@ -164,8 +164,8 @@ final class SettingsFlowTest extends TestCase
         $this->save('graphite');
 
         // The picker is the admin's appearance, not the site's: signing in
-        // must not repaint the public pages in it.
-        $this->assertStringContainsString('<html lang="en" data-theme="paper"', $this->body('/'));
+        // must not repaint the listener's pages in it (P6 decides their themes).
+        $this->assertStringContainsString('<html lang="en" data-theme="paper"', $this->body('/home'));
         $this->assertStringContainsString('data-theme="graphite"', $this->body('/admin/settings'));
     }
 

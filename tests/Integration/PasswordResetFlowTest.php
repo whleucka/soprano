@@ -78,7 +78,7 @@ final class PasswordResetFlowTest extends TestCase
         ])->assertRedirect('/login');
 
         $this->http->get('/login')->assertSee('Your password has been reset');
-        $this->app->login('clerk', self::NEW_PASSWORD)->assertRedirect('/admin');
+        $this->app->login('clerk', self::NEW_PASSWORD)->assertRedirect('/home');
 
         $this->http->post('/logout');
         $this->http->get($link)->assertRedirect('/reset-password');
@@ -182,7 +182,7 @@ final class PasswordResetFlowTest extends TestCase
             'password_confirmation' => 'something-else-entirely',
         ])->assertStatus(422)->assertSee('The passwords do not match.');
 
-        $this->app->login('clerk')->assertRedirect('/admin');
+        $this->app->login('clerk')->assertRedirect('/home');
         $this->assertFalse($this->app->log()->has('auth.password_reset'));
         $this->assertSame([], $this->app->db()->select('SELECT * FROM audit'));
     }

@@ -144,7 +144,7 @@ final class TwoFactorSettingsFlowTest extends TestCase
         $this->assertContains("Two-factor sign in is off for your {$this->appName()} account", $subjects);
 
         $this->http->post('/logout');
-        $this->app->login('clerk')->assertRedirect('/admin');
+        $this->app->login('clerk')->assertRedirect('/home');
     }
 
     public function test_turning_it_off_takes_the_password_and_a_code(): void

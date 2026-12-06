@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Library\SearchText;
 use App\Entities\Track;
 use Hydra\Database\Contracts\ConnectionInterface;
 
@@ -52,7 +53,7 @@ final class TrackRepository
     {
         $this->db->execute(
             sprintf(
-                'INSERT INTO tracks (%s) VALUES (%s)',
+                'INSERT INTO tracks (%s, search_title) VALUES (%s, ?)',
                 implode(', ', self::COLUMNS),
                 implode(', ', array_fill(0, count(self::COLUMNS), '?')),
             ),
@@ -73,6 +74,7 @@ final class TrackRepository
                 $track->year,
                 $track->replaygainGain,
                 $track->replaygainPeak,
+                SearchText::normalise($track->title),
             ],
         );
 
@@ -117,7 +119,7 @@ final class TrackRepository
 
         $this->db->execute(
             sprintf(
-                'UPDATE tracks SET %s, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+                'UPDATE tracks SET %s, search_title = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
                 implode(', ', array_map(static fn (string $c): string => "{$c} = ?", $columns)),
             ),
             [
@@ -136,6 +138,7 @@ final class TrackRepository
                 $track->year,
                 $track->replaygainGain,
                 $track->replaygainPeak,
+                SearchText::normalise($track->title),
                 $id,
             ],
         );
@@ -433,5 +436,20 @@ final class TrackRepository
             createdAt: (string) $row['created_at'],
             updatedAt: (string) $row['updated_at'],
         );
+    }
+
+    /**
+     * Fills search_title for rows written before it existed (or imported without
+     * it), up to $limit of them. Returns how many it filled.
+     */
+    public function fillSearch(int $limit): int
+    {
+        $rows = $this->db->select('SELECT id, title FROM tracks WHERE search_title IS NULL ORDER BY id LIMIT ?', [$limit]);
+
+        foreach ($rows as $row) {
+            $this->db->execute('UPDATE tracks SET search_title = ? WHERE id = ?', [SearchText::normalise((string) $row['title']), (int) $row['id']]);
+        }
+
+        return count($rows);
     }
 }

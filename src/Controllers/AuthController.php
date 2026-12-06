@@ -131,7 +131,7 @@ final class AuthController extends Controller
             $this->guard->login($user);
             $this->rememberMe->keep();
 
-            return $this->respond->redirect('/admin');
+            return $this->respond->redirect(HomeController::PATH);
         }
 
         // A failed login is deliberately vague
