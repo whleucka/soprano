@@ -261,6 +261,7 @@ test('a key names the player action it stands for', () => {
     assert.equal(shortcutFor({ key: 'l' }), 'like');
     assert.equal(shortcutFor({ key: 'ArrowRight' }), 'forward');
     assert.equal(shortcutFor({ key: '/' }), 'search');
+    assert.equal(shortcutFor({ key: '?' }), 'help');
     assert.equal(shortcutFor({ key: 'x' }), null);
 });
 

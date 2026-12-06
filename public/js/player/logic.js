@@ -202,6 +202,7 @@ export const SHORTCUTS = {
     r: 'repeat',
     q: 'queue',
     '/': 'search',
+    '?': 'help',
     ArrowRight: 'forward',
     ArrowLeft: 'back',
     ArrowUp: 'louder',

@@ -345,6 +345,72 @@ body:has(.ls) {
 /* The link that opens it, lit while it is open. */
 .ls-link[aria-expanded="true"] { color: var(--player-ink-strong); background: var(--player-raised); }
 
+/* The keyboard shortcuts (?) ------------------------------------------------ */
+
+.ls-keys {
+    width: min(26rem, calc(100vw - 2 * var(--s-4)));
+    padding: var(--s-4) var(--s-5) var(--s-5);
+    border: 1px solid var(--player-line);
+    border-radius: var(--player-radius);
+    background: var(--player-panel);
+    color: var(--player-ink);
+}
+
+.ls-keys::backdrop { background: color-mix(in srgb, var(--player-ground) 70%, transparent); }
+
+.ls-keys-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--s-3); }
+.ls-keys-head h2 { margin: 0; color: var(--player-ink-strong); font-size: 1.2rem; }
+
+.ls-keys-close {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--player-muted);
+}
+
+.ls-keys-close:hover { background: var(--player-raised); color: var(--player-ink-strong); }
+
+.ls-keys dl { margin: 0; }
+
+.ls-keys dl > div {
+    display: flex;
+    gap: var(--s-3);
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--s-2) 0;
+    border-bottom: 1px solid var(--player-line);
+}
+
+.ls-keys dt { font-weight: 400; }
+.ls-keys dd { display: flex; gap: var(--s-1); margin: 0; }
+.ls-keys p { margin: var(--s-3) 0 0; color: var(--player-muted); font-size: var(--t-small); }
+
+.ls-keys kbd,
+.ls-keys-item kbd {
+    min-width: 1.8rem;
+    padding: 0.1rem 0.45rem;
+    border: 1px solid var(--player-line);
+    border-bottom-width: 2px;
+    border-radius: 0.35rem;
+    background: var(--player-raised);
+    color: var(--player-ink-strong);
+    font-family: var(--font-mono, monospace);
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+.ls-keys-item .dropdown-item { display: flex; justify-content: space-between; align-items: center; }
+
+/* A screen with no keyboard to speak of has no use for the list. */
+@media (hover: none) and (pointer: coarse) {
+    .ls-keys-item { display: none; }
+}
+
 /* The tab bar: a phone's navigation, over the player bar. */
 .ls-tabs { display: none; }
 

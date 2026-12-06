@@ -63,6 +63,19 @@ final class ShellLayoutTest extends TestCase
         $this->assertMatchesRegularExpression('/id="now-queue" hx-get="\/queue\/panel" hx-trigger="soprano:panel" hx-swap="innerHTML" hx-nonce="[^"]+"/', $player);
     }
 
+    public function test_the_shortcuts_are_listed_and_hinted(): void
+    {
+        $body = $this->app->http()->get('/home')->assertOk()->body();
+
+        $this->assertStringContainsString('<dialog id="shortcuts"', $body);
+        $this->assertStringContainsString('data-shortcuts>Keyboard shortcuts', $body);
+        $this->assertStringContainsString('data-act="next" aria-keyshortcuts="N" title="Next (N)"', $body);
+        // Every key the player answers to is in the list (public/js/player/logic.js).
+        foreach (['Space', 'K', 'N', 'P', '→', '←', '↑', '↓', 'M', 'L', 'S', 'R', 'Q', '/', '?'] as $key) {
+            $this->assertStringContainsString('<kbd>' . htmlspecialchars($key) . '</kbd>', $body, $key);
+        }
+    }
+
     public function test_the_shell_nonce_is_this_pages(): void
     {
         $response = $this->app->http()->get('/home');

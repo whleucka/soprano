@@ -598,7 +598,7 @@ function start(bar, decks, remote) {
 
         const liked = track.liked === true;
         ui.like.setAttribute('aria-pressed', liked ? 'true' : 'false');
-        ui.like.title = liked ? 'Unlike' : 'Like';
+        ui.like.title = `${liked ? 'Unlike' : 'Like'} (L)`;
         ui.like.querySelector('i').className = `bi ${liked ? 'bi-heart-fill' : 'bi-heart'}`;
         markPlaying();
         paintModes();
@@ -637,7 +637,7 @@ function start(bar, decks, remote) {
 
         if (ui.repeat) {
             ui.repeat.setAttribute('aria-pressed', repeat === 'off' ? 'false' : 'true');
-            ui.repeat.title = REPEAT_TITLES[repeat] ?? REPEAT_TITLES.off;
+            ui.repeat.title = `${REPEAT_TITLES[repeat] ?? REPEAT_TITLES.off} (R)`;
             ui.repeat.querySelector('i').className = `bi ${repeat === 'one' ? 'bi-repeat-1' : 'bi-repeat'}`;
             ui.repeat.disabled = !isTrack();
 
@@ -1119,7 +1119,29 @@ function start(bar, decks, remote) {
         louder: () => setVolume(volume + VOLUME_STEP),
         quieter: () => setVolume(volume - VOLUME_STEP),
         mute: () => setVolume(volume > 0 ? 0 : unmuted),
+        help: showShortcuts,
     };
+
+    /** The list in views/layouts/app.php; ? again, Escape or its cross closes it. */
+    function showShortcuts() {
+        const dialog = document.getElementById('shortcuts');
+
+        if (!dialog) {
+            return;
+        }
+
+        if (dialog.open) {
+            dialog.close();
+        } else {
+            dialog.showModal();
+        }
+    }
+
+    document.addEventListener('click', (event) => {
+        if (event.target.closest?.('[data-shortcuts]')) {
+            showShortcuts();
+        }
+    });
 
     /** A track only: a station has no place to seek to. */
     function seekBy(seconds) {
@@ -1135,8 +1157,8 @@ function start(bar, decks, remote) {
     document.addEventListener('keydown', (event) => {
         const name = shortcutFor(event);
 
-        // Nothing to act on before anything has played, but / still searches.
-        if (!name || !keys[name] || (bar.hidden && name !== 'search')) {
+        // Nothing to act on before anything has played, but / and ? still work.
+        if (!name || !keys[name] || (bar.hidden && name !== 'search' && name !== 'help')) {
             return;
         }
 
@@ -1258,7 +1280,7 @@ function start(bar, decks, remote) {
     function paintToggle() {
         const playing = !audio.paused;
         ui.toggle.querySelector('i').className = `bi ${playing ? 'bi-pause-fill' : 'bi-play-fill'}`;
-        ui.toggle.title = playing ? 'Pause' : 'Play';
+        ui.toggle.title = `${playing ? 'Pause' : 'Play'} (Space)`;
         ui.toggleLabel.textContent = playing ? 'Pause' : 'Play';
         bar.classList.toggle('is-playing', playing);
 

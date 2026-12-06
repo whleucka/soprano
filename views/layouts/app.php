@@ -58,7 +58,7 @@
             <li><a class="ls-link" href="/search"><i class="bi bi-search" aria-hidden="true"></i> <span>Search</span></a></li>
             <li><a class="ls-link" href="/radio"><i class="bi bi-broadcast" aria-hidden="true"></i> <span>Radio</span></a></li>
             <li><a class="ls-link" href="/podcasts"><i class="bi bi-mic" aria-hidden="true"></i> <span>Podcasts</span></a></li>
-            <li><a class="ls-link" href="/queue" data-queue-toggle aria-controls="queue-panel"><i class="bi bi-list-ol" aria-hidden="true"></i> <span>Queue</span></a></li>
+            <li><a class="ls-link" href="/queue" data-queue-toggle aria-controls="queue-panel" aria-keyshortcuts="Q" title="Queue (Q)"><i class="bi bi-list-ol" aria-hidden="true"></i> <span>Queue</span></a></li>
             <li><a class="ls-link" href="/wrapped"><i class="bi bi-bar-chart" aria-hidden="true"></i> <span>Your listening</span></a></li>
         </ul>
     </nav>
@@ -76,7 +76,7 @@
 <header class="ls-top">
     <form class="ls-search" action="/search" method="get" role="search">
         <i class="bi bi-search" aria-hidden="true"></i>
-        <input type="search" name="q" placeholder="What do you want to play?" aria-label="Search" autocomplete="off">
+        <input type="search" name="q" placeholder="What do you want to play?" aria-label="Search" aria-keyshortcuts="/" title="Search (/)" autocomplete="off">
     </form>
     <?php if ($user !== null): ?>
     <div class="dropdown">
@@ -95,6 +95,7 @@
                the way in for an admin too: the backend shows each person
                what their role allows, so this menu need not ask. */ ?>
             <li><a class="dropdown-item" href="/admin/settings" hx-boost="false" hx-nonce="<?= $this->e($this->cspNonce()) ?>">Settings</a></li>
+            <li class="ls-keys-item"><button class="dropdown-item" type="button" data-shortcuts>Keyboard shortcuts <kbd>?</kbd></button></li>
             <li><hr class="dropdown-divider"></li>
             <li>
                 <form method="post" action="/logout" hx-boost="false" hx-nonce="<?= $this->e($this->cspNonce()) ?>">
@@ -122,6 +123,32 @@
 </nav>
 </div>
 <?php if ($user !== null): ?>
+<?php /* The player's keyboard shortcuts, opened with ? or from the account
+   menu (player.js). Keep in step with SHORTCUTS in public/js/player/logic.js. */ ?>
+<?php $keys = [
+    'Play or pause' => ['Space', 'K'],
+    'Next / previous track' => ['N', 'P'],
+    'Forward / back 10 seconds' => ['→', '←'],
+    'Volume up / down' => ['↑', '↓'],
+    'Mute' => ['M'],
+    'Like what is playing' => ['L'],
+    'Shuffle / repeat' => ['S', 'R'],
+    'The queue' => ['Q'],
+    'Search' => ['/'],
+    'These shortcuts' => ['?'],
+] ?>
+<dialog id="shortcuts" class="ls-keys" aria-labelledby="shortcuts-title">
+    <div class="ls-keys-head">
+        <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+        <form method="dialog"><button class="ls-keys-close" type="submit" title="Close (Esc)"><i class="bi bi-x-lg" aria-hidden="true"></i><span class="visually-hidden">Close</span></button></form>
+    </div>
+    <dl>
+        <?php foreach ($keys as $does => $presses): ?>
+        <div><dt><?= $this->e($does) ?></dt><dd><?php foreach ($presses as $press): ?><kbd><?= $this->e($press) ?></kbd><?php endforeach ?></dd></div>
+        <?php endforeach ?>
+    </dl>
+    <p>Not while typing in a field.</p>
+</dialog>
 <?php /* The queue beside the page on a wide screen (P6e), outside #view so it
    stays open from page to page. Empty until shown: shell.js opens and closes
    it from the sidebar's Queue link, remembers which, and asks it to draw
@@ -149,18 +176,18 @@
     <button class="ls-bar-close" type="button" data-act="collapse" title="Close"><i class="bi bi-chevron-down" aria-hidden="true"></i><span class="visually-hidden">Close what is playing</span></button>
     <div class="ls-bar-now">
         <a class="ls-bar-art" data-p="album" href="/queue" tabindex="-1" aria-hidden="true"><img data-p="cover" alt="" width="64" height="64" hidden></a>
-        <button class="ls-btn ls-btn-heart" type="button" data-act="like" aria-pressed="false" title="Like"><i class="bi bi-heart" aria-hidden="true"></i><span class="visually-hidden">Like</span></button>
+        <button class="ls-btn ls-btn-heart" type="button" data-act="like" aria-pressed="false" aria-keyshortcuts="L" title="Like (L)"><i class="bi bi-heart" aria-hidden="true"></i><span class="visually-hidden">Like</span></button>
         <div class="ls-bar-meta">
             <a class="ls-bar-title" data-p="title" href="/queue"></a>
             <a class="ls-bar-artist" data-p="artist" href="/queue"></a>
         </div>
     </div>
     <div class="ls-bar-controls">
-        <button class="ls-btn ls-btn-quiet" type="button" data-act="shuffle" aria-pressed="false" title="Shuffle"><i class="bi bi-shuffle" aria-hidden="true"></i><span class="visually-hidden">Shuffle</span></button>
-        <button class="ls-btn" type="button" data-act="prev" title="Previous"><i class="bi bi-skip-start-fill" aria-hidden="true"></i><span class="visually-hidden">Previous</span></button>
-        <button class="ls-btn ls-btn-play" type="button" data-act="toggle" title="Play"><i class="bi bi-play-fill" aria-hidden="true"></i><span class="visually-hidden" data-p="toggle-label">Play</span></button>
-        <button class="ls-btn" type="button" data-act="next" title="Next"><i class="bi bi-skip-end-fill" aria-hidden="true"></i><span class="visually-hidden">Next</span></button>
-        <button class="ls-btn ls-btn-quiet" type="button" data-act="repeat" aria-pressed="false" title="Repeat off"><i class="bi bi-repeat" aria-hidden="true"></i><span class="visually-hidden" data-p="repeat-label">Repeat off</span></button>
+        <button class="ls-btn ls-btn-quiet" type="button" data-act="shuffle" aria-pressed="false" aria-keyshortcuts="S" title="Shuffle (S)"><i class="bi bi-shuffle" aria-hidden="true"></i><span class="visually-hidden">Shuffle</span></button>
+        <button class="ls-btn" type="button" data-act="prev" aria-keyshortcuts="P" title="Previous (P)"><i class="bi bi-skip-start-fill" aria-hidden="true"></i><span class="visually-hidden">Previous</span></button>
+        <button class="ls-btn ls-btn-play" type="button" data-act="toggle" aria-keyshortcuts="Space K" title="Play (Space)"><i class="bi bi-play-fill" aria-hidden="true"></i><span class="visually-hidden" data-p="toggle-label">Play</span></button>
+        <button class="ls-btn" type="button" data-act="next" aria-keyshortcuts="N" title="Next (N)"><i class="bi bi-skip-end-fill" aria-hidden="true"></i><span class="visually-hidden">Next</span></button>
+        <button class="ls-btn ls-btn-quiet" type="button" data-act="repeat" aria-pressed="false" aria-keyshortcuts="R" title="Repeat off (R)"><i class="bi bi-repeat" aria-hidden="true"></i><span class="visually-hidden" data-p="repeat-label">Repeat off</span></button>
     </div>
     <div class="ls-bar-seek">
         <span class="ls-time" data-p="elapsed">0:00</span>
@@ -169,7 +196,7 @@
     </div>
     <div class="ls-bar-extras">
         <i class="bi bi-volume-up ls-time" aria-hidden="true"></i>
-        <input class="ls-range ls-range-volume" type="range" data-p="volume" min="0" max="100" step="1" value="100" aria-label="Volume">
+        <input class="ls-range ls-range-volume" type="range" data-p="volume" min="0" max="100" step="1" value="100" aria-label="Volume" aria-keyshortcuts="ArrowUp ArrowDown M" title="Volume (↑ ↓, M mutes)">
     </div>
     <?php /* The queue under the open view: the panel's, drawn when it opens. */ ?>
     <div class="ls-bar-queue" id="now-queue" hx-get="/queue/panel" hx-trigger="soprano:panel" hx-swap="innerHTML" hx-nonce="<?= $this->e($this->cspNonce()) ?>"></div>
