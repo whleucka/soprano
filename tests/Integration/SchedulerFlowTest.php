@@ -12,6 +12,7 @@ use App\Tasks\PruneSignIns;
 use App\Tasks\QueueMissingArtistImages;
 use App\Tasks\QueueMissingFeatures;
 use App\Tasks\QueueMissingLyrics;
+use App\Tasks\QueueMissingStationCovers;
 use App\Tasks\RefreshTranscodes;
 use App\Tasks\SyncLibrary;
 use App\Tests\Support\TestApp;
@@ -41,7 +42,7 @@ final class SchedulerFlowTest extends TestCase
         $tasks = $this->app->get(Schedule::class)->tasks();
 
         $this->assertSame(
-            [PruneScheduledRuns::class, PruneSignIns::class, PruneLockouts::class, PruneSentMail::class, PruneNotifications::class, Worker::class, SyncLibrary::class, QueueMissingLyrics::class, QueueMissingArtistImages::class, QueueMissingFeatures::class, RefreshTranscodes::class, GenerateMixes::class],
+            [PruneScheduledRuns::class, PruneSignIns::class, PruneLockouts::class, PruneSentMail::class, PruneNotifications::class, Worker::class, SyncLibrary::class, QueueMissingLyrics::class, QueueMissingArtistImages::class, QueueMissingFeatures::class, RefreshTranscodes::class, GenerateMixes::class, QueueMissingStationCovers::class],
             array_map(static fn (ScheduledTask $task): string => $task->class, $tasks),
         );
         $this->assertSame('0 3 * * *', $tasks[0]->expression()->expression);
@@ -55,6 +56,7 @@ final class SchedulerFlowTest extends TestCase
         $this->assertSame('0 2 * * *', $tasks[9]->expression()->expression);
         $this->assertSame('0 3 * * *', $tasks[10]->expression()->expression);
         $this->assertSame('15 4 * * *', $tasks[11]->expression()->expression);
+        $this->assertSame('45 4 * * *', $tasks[12]->expression()->expression);
     }
 
     public function test_a_tick_records_what_it_ran(): void

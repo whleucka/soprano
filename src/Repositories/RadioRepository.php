@@ -11,7 +11,7 @@ use Hydra\Database\Contracts\ConnectionInterface;
  */
 final class RadioRepository
 {
-    private const COLUMNS = 'rs.id, rs.hash, rs.name, rs.cover, rs.country, rs.province, rs.city';
+    private const COLUMNS = 'rs.id, rs.hash, rs.name, rs.image, rs.country, rs.province, rs.city';
 
     public function __construct(private readonly ConnectionInterface $db) {}
 
@@ -53,6 +53,43 @@ final class RadioRepository
         return $row === null ? null : (int) $row['id'];
     }
 
+    /**
+     * Stations with a cover address whose picture has not been tried yet.
+     *
+     * @return list<int>
+     */
+    public function withoutImage(int $limit): array
+    {
+        $rows = $this->db->select(
+            "SELECT id FROM radio_stations WHERE cover IS NOT NULL AND cover <> '' AND image IS NULL AND image_checked_at IS NULL
+             ORDER BY id LIMIT " . max(1, $limit),
+        );
+
+        return array_map(static fn (array $row): int => (int) $row['id'], $rows);
+    }
+
+    /**
+     * What a cover fetch needs to know about a station.
+     *
+     * @return array{cover: ?string, image: ?string, checked: bool}|null
+     */
+    public function coverOf(int $id): ?array
+    {
+        $row = $this->db->selectOne('SELECT cover, image, image_checked_at FROM radio_stations WHERE id = ?', [$id]);
+
+        return $row === null ? null : [
+            'cover' => $row['cover'] === null || $row['cover'] === '' ? null : (string) $row['cover'],
+            'image' => $row['image'] === null ? null : (string) $row['image'],
+            'checked' => $row['image_checked_at'] !== null,
+        ];
+    }
+
+    /** The fetch was tried: $image is the stored copy's key, or null for none to be had. */
+    public function recordImage(int $id, ?string $image): void
+    {
+        $this->db->execute('UPDATE radio_stations SET image = ?, image_checked_at = CURRENT_TIMESTAMP WHERE id = ?', [$image, $id]);
+    }
+
     /** Likes it, or stops liking it; returns whether it is liked now. */
     public function toggleLike(int $userId, int $stationId): bool
     {
@@ -79,7 +116,8 @@ final class RadioRepository
             'id' => (int) $row['id'],
             'hash' => (string) $row['hash'],
             'name' => (string) $row['name'],
-            'cover' => $row['cover'] === null || $row['cover'] === '' ? null : (string) $row['cover'],
+            // Our copy on the public disk; the station's own address is never shown.
+            'cover' => $row['image'] === null || $row['image'] === '' ? null : (string) $row['image'],
             'country' => $row['country'] === null || $row['country'] === '' ? null : (string) $row['country'],
             'location' => implode(', ', array_filter([$row['city'] ?? null, $row['province'] ?? null], static fn (mixed $v): bool => $v !== null && $v !== '')),
             'liked' => (bool) $row['liked'],

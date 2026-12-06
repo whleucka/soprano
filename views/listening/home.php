@@ -52,7 +52,7 @@
 <section class="lib-section" aria-labelledby="favourite-radio">
     <h2 class="lib-h2" id="favourite-radio"><a href="/radio">Favourite radio</a></h2>
     <?= $this->partial('mixes/cards', ['cards' => array_map(static fn (array $r): array => [
-        'href' => "/radio#station-{$r['hash']}", 'title' => $r['name'], 'meta' => $r['location'], 'icon' => 'bi-broadcast-pin',
+        'href' => "/radio#station-{$r['hash']}", 'title' => $r['name'], 'meta' => $r['location'], 'cover' => $r['cover'], 'icon' => 'bi-broadcast-pin',
     ], $radio)]) ?>
 </section>
 <?php endif ?>

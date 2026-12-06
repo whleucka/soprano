@@ -35,6 +35,7 @@ use App\Tasks\QueueMissingArtistImages;
 use App\Tasks\QueueMissingFeatures;
 use App\Tasks\RefreshTranscodes;
 use App\Tasks\QueueMissingLyrics;
+use App\Tasks\QueueMissingStationCovers;
 use App\Tasks\GenerateMixes;
 use App\Tasks\SyncLibrary;
 use App\Tasks\PruneSignIns;
@@ -693,6 +694,7 @@ final class AppServiceProvider extends ServiceProvider
         $schedule->run(QueueMissingFeatures::class)->dailyAt('02:00');
         $schedule->run(RefreshTranscodes::class)->dailyAt('03:00');
         $schedule->run(GenerateMixes::class)->dailyAt('04:15')->warnAfter(30);
+        $schedule->run(QueueMissingStationCovers::class)->dailyAt('04:45');
 
         // Who may listen to what: a topic registered nowhere is heard by
         // nobody. `demo` is the home page's example; any signed-in user.

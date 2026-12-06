@@ -197,11 +197,23 @@ as in P4.
     (`Controller::answerLike`).
   - Home gains Stations (the right-now pick, by the listener's clock),
     Made for you, Artist radio and Favourite radio.
-- **Left for later:** the stations' covers are remote images, which the CSP
-  (`img-src 'self'`) refuses, so an icon stands in for now (to be decided).
-  Echo's `soprano:stations` tuning report is not ported. Playing is P6.
-- **Tests:** `MixesFlowTest` (13), plus unit tests for the dealer, the
-  stations' thresholds, filters and hours, and the genre family (17).
+- **Station covers** (decided 2026-12-05: copy them, don't widen the CSP):
+  - Each station's cover lives on its own site, which `img-src 'self'`
+    refuses.
+  - `QueueMissingStationCovers` (04:45) queues a `FetchStationCover` job
+    for each cover not yet tried. The job copies the cover to the public
+    disk, into `radio_stations.image` (migration
+    `20261206_020146_add_image_to_radio_stations`).
+  - A listener's browser never asks a station's site for anything.
+  - A cover that is gone or isn't an image is recorded as a miss and shows
+    an icon; a server error is retried by the queue.
+  - Playing the streams themselves will raise the same question for
+    `media-src` in P6.
+- **Left for later:** Echo's `soprano:stations` tuning report is not
+  ported. Playing is P6.
+- **Tests:** `MixesFlowTest` (13) and `FetchStationCoverTest` (5), plus
+  unit tests for the dealer, the stations' thresholds, filters and hours,
+  and the genre family (17).
 ### P5e: Podcasts
 
 - **Search and best of:** use ListenNotes, cached, and answer cleanly when

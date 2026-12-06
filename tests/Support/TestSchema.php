@@ -355,6 +355,8 @@ final class TestSchema
                 hash TEXT NOT NULL UNIQUE,
                 name TEXT NOT NULL,
                 cover TEXT NULL,
+                image TEXT NULL,
+                image_checked_at TEXT NULL,
                 country TEXT NULL,
                 province TEXT NULL,
                 city TEXT NULL,
