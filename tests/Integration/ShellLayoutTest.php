@@ -53,6 +53,16 @@ final class ShellLayoutTest extends TestCase
         $this->assertStringNotContainsString('href="#"', $player);
     }
 
+    public function test_the_bar_can_open_to_the_whole_screen_on_a_phone(): void
+    {
+        $body = $this->app->http()->get('/home')->assertOk()->body();
+        $player = substr($body, (int) strpos($body, 'id="player"'));
+
+        // The close button, and the queue drawn under the open view from the panel's endpoint.
+        $this->assertStringContainsString('data-act="collapse"', $player);
+        $this->assertMatchesRegularExpression('/id="now-queue" hx-get="\/queue\/panel" hx-trigger="soprano:panel" hx-swap="innerHTML" hx-nonce="[^"]+"/', $player);
+    }
+
     public function test_the_shell_nonce_is_this_pages(): void
     {
         $response = $this->app->http()->get('/home');

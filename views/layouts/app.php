@@ -145,6 +145,8 @@
     <?php /* Radio and podcasts: audio from other sites, which never goes
        through WebAudio (it would play silent there), so it has its own. */ ?>
     <audio data-remote preload="none"></audio>
+    <?php /* A phone opens the bar to the whole screen (player.js): this closes it. */ ?>
+    <button class="ls-bar-close" type="button" data-act="collapse" title="Close"><i class="bi bi-chevron-down" aria-hidden="true"></i><span class="visually-hidden">Close what is playing</span></button>
     <div class="ls-bar-now">
         <a class="ls-bar-art" data-p="album" href="/queue" tabindex="-1" aria-hidden="true"><img data-p="cover" alt="" width="64" height="64" hidden></a>
         <button class="ls-btn ls-btn-heart" type="button" data-act="like" aria-pressed="false" title="Like"><i class="bi bi-heart" aria-hidden="true"></i><span class="visually-hidden">Like</span></button>
@@ -169,6 +171,8 @@
         <i class="bi bi-volume-up ls-time" aria-hidden="true"></i>
         <input class="ls-range ls-range-volume" type="range" data-p="volume" min="0" max="100" step="1" value="100" aria-label="Volume">
     </div>
+    <?php /* The queue under the open view: the panel's, drawn when it opens. */ ?>
+    <div class="ls-bar-queue" id="now-queue" hx-get="/queue/panel" hx-trigger="soprano:panel" hx-swap="innerHTML" hx-nonce="<?= $this->e($this->cspNonce()) ?>"></div>
 </div>
 <script nonce="<?= $this->e($this->cspNonce()) ?>" type="module" src="<?= $this->e($this->asset('/js/player/player.js')) ?>"></script>
 <?php endif ?>

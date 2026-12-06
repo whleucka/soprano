@@ -512,6 +512,10 @@ body:has(.ls) {
 .ls-range:focus-visible { outline: 2px solid var(--player-accent); outline-offset: 2px; }
 .ls-range-volume { flex: 0 0 7rem; }
 
+/* Only the open view on a phone has these. */
+.ls-bar-close,
+.ls-bar-queue { display: none; }
+
 /* Laptops: the queue panel takes its room from the page. ------------------ */
 
 @media (max-width: 1199.98px) {
@@ -589,4 +593,78 @@ body:has(.ls) {
 
     .ls-btn { width: 2.4rem; height: 2.4rem; }
     .ls-btn-play { width: 3rem; height: 3rem; font-size: 1.4rem; }
+
+    /* What is playing, opened to the whole screen (player.js): the same bar,
+       laid out as a page of its own over everything, the tabs included. */
+    html.now-open,
+    html.now-open body { overflow: hidden; }
+
+    .ls-bar.is-open {
+        inset: 0;
+        z-index: 1040;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--s-4);
+        padding: var(--s-2) var(--s-4) var(--s-5);
+        overflow-y: auto;
+        border-top: 0;
+        background: linear-gradient(180deg, var(--player-raised), var(--player-ground) 55%);
+    }
+
+    .ls-bar.is-open .ls-bar-close {
+        order: 0;
+        display: grid;
+        place-items: center;
+        align-self: center;
+        width: 3rem;
+        height: 2.2rem;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--player-muted);
+        font-size: 1.5rem;
+    }
+
+    .ls-bar.is-open .ls-bar-now {
+        order: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "art art" "meta heart";
+        gap: var(--s-4) var(--s-3);
+        align-items: center;
+    }
+
+    .ls-bar.is-open .ls-bar-art { grid-area: art; justify-self: center; }
+
+    .ls-bar.is-open .ls-bar-art img {
+        width: min(82vw, 24rem);
+        height: auto;
+        aspect-ratio: 1;
+        border-radius: var(--player-radius);
+    }
+
+    .ls-bar.is-open .ls-bar-meta { grid-area: meta; }
+    .ls-bar.is-open .ls-bar-title { font-size: 1.35rem; }
+    .ls-bar.is-open .ls-bar-artist { font-size: 1rem; }
+    .ls-bar.is-open .ls-btn-heart { grid-area: heart; display: inline-grid; font-size: 1.4rem; }
+
+    .ls-bar.is-open .ls-bar-seek { order: 2; }
+
+    .ls-bar.is-open .ls-bar-controls { order: 3; justify-content: space-between; }
+
+    .ls-bar.is-open [data-act="shuffle"],
+    .ls-bar.is-open [data-act="prev"],
+    .ls-bar.is-open [data-act="repeat"] { display: inline-grid; }
+
+    .ls-bar.is-open .ls-btn { width: 3rem; height: 3rem; font-size: 1.25rem; }
+    .ls-bar.is-open .ls-btn-quiet { font-size: 1.35rem; }
+    .ls-bar.is-open .ls-btn-play { width: 4.4rem; height: 4.4rem; font-size: 2.2rem; }
+
+    /* The queue beneath; what plays is above it already. */
+    .ls-bar.is-open .ls-bar-queue { order: 4; display: block; padding-top: var(--s-2); border-top: 1px solid var(--player-line); }
+    .ls-bar-queue .qp-now,
+    .ls-bar-queue [data-queue="shuffle"],
+    .ls-bar-queue [data-queue="repeat"] { display: none; }
 }

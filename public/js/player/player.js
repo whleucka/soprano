@@ -620,6 +620,7 @@ function start(bar, decks, remote) {
     /** Tells the page the queue or the track changed: the queue page redraws its list. */
     function changed() {
         paintModes();
+        drawNowQueue();
         document.body.dispatchEvent(new CustomEvent('soprano:queue'));
     }
 
@@ -979,8 +980,113 @@ function start(bar, decks, remote) {
         likeTrack(form.dataset.likeTrack).catch((error) => plog('error', `like ${error.message}`));
     }, true);
 
+    // --- The open view (a phone) ---------------------------------------------
+
+    /*
+     * On a phone a tap on the bar opens it to the whole screen: the cover
+     * large, every control, the queue beneath. It is the same bar and the
+     * same elements in another layout (player.css, .is-open), so nothing is
+     * kept twice. Opening adds #now to the address, so the back button closes
+     * it: htmx leaves a change of hash alone, where any other step back
+     * would fetch the page again.
+     */
+    const phone = window.matchMedia('(max-width: 767.98px)');
+    const HASH = '#now';
+
+    const isOpen = () => bar.classList.contains('is-open');
+
+    /** Reads only `bar`: changed() can call it before the lines here have run. */
+    function drawNowQueue() {
+        const list = bar.querySelector('#now-queue');
+
+        if (list && bar.classList.contains('is-open')) {
+            list.dispatchEvent(new CustomEvent('soprano:panel'));
+        }
+    }
+
+    function openView() {
+        if (isOpen() || bar.hidden) {
+            return;
+        }
+
+        bar.classList.add('is-open');
+        document.documentElement.classList.add('now-open');
+        drawNowQueue();
+
+        if (location.hash !== HASH) {
+            history.pushState(history.state, '', `${location.pathname}${location.search}${HASH}`);
+        }
+    }
+
+    /** `stepBack`: undo the #now step too, as the close button does. */
+    function closeView(stepBack = true) {
+        if (!isOpen()) {
+            return;
+        }
+
+        bar.classList.remove('is-open');
+        document.documentElement.classList.remove('now-open');
+
+        if (location.hash === HASH) {
+            if (stepBack) {
+                history.back();
+            } else {
+                history.replaceState(history.state, '', `${location.pathname}${location.search}`);
+            }
+        }
+    }
+
+    window.addEventListener('hashchange', () => {
+        if (location.hash !== HASH) {
+            closeView(false);
+        }
+    });
+
+    // A #now left behind by a reload, or by a step forward, opens nothing.
+    if (location.hash === HASH) {
+        history.replaceState(history.state, '', `${location.pathname}${location.search}`);
+    }
+
+    phone.addEventListener?.('change', () => {
+        if (!phone.matches) {
+            closeView(false);
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && isOpen()) {
+            closeView();
+        }
+    });
+
+    // On the way down, before htmx's boost sees a link: closed, a tap on what
+    // is playing opens the view rather than leaving for the album; open, a
+    // link leaves, and the view closes behind it.
+    bar.addEventListener('click', (event) => {
+        if (!phone.matches) {
+            return;
+        }
+
+        const link = event.target.closest('a[href]');
+
+        if (isOpen()) {
+            if (link) {
+                closeView(false);
+            }
+
+            return;
+        }
+
+        if (event.target.closest('.ls-bar-now') && !event.target.closest('[data-act]')) {
+            event.preventDefault();
+            event.stopPropagation();
+            openView();
+        }
+    }, true);
+
     const actions = {
         toggle, next, prev: previous, like,
+        collapse: () => closeView(),
         shuffle: () => queueActions.shuffle(),
         repeat: () => queueActions.repeat(),
     };
