@@ -76,6 +76,30 @@ final class PlaylistRepository
     }
 
     /**
+     * The same playlists by name only, for the sidebar on every page: no
+     * counts and no covers, which listFor() works out per playlist.
+     *
+     * @return list<array{hash: string, name: string, shared: bool}>
+     */
+    public function namesFor(int $userId): array
+    {
+        $rows = $this->db->select(
+            'SELECT p.hash, p.name, (p.user_id <> ? OR p.invite_token IS NOT NULL) AS shared
+             FROM playlists p
+             WHERE p.slot IS NULL
+               AND (p.user_id = ? OR EXISTS (SELECT 1 FROM playlist_members m WHERE m.playlist_id = p.id AND m.user_id = ?))
+             ORDER BY p.updated_at DESC, p.id DESC',
+            [$userId, $userId, $userId],
+        );
+
+        return array_map(static fn (array $row): array => [
+            'hash' => (string) $row['hash'],
+            'name' => (string) $row['name'],
+            'shared' => (bool) $row['shared'],
+        ], $rows);
+    }
+
+    /**
      * The playlists someone can add tracks to (made or joined, not
      * generated), each with how many of $trackIds it holds already.
      *

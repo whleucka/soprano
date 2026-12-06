@@ -283,6 +283,50 @@ what Echo could play:
 
 Each stays a `POST` with CSRF, and answers the queue as JSON.
 
+### P6e: the design pass (decided 2026-12-06)
+
+The user shared screenshots of Echo on desktop and phone (Pixel 10,
+412×924). Decisions:
+
+- **Echo's layout, cleaned up.**
+  - Carried over:
+    - the left sidebar on desktop: nav, then New playlist, Liked, Random,
+      and the playlists by name;
+    - the search box across the top ("What do you want to play?"), with
+      the account menu and a queue toggle;
+    - pages in a rounded panel;
+    - the queue as a right-hand panel on desktop and its own screen on a
+      phone (now playing, large, with play/shuffle/repeat/clear, then the
+      list);
+    - Echo's bottom bar;
+    - track rows: heart, thumbnail, title over artist, length, menu;
+    - home's sideways-scrolling rows, with who played what and when, and
+      Artist Radio circles;
+    - Search's coloured genre tiles;
+    - radio and podcast grids with a heart on each;
+    - page headers: coloured icon, dotted rule, count.
+  - Cleaned up, where Echo could be better:
+    - one menu per row: play next, add to queue, add to playlist, go to
+      album or artist;
+    - on a phone, a tap on the bar opens a full-screen now-playing view;
+    - no volume slider on a phone, where the hardware buttons do it;
+    - shuffle and repeat on the desktop bar;
+    - keyboard shortcuts.
+- **A dark default.** `Themes::FALLBACK` becomes graphite, matched to
+  Echo's near-black panels. The other palettes stay a choice under
+  Settings › Appearance.
+- **Planned for later: player themes, chosen from the profile**
+  (Settings › Player, where `/profile` now leads). P6e builds for it
+  without building it:
+  - Every colour comes from a theme token; `ThemeContractTest` already
+    refuses a hardcoded one.
+  - The player's own pieces (bar, queue panel, track rows, now-playing
+    view, sliders, play button) read their own tokens (`--player-*`),
+    which default to the palette's.
+  - The shell carries `data-player-theme`, so a player theme is one
+    stylesheet that restyles those pieces and changes no template and no
+    script. Echo's look is the first, and the default.
+
 ## Open with P6
 
 - **The rate limit:** 120 requests a minute app-wide, against a player's

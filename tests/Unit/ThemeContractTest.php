@@ -42,7 +42,31 @@ final class ThemeContractTest extends TestCase
      * from this side, because a package upgrade can introduce a token no
      * palette here has ever heard of.
      */
-    private const CONSUMERS = ['base.css', 'admin.css', 'app.css'];
+    private const CONSUMERS = ['base.css', 'admin.css', 'app.css', 'player.css'];
+
+    /**
+     * Whatever player themes are on disk (P6e): each dresses the listener's
+     * shell, answering the --player-* tokens player.css asks for.
+     *
+     * @return list<string>
+     */
+    private static function playerThemeNames(): array
+    {
+        return array_map(
+            static fn (string $file): string => basename($file, '.css'),
+            glob(self::CSS . '/player-themes/*.css') ?: [],
+        );
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function playerThemes(): iterable
+    {
+        foreach (self::playerThemeNames() as $theme) {
+            yield $theme => [$theme];
+        }
+    }
 
     /**
      * @return iterable<string, array{string}>
@@ -72,10 +96,31 @@ final class ThemeContractTest extends TestCase
         // base.css declares the proportions (fonts, scale, radii), which are
         // the design's and not a theme's, so they count as supplied too.
         $defined = [...$defined, ...$this->defined($this->read('base.css'))];
+        // So do the shell's own measures, which player.css sets itself.
+        $defined = [...$defined, ...$this->defined($this->read('player.css'))];
 
-        $missing = array_values(array_diff($this->used(), $defined));
+        // A player theme answers its own tokens; what it asks of a palette
+        // in turn is held here, so a palette must answer that too.
+        $used = array_filter($this->used(), static fn (string $token): bool => !str_starts_with($token, '--player-'));
+
+        foreach (self::playerThemeNames() as $player) {
+            $used = [...$used, ...$this->asked($this->read("player-themes/{$player}.css"))];
+        }
+
+        $missing = array_values(array_diff(array_unique($used), $defined));
 
         $this->assertSame([], $missing, "Theme \"{$theme}\" is missing: " . implode(', ', $missing));
+    }
+
+    #[DataProvider('playerThemes')]
+    public function test_a_player_theme_answers_every_token_the_player_asks_for(string $theme): void
+    {
+        $css = $this->read("player-themes/{$theme}.css");
+        $asked = array_filter($this->asked($this->read('player.css')), static fn (string $token): bool => str_starts_with($token, '--player-'));
+        $missing = array_values(array_diff($asked, $this->defined($css)));
+
+        $this->assertSame([], $missing, "Player theme \"{$theme}\" is missing: " . implode(', ', $missing));
+        $this->assertStringContainsString("[data-player-theme=\"{$theme}\"]", $css, "Player theme \"{$theme}\" cannot be selected by name.");
     }
 
     #[DataProvider('consumers')]
@@ -122,6 +167,18 @@ final class ThemeContractTest extends TestCase
             $used,
             static fn (string $token): bool => !str_starts_with($token, '--bs-'),
         )));
+    }
+
+    /**
+     * The tokens one sheet asks for.
+     *
+     * @return list<string>
+     */
+    private function asked(string $css): array
+    {
+        preg_match_all('~var\(\s*(--[a-z0-9-]+)~i', $css, $matches);
+
+        return array_values(array_unique($matches[1]));
     }
 
     /**

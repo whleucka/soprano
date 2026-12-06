@@ -297,10 +297,10 @@ final class MixesFlowTest extends TestCase
             (3, '" . md5('nts') . "', 'NTS', NULL, NULL, NULL, 'https://example.invalid/3')");
         $this->app->login('listener');
 
-        $this->app->http()->get('/radio')->assertOk()->assertSeeInOrder(['Canada', 'CJSR', 'Edmonton, AB', 'United States', 'KEXP', 'Elsewhere', 'NTS'])->assertDontSee('Liked');
+        $this->app->http()->get('/radio')->assertOk()->assertSeeInOrder(['Canada', 'CJSR', 'Edmonton, AB', 'United States', 'KEXP', 'Elsewhere', 'NTS'])->assertDontSee('>Liked</h2>');
 
         $this->app->http()->post('/radio/' . md5('kexp') . '/like', ['back' => '/radio#station-' . md5('kexp')])->assertRedirect('/radio#station-' . md5('kexp'));
-        $this->app->http()->get('/radio')->assertSeeInOrder(['Liked', 'KEXP', 'Canada', 'CJSR']);
+        $this->app->http()->get('/radio')->assertSeeInOrder(['>Liked</h2>', 'KEXP', 'Canada', 'CJSR']);
         $this->app->http()->post('/radio/' . md5('kexp') . '/like', [], ['Accept' => 'application/json'])->assertOk()->assertSee('"liked":false');
         $this->app->http()->post('/radio/' . md5('nope') . '/like')->assertStatus(404);
         $this->assertSame(0, (int) $this->app->db()->selectOne('SELECT COUNT(*) AS n FROM radio_station_likes')['n']);
@@ -333,7 +333,7 @@ final class MixesFlowTest extends TestCase
     /** @return list<string> */
     private function titles(string $html): array
     {
-        preg_match_all('#<a href="/track/[0-9a-f]{32}">([^<]+)</a>#', $html, $m);
+        preg_match_all('#class="lib-track-name"[^>]*><span class="visually-hidden">Play </span>([^<]+)</button>#', $html, $m);
 
         return $m[1];
     }

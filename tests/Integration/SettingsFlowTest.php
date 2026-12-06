@@ -69,16 +69,16 @@ final class SettingsFlowTest extends TestCase
 
         // Paper is nobody's saved choice yet; it is the fallback, and the
         // picker has to agree with the page it is rendered on.
-        $this->assertMatchesRegularExpression('~value="paper"\s+checked~', $body);
+        $this->assertMatchesRegularExpression('~value="graphite"\s+checked~', $body);
     }
 
     public function test_choosing_a_theme_keeps_it(): void
     {
         $this->login('boss');
-        $this->save('graphite')->assertOk();
+        $this->save('nord')->assertOk();
 
-        $this->assertSame('graphite', $this->preferences()->get($this->id('boss'), 'theme'));
-        $this->assertStringContainsString('data-theme="graphite"', $this->body('/admin/settings'));
+        $this->assertSame('nord', $this->preferences()->get($this->id('boss'), 'theme'));
+        $this->assertStringContainsString('data-theme="nord"', $this->body('/admin/settings'));
     }
 
     public function test_the_saved_fragment_carries_the_palette_the_page_must_repaint_in(): void
@@ -87,8 +87,8 @@ final class SettingsFlowTest extends TestCase
 
         // Only #admin-frame is swapped and data-theme lives on <html>, so the
         // fragment has to declare the new palette for the page to follow it.
-        $this->save('graphite', frame: true)
-            ->assertSee('id="admin-theme" data-theme="graphite"')
+        $this->save('nord', frame: true)
+            ->assertSee('id="admin-theme" data-theme="nord"')
             ->assertFragment()
             ->assertSee('Saved');
     }
@@ -111,12 +111,12 @@ final class SettingsFlowTest extends TestCase
     public function test_a_theme_that_is_not_on_disk_is_refused(): void
     {
         $this->login('boss');
-        $this->save('graphite');
+        $this->save('nord');
 
         // Accepting it would leave the page unstyled and the setting stuck on a
         // palette no stylesheet answers for.
         $this->save('../../etc/passwd')->assertStatus(422);
-        $this->assertSame('graphite', $this->preferences()->get($this->id('boss'), 'theme'));
+        $this->assertSame('nord', $this->preferences()->get($this->id('boss'), 'theme'));
     }
 
     public function test_a_theme_change_is_not_audited(): void
@@ -124,7 +124,7 @@ final class SettingsFlowTest extends TestCase
         // A preference nobody will ever need to ask about; the log is kept for
         // the ones somebody will.
         $this->login('boss');
-        $this->save('graphite')->assertOk();
+        $this->save('nord')->assertOk();
 
         $this->assertSame([], $this->audits());
     }
@@ -150,29 +150,29 @@ final class SettingsFlowTest extends TestCase
     public function test_a_preference_belongs_to_one_person(): void
     {
         $this->login('boss');
-        $this->save('graphite');
+        $this->save('nord');
 
         $this->http->post('/logout')->assertRedirect('/login');
         $this->login('clerk');
 
-        $this->assertStringContainsString('data-theme="paper"', $this->body('/admin/settings'));
+        $this->assertStringContainsString('data-theme="graphite"', $this->body('/admin/settings'));
     }
 
     public function test_the_listeners_pages_wear_the_same_palette(): void
     {
         $this->login('boss');
-        $this->save('graphite');
+        $this->save('nord');
 
         // Decided in P6: the picker is the person's, on the listener's pages
         // as in the admin.
-        $this->assertStringContainsString('<html lang="en" data-theme="graphite"', $this->body('/home'));
-        $this->assertStringContainsString('data-theme="graphite"', $this->body('/admin/settings'));
+        $this->assertStringContainsString('<html lang="en" data-theme="nord"', $this->body('/home'));
+        $this->assertStringContainsString('data-theme="nord"', $this->body('/admin/settings'));
     }
 
     public function test_a_signed_out_page_takes_the_fallback(): void
     {
         // Nobody to ask. The login screen still has to be styled.
-        $this->assertStringContainsString('data-theme="paper"', $this->body('/login'));
+        $this->assertStringContainsString('data-theme="graphite"', $this->body('/login'));
     }
 
     private function save(string $theme, bool $frame = false): TestResponse

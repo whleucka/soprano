@@ -35,7 +35,12 @@ function start(bar, decks, remote) {
         elapsed: $('elapsed'), length: $('length'), seek: $('seek'), volume: $('volume'),
         toggle: bar.querySelector('[data-act="toggle"]'), toggleLabel: $('toggle-label'),
         like: bar.querySelector('[data-act="like"]'),
+        shuffle: bar.querySelector('[data-act="shuffle"]'),
+        repeat: bar.querySelector('[data-act="repeat"]'), repeatLabel: $('repeat-label'),
     };
+
+    /** A slider's filled part, which the stylesheet draws from --fill. */
+    const fill = (range) => range?.style.setProperty('--fill', `${(Number(range.value) - Number(range.min)) / ((Number(range.max) - Number(range.min)) || 1) * 100}%`);
 
     /** The deck playing; the other is `spare()`. */
     let audio = decks[0];
@@ -573,6 +578,7 @@ function start(bar, decks, remote) {
         ui.like.title = liked ? 'Unlike' : 'Like';
         ui.like.querySelector('i').className = `bi ${liked ? 'bi-heart-fill' : 'bi-heart'}`;
         markPlaying();
+        paintModes();
         session();
     }
 
@@ -590,7 +596,31 @@ function start(bar, decks, remote) {
 
     /** Tells the page the queue or the track changed: the queue page redraws its list. */
     function changed() {
+        paintModes();
         document.body.dispatchEvent(new CustomEvent('soprano:queue'));
+    }
+
+    /** Shuffle and repeat on the bar, lit when on; only a track has them. */
+    const REPEAT_TITLES = { off: 'Repeat off', all: 'Repeat all', one: 'Repeat one' };
+    function paintModes() {
+        const shuffle = queue?.shuffle === true;
+        const repeat = queue?.repeat ?? 'off';
+
+        if (ui.shuffle) {
+            ui.shuffle.setAttribute('aria-pressed', shuffle ? 'true' : 'false');
+            ui.shuffle.disabled = !isTrack();
+        }
+
+        if (ui.repeat) {
+            ui.repeat.setAttribute('aria-pressed', repeat === 'off' ? 'false' : 'true');
+            ui.repeat.title = REPEAT_TITLES[repeat] ?? REPEAT_TITLES.off;
+            ui.repeat.querySelector('i').className = `bi ${repeat === 'one' ? 'bi-repeat-1' : 'bi-repeat'}`;
+            ui.repeat.disabled = !isTrack();
+
+            if (ui.repeatLabel) {
+                ui.repeatLabel.textContent = ui.repeat.title;
+            }
+        }
     }
 
     // --- Volume, ReplayGain and the gain nodes ------------------------------
@@ -682,7 +712,9 @@ function start(bar, decks, remote) {
     }
 
     ui.volume.value = String(Math.round(volume * 100));
+    fill(ui.volume);
     ui.volume.addEventListener('input', () => {
+        fill(ui.volume);
         volume = Number(ui.volume.value) / 100;
         localStorage.setItem('soprano.volume', String(volume));
         decks.forEach((deck) => setLevels(deck));
@@ -885,7 +917,11 @@ function start(bar, decks, remote) {
         }
     }
 
-    const actions = { toggle, next, prev: previous, like };
+    const actions = {
+        toggle, next, prev: previous, like,
+        shuffle: () => queueActions.shuffle(),
+        repeat: () => queueActions.repeat(),
+    };
     bar.addEventListener('click', (event) => {
         const button = event.target.closest('[data-act]');
 
@@ -984,6 +1020,7 @@ function start(bar, decks, remote) {
     document.addEventListener('htmx:after:swap', markPlaying);
 
     ui.seek.addEventListener('input', () => {
+        fill(ui.seek);
         seeking = true;
         ui.elapsed.textContent = formatTime((Number(ui.seek.value) / 1000) * (audio.duration || 0));
     });
@@ -998,7 +1035,7 @@ function start(bar, decks, remote) {
 
     function paintToggle() {
         const playing = !audio.paused;
-        ui.toggle.querySelector('i').className = `bi ${playing ? 'bi-pause-circle-fill' : 'bi-play-circle-fill'}`;
+        ui.toggle.querySelector('i').className = `bi ${playing ? 'bi-pause-fill' : 'bi-play-fill'}`;
         ui.toggle.title = playing ? 'Pause' : 'Play';
         ui.toggleLabel.textContent = playing ? 'Pause' : 'Play';
         bar.classList.toggle('is-playing', playing);
@@ -1015,6 +1052,7 @@ function start(bar, decks, remote) {
         if (!seeking) {
             ui.elapsed.textContent = formatTime(audio.currentTime);
             ui.seek.value = duration > 0 ? String(Math.round((audio.currentTime / duration) * 1000)) : '0';
+            fill(ui.seek);
         }
     }
 

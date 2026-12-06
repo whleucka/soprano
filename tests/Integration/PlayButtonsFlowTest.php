@@ -49,12 +49,13 @@ final class PlayButtonsFlowTest extends TestCase
         $page->assertOk();
         preg_match_all('#data-play="(/player/play/list/[0-9a-f]{20})" data-index="(\d+)"#', $page->body(), $buttons, PREG_SET_ORDER);
 
-        // Play all, then one per row.
-        $this->assertCount(3, $buttons);
+        // Play all, then two per row: its number and its title.
+        $this->assertCount(5, $buttons);
         $this->assertSame('0', $buttons[0][2]);
-        $this->assertSame('1', $buttons[2][2]);
+        $this->assertSame(['0', '0', '1', '1'], array_column(array_slice($buttons, 1), 2));
+        $this->assertSame(1, count(array_unique(array_column($buttons, 1))), 'Every button plays the same list.');
 
-        $response = $this->app->http()->post($buttons[2][1], ['index' => $buttons[2][2]]);
+        $response = $this->app->http()->post($buttons[3][1], ['index' => $buttons[3][2]]);
 
         $response->assertOk();
         $state = json_decode($response->body(), true);

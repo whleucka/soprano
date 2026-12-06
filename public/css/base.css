@@ -339,6 +339,26 @@ code, kbd, samp, pre {
     border-left-color: var(--ok);
 }
 
+/* Menus -------------------------------------------------------------------- */
+
+/* Bootstrap writes the dropdown's colours as literals rather than reading the
+   body bridge, so without this a menu is white under every theme. The admin
+   scopes the same answer to .admin; the listener's pages have menus too (the
+   account menu, each track row's). */
+.dropdown-menu {
+    --bs-dropdown-color: var(--ink);
+    --bs-dropdown-bg: var(--surface);
+    --bs-dropdown-border-color: var(--line-strong);
+    --bs-dropdown-divider-bg: var(--line);
+    --bs-dropdown-link-color: var(--ink);
+    --bs-dropdown-link-hover-color: var(--ink-strong);
+    --bs-dropdown-link-hover-bg: var(--sunk);
+    --bs-dropdown-link-active-color: var(--on-accent);
+    --bs-dropdown-link-active-bg: var(--accent);
+    --bs-dropdown-link-disabled-color: var(--muted);
+    --bs-dropdown-header-color: var(--muted);
+}
+
 /* Cards -------------------------------------------------------------------- */
 
 .card {

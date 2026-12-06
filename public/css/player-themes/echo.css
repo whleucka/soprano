@@ -1,0 +1,47 @@
+/* Echo: the player as Soprano has always looked (P6e).
+ *
+ * A player theme dresses the listener's shell: the sidebar, the top bar, the
+ * page panel, the queue, the bottom bar, the loading bar. It answers every
+ * --player-* token public/css/player.css asks for (ThemeContractTest holds it
+ * to that), and changes no template and no script: a listener picks one in
+ * Settings › Player, which the shell carries as data-player-theme.
+ *
+ * Most of Echo is the palette's, so a listener's palette still shows through
+ * it; what is Echo's own is the shape (rounded panels on a darker ground, a
+ * round play button) and the rainbow that pulses along the top while a page
+ * loads. */
+
+[data-player-theme="echo"] {
+    --player-ground: var(--sunk);
+    --player-panel: var(--surface);
+    --player-raised: var(--paper);
+    --player-line: var(--line);
+    --player-ink: var(--ink);
+    --player-ink-strong: var(--ink-strong);
+    --player-muted: var(--muted);
+    --player-accent: var(--accent);
+    --player-on-accent: var(--on-accent);
+    --player-heart: var(--danger);
+
+    --player-radius: 0.75rem;
+    --player-gap: 0.5rem;
+    --player-side-width: 15rem;
+    --player-queue-width: 30rem;
+
+    /* The round play button, the one solid thing on the bar. */
+    --player-button: var(--ink-strong);
+    --player-on-button: var(--paper);
+
+    /* The sliders fill from one to the other. */
+    --player-fill-from: var(--accent);
+    --player-fill-to: var(--accent-hover);
+    --player-track: var(--line-strong);
+
+    /* The loading bar: Echo's rainbow, whatever the palette. */
+    --player-loading-1: #b30404;
+    --player-loading-2: #ff00aa;
+    --player-loading-3: #aa00ff;
+    --player-loading-4: #00aaff;
+    --player-loading-5: #00ffaa;
+    --player-loading-6: #ffff00;
+}

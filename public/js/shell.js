@@ -57,5 +57,36 @@
         }
     });
 
-    window.SopranoShell = { intoView, leaveFor };
+    /* The page's own link in the sidebar and the tab bar. The navigation is
+       drawn with each page, but a template does not know its address, so it
+       is marked here, on load and whenever the address changes. A tab stands
+       for its whole section (/playlists for /playlists/liked); a sidebar link
+       only for its page, since New playlist is /playlists too. */
+    function markCurrent() {
+        const here = window.location.pathname.replace(/\/+$/, '') || '/';
+
+        document.querySelectorAll('.ls-link[href], .ls-tabs a[href]').forEach(function (link) {
+            const path = new URL(link.href, window.location.href).pathname.replace(/\/+$/, '');
+            const section = link.closest('.ls-tabs') !== null && here.startsWith(path + '/');
+
+            if (path === here || section) {
+                link.setAttribute('aria-current', 'page');
+            } else {
+                link.removeAttribute('aria-current');
+            }
+        });
+    }
+
+    ['htmx:after:history:push', 'htmx:after:history:replace', 'htmx:after:history:update', 'htmx:after:settle'].forEach(function (name) {
+        document.addEventListener(name, markCurrent);
+    });
+    window.addEventListener('popstate', function () { setTimeout(markCurrent, 0); });
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', markCurrent);
+    } else {
+        markCurrent();
+    }
+
+    window.SopranoShell = { intoView, leaveFor, markCurrent };
 })();

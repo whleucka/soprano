@@ -13,7 +13,7 @@ namespace App\View;
 final class Themes
 {
     /** The palette a visitor gets before anyone has chosen one. */
-    public const FALLBACK = 'paper';
+    public const FALLBACK = 'graphite';
 
     /**
      * The name the choice is stored under, shared by the screen that writes it

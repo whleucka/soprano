@@ -29,7 +29,7 @@ final class ShellLayoutTest extends TestCase
     {
         $body = $this->app->http()->get('/home')->assertOk()->body();
 
-        $this->assertMatchesRegularExpression('/<div id="shell" hx-nonce:inherited="[^"]+" hx-boost:inherited="swap:outerSync select:#view target:#view">\s*<div id="view" hx-history-elt hx-nonce="[^"]+">/', $body);
+        $this->assertMatchesRegularExpression('/<div id="shell" hx-nonce:inherited="[^"]+" hx-boost:inherited="swap:outerSync select:#view target:#view" hx-indicator:inherited="#loading" class="ls" data-player-theme="echo">\s*<div id="view" hx-history-elt hx-nonce="[^"]+" class="ls-view">/', $body);
         $this->assertStringContainsString('/js/shell.', $body);
 
         // The player comes after #shell closes: no swap reaches it.

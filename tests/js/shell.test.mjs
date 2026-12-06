@@ -13,24 +13,46 @@ class FakeElement {
     }
 }
 
+/** A navigation link: in the sidebar, or in the phone's tab bar. */
+class FakeLink {
+    constructor(href, tab = false) {
+        this.href = href;
+        this.tab = tab;
+        this.attributes = {};
+    }
+
+    closest(selector) {
+        return selector === '.ls-tabs' && this.tab ? {} : null;
+    }
+
+    setAttribute(name, value) { this.attributes[name] = value; }
+    removeAttribute(name) { delete this.attributes[name]; }
+}
+
 let listeners;
 let assigned;
 let scrolled;
 let shell;
+let links;
+let win;
 
 function load() {
     listeners = {};
     assigned = [];
     scrolled = 0;
-    const window = {
-        location: { assign: (url) => assigned.push(url) },
+    links = [];
+    win = {
+        location: { assign: (url) => assigned.push(url), pathname: '/home', href: 'http://soprano.test/home' },
         scrollTo: () => scrolled++,
+        addEventListener: () => {},
     };
     const document = {
+        readyState: 'complete',
         addEventListener: (name, handler) => (listeners[name] ??= []).push(handler),
+        querySelectorAll: () => links,
     };
-    new Function('window', 'document', 'Element', SCRIPT)(window, document, FakeElement);
-    shell = window.SopranoShell;
+    new Function('window', 'document', 'Element', 'URL', SCRIPT)(win, document, FakeElement, URL);
+    shell = win.SopranoShell;
 }
 
 function fire(name, ctx) {
@@ -99,5 +121,46 @@ describe('shell.js', () => {
 
         fire('htmx:after:swap', page({ request: { method: 'GET', action: '/home', headers: { 'HX-History-Restore-Request': 'true' } } }));
         assert.equal(scrolled, 1);
+    });
+});
+
+describe('the current page in the navigation', () => {
+    beforeEach(load);
+
+    const at = (path) => {
+        win.location.pathname = path;
+        win.location.href = 'http://soprano.test' + path;
+    };
+    const current = (link) => link.attributes['aria-current'] === 'page';
+
+    it('marks the link to the page in view, and only it', () => {
+        links = [new FakeLink('/home'), new FakeLink('/queue'), new FakeLink('/queue', true)];
+        at('/queue');
+        shell.markCurrent();
+
+        assert.deepEqual(links.map(current), [false, true, true]);
+    });
+
+    it('lets a tab stand for its section, and a sidebar link only for its page', () => {
+        const sidebar = new FakeLink('/playlists');
+        const tab = new FakeLink('/playlists', true);
+        links = [sidebar, tab];
+        at('/playlists/liked');
+        shell.markCurrent();
+
+        assert.equal(current(sidebar), false);
+        assert.equal(current(tab), true);
+    });
+
+    it('moves the mark when the address changes', () => {
+        const home = new FakeLink('/home');
+        const radio = new FakeLink('/radio');
+        links = [home, radio];
+        shell.markCurrent();
+        at('/radio');
+        fire('htmx:after:history:push', {});
+
+        assert.equal(current(home), false);
+        assert.equal(current(radio), true);
     });
 });

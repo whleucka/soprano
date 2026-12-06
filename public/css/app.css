@@ -186,36 +186,19 @@
     position: relative;
 }
 
-/* Listener shell ------------------------------------------------------------ */
-
-.app-nav {
-    background: var(--surface);
-    border-bottom: 1px solid var(--line);
-}
-
-.app-brand {
-    font-family: var(--font-display);
-    font-weight: 600;
-    color: var(--ink-strong);
-}
-
-.app-body {
-    padding-top: var(--s-5);
-    padding-bottom: var(--s-7);
-}
+/* The listener's shell and player bar are public/css/player.css (P6e). */
 
 /* Library pages -------------------------------------------------------------- */
 
 .lib-head {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-5);
-    align-items: flex-end;
-    margin-bottom: var(--s-6);
+    gap: var(--s-4);
+    align-items: center;
+    margin-bottom: var(--s-5);
 }
 
 .lib-head-text {
-    flex: 1 1 18rem;
+    flex: 1 1 auto;
     min-width: 0;
 }
 
@@ -227,7 +210,10 @@
     background: var(--paper);
 }
 
-.lib-cover-lg { width: min(14rem, 100%); }
+/* A page's own cover: one size on every page, whatever the art, so the
+   title beside it sits in the same place (P6e). */
+.lib-cover-lg { flex: none; width: 125px; }
+.lib-cover-lg.lib-cover-none { font-size: 2.5rem; }
 .lib-cover-sm { width: 100%; }
 
 .lib-cover-none {
@@ -254,6 +240,10 @@
     font-size: var(--t-h1);
     color: var(--ink-strong);
     overflow-wrap: anywhere;
+}
+
+@media (max-width: 575.98px) {
+    .lib-head .lib-title { font-size: var(--t-h2); }
 }
 
 .lib-meta {
@@ -296,9 +286,17 @@
     display: flex;
     gap: var(--s-3);
     align-items: center;
-    padding: var(--s-2) 0;
+    padding: var(--s-2) var(--s-2);
     border-bottom: 1px solid var(--line);
+    border-radius: var(--r-2);
 }
+
+.lib-track:hover,
+.lib-track:focus-within { background: var(--sunk); }
+
+/* The row of the track playing. */
+.lib-track:has(.is-playing) { background: var(--accent-wash); }
+.lib-track-name.is-playing { color: var(--accent); font-weight: 600; }
 
 .lib-track-n {
     flex: 0 0 2rem;
@@ -308,15 +306,32 @@
     color: var(--muted);
 }
 
-.lib-track-title {
+/* The title over who made it, both on one line each, cut short when long. */
+.lib-track-text {
     flex: 1 1 auto;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
 }
 
-.lib-track-title > a { color: var(--ink-strong); }
+.lib-track-name {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-strong);
+    text-align: left;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.lib-track-name:hover { text-decoration: underline; }
 
 .lib-track-by {
     display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
     font-size: var(--t-small);
     color: var(--muted);
 }
@@ -326,9 +341,47 @@
 .lib-track-who,
 .lib-track-plays,
 .lib-track-len {
+    flex: none;
     font-family: var(--font-mono);
     font-size: var(--t-data);
     color: var(--muted);
+}
+
+/* A bare heart: the row's one-tap like. */
+.lib-heart-plain {
+    padding: var(--s-1);
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 1.15rem;
+    line-height: 1;
+}
+
+.lib-heart-plain:hover { color: var(--ink-strong); }
+.lib-heart-plain[aria-pressed="true"] { color: var(--danger); }
+
+.lib-track-more {
+    padding: var(--s-1) var(--s-2);
+    border: 0;
+    border-radius: var(--r-2);
+    background: none;
+    color: var(--muted);
+}
+
+.lib-track-more:hover,
+.lib-track-more[aria-expanded="true"] { color: var(--ink-strong); background: var(--line); }
+
+/* The cover, with a play mark over it on hover. */
+.lib-track-play.lib-track-thumb { flex: 0 0 44px; }
+.lib-track-cover { display: block; width: 44px; height: 44px; border-radius: var(--r-1); object-fit: cover; }
+.lib-track-cover-none { display: grid; place-items: center; background: var(--line); color: var(--muted); }
+.lib-track-play.lib-track-thumb .bi-play-fill { place-self: center; font-size: 1.5rem; }
+.lib-track-thumb:hover .lib-track-cover { opacity: 0.4; }
+
+@media (max-width: 575.98px) {
+    .lib-track { gap: var(--s-2); padding-inline: 0; }
+    .lib-track-who,
+    .lib-track-plays { display: none; }
 }
 
 .lib-grid {
@@ -339,6 +392,9 @@
     padding: 0;
     list-style: none;
 }
+
+/* A grid that is its own section keeps a section's room above it. */
+.lib-grid.lib-section { margin-top: var(--s-5); }
 
 .lib-card {
     display: block;
@@ -482,6 +538,16 @@
 
 /* Podcasts ------------------------------------------------------------------- */
 
+/* Search and "just listen" side by side, wrapping to two lines on a phone. */
+.pod-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-3);
+    align-items: center;
+}
+
+.pod-tools > form { flex: 1 1 18rem; }
+
 .pod-genres {
     display: flex;
     flex-wrap: wrap;
@@ -551,69 +617,6 @@
 .wr-bar-count { text-align: right; font-variant-numeric: tabular-nums; }
 .wr-clock li { padding: 0; }
 
-/* The player bar: fixed to the foot of the window, outside #view. */
-.player-bar {
-    position: sticky;
-    bottom: 0;
-    z-index: 1030;
-    border-top: 1px solid var(--line);
-    background: var(--surface, var(--bs-body-bg));
-}
-
-.player-inner {
-    display: flex;
-    gap: var(--s-3);
-    align-items: center;
-    padding-top: var(--s-2);
-    padding-bottom: var(--s-2);
-}
-
-.player-art img { display: block; border-radius: 4px; object-fit: cover; }
-
-.player-meta {
-    flex: 0 1 14rem;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-}
-
-.player-title,
-.player-artist {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
-
-.player-title { color: var(--ink-strong); }
-.player-artist { font-size: var(--t-small); color: var(--muted); }
-
-.player-controls { display: flex; align-items: center; }
-.player-btn { padding: var(--s-1); font-size: 1.25rem; color: var(--ink-strong); }
-.player-toggle { font-size: 2rem; line-height: 1; }
-
-.player-seek {
-    flex: 1 1 auto;
-    display: flex;
-    gap: var(--s-2);
-    align-items: center;
-}
-
-.player-time {
-    font-family: var(--font-mono);
-    font-size: var(--t-data);
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-}
-
-.player-volume { flex: 0 0 6rem; }
-
-@media (max-width: 767.98px) {
-    .player-inner { flex-wrap: wrap; }
-    .player-meta { flex: 1 1 0; }
-    .player-seek { order: 5; flex-basis: 100%; }
-    .player-volume { display: none; }
-}
-
 /* A track row's number turns into its play button on hover, and the row of
    the track playing is marked on whatever page is in view. */
 .lib-track-play {
@@ -648,11 +651,6 @@
 .q-row .lib-track-play:hover .q-cover,
 .q-row .lib-track-play:focus-visible .q-cover { opacity: 0.4; }
 .q-earlier { opacity: 0.7; }
-
-/* A live station: no length to seek through. */
-.player-bar.is-live [data-p="seek"],
-.player-bar.is-live [data-p="length"] { visibility: hidden; }
-.player-btn:disabled { opacity: 0.35; }
 
 /* Station and episode buttons, and the one playing. */
 .radio-play.is-playing,

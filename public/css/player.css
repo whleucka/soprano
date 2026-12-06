@@ -1,0 +1,463 @@
+/* The listener's shell and player (P6e): the sidebar, the top bar, the page
+ * panel, the bottom bar and the loading bar, in Echo's layout.
+ *
+ * Every colour and measure here is a --player-* token, answered by the player
+ * theme the shell names (data-player-theme; public/css/player-themes/). A new
+ * player theme is a new file there, not an edit here. ThemeContractTest holds
+ * both halves: this sheet names no colour, and every theme answers every token
+ * it reads.
+ *
+ * The window scrolls, not the panels: back and forward, and the browser's own
+ * scroll memory, keep working. The sidebar and the queue stick beside it. */
+
+:root {
+    --ls-bar-height: 5.5rem;
+}
+
+body:has(.ls) {
+    background: var(--player-ground);
+    color: var(--player-ink);
+}
+
+/* While a page loads ------------------------------------------------------- */
+
+.ls-loading {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 3px;
+    z-index: 2000;
+    pointer-events: none;
+    background: linear-gradient(90deg,
+        var(--player-loading-1), var(--player-loading-2), var(--player-loading-3),
+        var(--player-loading-4), var(--player-loading-5), var(--player-loading-6),
+        var(--player-loading-1));
+    background-size: 300% 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
+    opacity: 0;
+    transition: opacity 200ms ease-out 80ms;
+}
+
+.ls-loading.htmx-request {
+    opacity: 1;
+    transition: opacity 80ms ease-in;
+    animation:
+        ls-progress 4s cubic-bezier(0.1, 0.7, 0.1, 1) forwards,
+        ls-rainbow 1.2s linear infinite;
+}
+
+@keyframes ls-progress {
+    0% { transform: scaleX(0); }
+    5% { transform: scaleX(0.25); }
+    20% { transform: scaleX(0.55); }
+    50% { transform: scaleX(0.8); }
+    100% { transform: scaleX(0.95); }
+}
+
+@keyframes ls-rainbow {
+    from { background-position: 0% 0%; }
+    to { background-position: 300% 0%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ls-loading.htmx-request { animation: none; transform: scaleX(1); }
+}
+
+/* The frame ---------------------------------------------------------------- */
+
+.ls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--player-gap);
+    padding: var(--player-gap);
+    padding-bottom: calc(var(--ls-bar-height) + var(--player-gap));
+    min-height: 100dvh;
+}
+
+.ls-view {
+    display: grid;
+    grid-template-columns: var(--player-side-width) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "side top" "side main";
+    gap: var(--player-gap);
+    min-width: 0;
+}
+
+/* The sidebar -------------------------------------------------------------- */
+
+.ls-side {
+    grid-area: side;
+    position: sticky;
+    top: var(--player-gap);
+    align-self: start;
+    /* Down to the player bar, however short the page beside it. */
+    height: calc(100dvh - var(--ls-bar-height) - 2 * var(--player-gap));
+    overflow-y: auto;
+    padding: var(--s-3) var(--s-2);
+    border-radius: var(--player-radius);
+    background: var(--player-panel);
+}
+
+.ls-brand {
+    display: flex;
+    gap: var(--s-2);
+    align-items: center;
+    padding: var(--s-1) var(--s-3) var(--s-3);
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    color: var(--player-ink-strong);
+    text-decoration: none;
+}
+
+.ls-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.ls-links + .ls-links {
+    margin-top: var(--s-2);
+    padding-top: var(--s-2);
+    border-top: 1px solid var(--player-line);
+}
+
+.ls-link {
+    display: flex;
+    gap: var(--s-3);
+    align-items: center;
+    padding: var(--s-2) var(--s-3);
+    border: 0;
+    border-radius: calc(var(--player-radius) / 1.5);
+    width: 100%;
+    background: none;
+    color: var(--player-muted);
+    font-size: 1.05rem;
+    text-align: left;
+    text-decoration: none;
+}
+
+.ls-link > span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.ls-link:hover,
+.ls-link:focus-visible { color: var(--player-ink-strong); background: var(--player-raised); }
+
+.ls-link[aria-current="page"] { color: var(--player-ink-strong); background: var(--player-raised); }
+
+.ls-link .bi { flex: none; width: 1.25rem; text-align: center; }
+.ls-link .bi-heart-fill { color: var(--player-heart); }
+
+/* The top bar -------------------------------------------------------------- */
+
+.ls-top {
+    grid-area: top;
+    display: flex;
+    gap: var(--s-2);
+    align-items: center;
+    padding: var(--s-2) var(--s-3);
+    border-radius: var(--player-radius);
+    background: var(--player-panel);
+}
+
+.ls-search {
+    flex: 1 1 auto;
+    display: flex;
+    gap: var(--s-2);
+    align-items: center;
+    min-width: 0;
+    color: var(--player-muted);
+}
+
+.ls-search input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    padding: var(--s-2) 0;
+    background: none;
+    color: var(--player-ink-strong);
+    font-size: 1.05rem;
+}
+
+.ls-search input::placeholder { color: var(--player-muted); }
+.ls-search input:focus { outline: none; }
+.ls-search:focus-within { color: var(--player-ink-strong); }
+
+.ls-icon-btn {
+    display: inline-flex;
+    gap: var(--s-1);
+    align-items: center;
+    padding: var(--s-1) var(--s-2);
+    border: 0;
+    border-radius: calc(var(--player-radius) / 1.5);
+    background: none;
+    color: var(--player-muted);
+    font-size: 1.2rem;
+}
+
+.ls-icon-btn:hover,
+.ls-icon-btn:focus-visible,
+.ls-icon-btn[aria-pressed="true"],
+.ls-icon-btn[aria-expanded="true"] { color: var(--player-ink-strong); background: var(--player-raised); }
+
+.ls-icon-btn[aria-pressed="true"] { color: var(--player-accent); }
+
+.ls-avatar { width: 1.6rem; height: 1.6rem; border-radius: 50%; object-fit: cover; }
+
+/* The page ----------------------------------------------------------------- */
+
+.ls-main {
+    grid-area: main;
+    min-width: 0;
+    padding: var(--s-4) var(--s-5);
+    border-radius: var(--player-radius);
+    background: var(--player-panel);
+}
+
+/* The tab bar: a phone's navigation, over the player bar. */
+.ls-tabs { display: none; }
+
+/* The player bar ----------------------------------------------------------- */
+
+.ls-bar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 1030;
+    height: var(--ls-bar-height);
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) auto minmax(0, 2fr) auto;
+    grid-template-areas: "now controls seek extras";
+    gap: var(--s-4);
+    align-items: center;
+    padding: 0 var(--s-4);
+    background: var(--player-ground);
+    color: var(--player-ink);
+}
+
+.ls-bar-now {
+    grid-area: now;
+    display: flex;
+    gap: var(--s-3);
+    align-items: center;
+    min-width: 0;
+}
+
+.ls-bar-art img {
+    display: block;
+    width: 4rem;
+    height: 4rem;
+    border-radius: calc(var(--player-radius) / 2);
+    object-fit: cover;
+}
+
+.ls-bar-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.ls-bar-title,
+.ls-bar-artist {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-decoration: none;
+}
+
+.ls-bar-title { color: var(--player-ink-strong); font-weight: 600; }
+.ls-bar-artist { color: var(--player-muted); font-size: var(--t-small); }
+.ls-bar-title:hover,
+.ls-bar-artist:hover { text-decoration: underline; }
+
+.ls-bar-controls {
+    grid-area: controls;
+    display: flex;
+    gap: var(--s-2);
+    align-items: center;
+}
+
+.ls-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    padding: 0;
+    border: 2px solid var(--player-muted);
+    border-radius: 50%;
+    background: none;
+    color: var(--player-ink-strong);
+    font-size: 1.1rem;
+}
+
+.ls-btn:hover,
+.ls-btn:focus-visible { border-color: var(--player-ink-strong); }
+.ls-btn:disabled { opacity: 0.35; }
+
+/* Shuffle and repeat: quieter, and lit when on. */
+.ls-btn-quiet { border-color: transparent; color: var(--player-muted); }
+.ls-btn-quiet[aria-pressed="true"] { color: var(--player-accent); }
+
+.ls-btn-play {
+    width: 3.4rem;
+    height: 3.4rem;
+    border: 0;
+    background: var(--player-button);
+    color: var(--player-on-button);
+    font-size: 1.6rem;
+}
+
+.ls-btn-heart { border: 0; color: var(--player-muted); }
+.ls-btn-heart[aria-pressed="true"] { color: var(--player-heart); }
+
+.ls-bar-seek {
+    grid-area: seek;
+    display: flex;
+    gap: var(--s-2);
+    align-items: center;
+    min-width: 0;
+}
+
+.ls-bar-extras {
+    grid-area: extras;
+    display: flex;
+    gap: var(--s-2);
+    align-items: center;
+}
+
+.ls-time {
+    font-family: var(--font-mono);
+    font-size: var(--t-data);
+    color: var(--player-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* A live station has no length to seek through. */
+.ls-bar.is-live .ls-range-seek,
+.ls-bar.is-live [data-p="length"] { visibility: hidden; }
+
+/* The sliders: a filled track, the fill drawn from --fill (0-100%), which
+   the player keeps up to date. */
+.ls-range {
+    --fill: 0%;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 1.2rem;
+    margin: 0;
+    background: none;
+    appearance: none;
+    cursor: pointer;
+}
+
+.ls-range::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--player-fill-from), var(--player-fill-to)) 0 / var(--fill) 100% no-repeat, var(--player-track);
+}
+
+.ls-range::-moz-range-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--player-fill-from), var(--player-fill-to)) 0 / var(--fill) 100% no-repeat, var(--player-track);
+}
+
+.ls-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -4px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--player-ink-strong);
+}
+
+.ls-range::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--player-ink-strong);
+}
+
+.ls-range:focus-visible { outline: 2px solid var(--player-accent); outline-offset: 2px; }
+.ls-range-volume { flex: 0 0 7rem; }
+
+/* Laptops: the queue panel takes its room from the page. ------------------ */
+
+@media (max-width: 1199.98px) {
+    .ls-bar { grid-template-columns: minmax(10rem, 1fr) auto minmax(0, 1.5fr) auto; gap: var(--s-3); }
+    .ls-range-volume { flex-basis: 5rem; }
+}
+
+/* A phone ------------------------------------------------------------------ */
+
+@media (max-width: 767.98px) {
+    :root { --ls-bar-height: 8.5rem; }
+
+    .ls { grid-template-columns: minmax(0, 1fr); padding-top: var(--player-gap); }
+
+    .ls-view {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "top" "main";
+    }
+
+    .ls-side { display: none; }
+    .ls-main { padding: var(--s-3); }
+
+    /* Tabs at the very foot, the bar just over them. */
+    .ls-tabs {
+        position: fixed;
+        inset: auto 0 0 0;
+        z-index: 1031;
+        display: flex;
+        justify-content: space-around;
+        height: 3.25rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border-top: 1px solid var(--player-line);
+        background: var(--player-ground);
+    }
+
+    .ls-tabs a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-width: 3rem;
+        height: 100%;
+        color: var(--player-muted);
+        font-size: 0.7rem;
+        text-decoration: none;
+    }
+
+    .ls-tabs a .bi { font-size: 1.25rem; line-height: 1; }
+    .ls-tabs a[aria-current="page"] { color: var(--player-ink-strong); }
+
+    /* The bar: the progress line on top, then what plays and its controls. */
+    .ls-bar {
+        bottom: 3.25rem;
+        height: auto;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "seek seek" "now controls";
+        gap: var(--s-1) var(--s-3);
+        padding: var(--s-2) var(--s-3);
+        border-top: 1px solid var(--player-line);
+    }
+
+    .ls-bar-art img { width: 3rem; height: 3rem; }
+
+    .ls-bar-extras,
+    .ls-bar [data-act="shuffle"],
+    .ls-bar [data-act="repeat"],
+    .ls-bar [data-act="prev"],
+    .ls-bar .ls-btn-heart { display: none; }
+
+    /* A station has nothing to seek and no time worth showing. */
+    .ls-bar.is-live { grid-template-areas: "now controls"; }
+    .ls-bar.is-live .ls-bar-seek { display: none; }
+
+    .ls-btn { width: 2.4rem; height: 2.4rem; }
+    .ls-btn-play { width: 3rem; height: 3rem; font-size: 1.4rem; }
+}

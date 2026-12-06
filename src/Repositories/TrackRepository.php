@@ -313,11 +313,11 @@ final class TrackRepository
 
     /**
      * What a track list on a page shows, for these tracks in this order: the
-     * disc and number, the length, who performs it, its album, and whether
+     * disc and number, the length, who performs it, its album and cover, and whether
      * the listener likes it. Ids with no track are left out.
      *
      * @param list<int> $ids
-     * @return list<array{id: int, hash: string, title: string, disc: ?int, number: ?int, length_ms: ?int, artist: string, artist_hash: string, album: string, album_hash: string, liked: bool}>
+     * @return list<array{id: int, hash: string, title: string, disc: ?int, number: ?int, length_ms: ?int, artist: string, artist_hash: string, album: string, album_hash: string, cover: ?string, liked: bool}>
      */
     public function rows(array $ids, int $userId): array
     {
@@ -327,7 +327,7 @@ final class TrackRepository
             $in = implode(', ', array_fill(0, count($chunk), '?'));
             $rows = $this->db->select(
                 "SELECT t.id, t.hash, t.title, t.disc_number, t.track_number, t.length_ms,
-                        ar.name AS artist, ar.hash AS artist_hash, al.title AS album, al.hash AS album_hash,
+                        ar.name AS artist, ar.hash AS artist_hash, al.title AS album, al.hash AS album_hash, al.cover,
                         EXISTS (SELECT 1 FROM track_likes tl WHERE tl.track_id = t.id AND tl.user_id = ?) AS liked
                  FROM tracks t JOIN artists ar ON ar.id = t.artist_id JOIN albums al ON al.id = t.album_id
                  WHERE t.id IN ({$in})",
@@ -346,6 +346,7 @@ final class TrackRepository
                     'artist_hash' => (string) $row['artist_hash'],
                     'album' => (string) $row['album'],
                     'album_hash' => (string) $row['album_hash'],
+                    'cover' => $row['cover'] === null ? null : (string) $row['cover'],
                     'liked' => (bool) $row['liked'],
                 ];
             }
