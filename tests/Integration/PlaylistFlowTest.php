@@ -309,7 +309,14 @@ final class PlaylistFlowTest extends TestCase
             ->assertDontSee('Middle');
     }
 
-    /** @return list<int> */
+    /**
+     * The helpers below read the database, which the requests between two
+     * calls change: impure, so PHPStan does not take a second call's answer
+     * as already known.
+     *
+     * @phpstan-impure
+     * @return list<int>
+     */
     private function trackIds(int $playlist): array
     {
         return array_map(
@@ -318,11 +325,13 @@ final class PlaylistFlowTest extends TestCase
         );
     }
 
+    /** @phpstan-impure */
     private function nameOf(int $playlist): string
     {
         return (string) $this->app->db()->selectOne('SELECT name FROM playlists WHERE id = ?', [$playlist])['name'];
     }
 
+    /** @phpstan-impure */
     private function token(int $playlist): ?string
     {
         $token = $this->app->db()->selectOne('SELECT invite_token FROM playlists WHERE id = ?', [$playlist])['invite_token'];
@@ -330,6 +339,7 @@ final class PlaylistFlowTest extends TestCase
         return $token === null ? null : (string) $token;
     }
 
+    /** @phpstan-impure */
     private function rows(string $table): int
     {
         return (int) $this->app->db()->selectOne("SELECT COUNT(*) AS n FROM {$table}")['n'];
