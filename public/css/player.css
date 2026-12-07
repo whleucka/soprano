@@ -434,6 +434,11 @@ body:has(.ls) {
 /* The tab bar: a phone's navigation, over the player bar. */
 .ls-tabs { display: none; }
 
+/* Out of .ls-view's grid: left in it, the empty nav took a third row of its
+   own, and the gap before that row lifted the page's foot above the
+   sidebar's. Its list is fixed to the viewport, so nothing hangs on it. */
+.ls-tabs-nav { position: absolute; }
+
 /* The player bar ----------------------------------------------------------- */
 
 .ls-bar {
