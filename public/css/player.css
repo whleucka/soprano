@@ -81,6 +81,13 @@ body:has(.ls) {
     min-height: 100dvh;
 }
 
+/* With the queue closed its column goes too: an empty column still keeps the
+   gap before it, which made the right-hand margin twice the left. */
+.ls:has(> .ls-queue[hidden]),
+.ls:not(:has(> .ls-queue)) {
+    grid-template-columns: minmax(0, 1fr);
+}
+
 /* Until something plays the bar is hidden, and an empty strip at the foot
    would be waiting for it: the sidebar, the page and the queue run to the
    bottom instead, and take the bar's room back when player.js shows it. */
