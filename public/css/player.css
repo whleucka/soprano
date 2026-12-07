@@ -88,6 +88,26 @@ body:has(.ls) {
     --ls-bar-height: 0px;
 }
 
+/* Past a phone the frame is the window's height and the page scrolls in its
+   own panel, so the sidebar, the search and the queue stay put and the panel
+   keeps its rounded foot above the bar. shell.js puts a new page at its top
+   and gives back and forward their place, which the browser keeps only for
+   the window's own scroll. A phone scrolls the window, under fixed tabs. */
+@media (min-width: 768px) {
+    .ls {
+        height: 100dvh;
+        grid-template-rows: minmax(0, 1fr);
+    }
+
+    .ls-view { min-height: 0; grid-template-rows: auto minmax(0, 1fr); }
+
+    .ls-main {
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+}
+
 .ls-view {
     display: grid;
     grid-template-columns: var(--player-side-width) minmax(0, 1fr);

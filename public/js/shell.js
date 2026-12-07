@@ -67,8 +67,28 @@
 
         if (!restoring(ctx)) {
             window.scrollTo(0, 0);
+            return;
+        }
+
+        const main = document.querySelector('.ls-main');
+        const top = places.get(window.location.href);
+
+        if (main && top) {
+            main.scrollTop = top;
         }
     });
+
+    /* Where each page's panel was scrolled to, by its address. Past a phone
+       the page scrolls in .ls-main (player.css), not the window, so the
+       browser's own restoring on back and forward has nothing to hold. Each
+       swap brings a new .ls-main, so a new page starts at its top by itself. */
+    const places = new Map();
+
+    document.addEventListener('scroll', function (event) {
+        if (event.target instanceof Element && event.target.classList.contains('ls-main')) {
+            places.set(window.location.href, event.target.scrollTop);
+        }
+    }, true);
 
     /* The page's own link in the sidebar and the tab bar. The navigation is
        drawn with each page, but a template does not know its address, so it

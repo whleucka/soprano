@@ -41,6 +41,7 @@ let stored;
 let bodyListeners;
 let isWide;
 let appError;
+let main;
 
 /** The sidebar's Queue link, which toggles the panel on a wide screen. */
 class FakeToggle {
@@ -63,6 +64,9 @@ function load(keepStorage = false) {
     scrolled = 0;
     appError = { cleared: 0, replaceChildren() { this.cleared++; } };
     links = [];
+    main = new FakeElement('main');
+    main.scrollTop = 0;
+    main.classList = { contains: (name) => name === 'ls-main' };
     toggles = [];
     stored = keepStorage ? stored : {};
     bodyListeners = {};
@@ -78,6 +82,7 @@ function load(keepStorage = false) {
         readyState: 'complete',
         addEventListener: (name, handler) => (listeners[name] ??= []).push(handler),
         querySelectorAll: (selector) => (selector.includes('data-queue-toggle') ? toggles : links),
+        querySelector: (selector) => (selector === '.ls-main' ? main : null),
         getElementById: (id) => ({ 'queue-panel': panel, 'app-error': appError })[id] ?? null,
         body: { addEventListener: (name, handler) => (bodyListeners[name] ??= []).push(handler) },
     };
@@ -164,6 +169,20 @@ describe('shell.js', () => {
 
         fire('htmx:after:swap', page({ request: { method: 'GET', action: '/home', headers: { 'HX-History-Restore-Request': 'true' } } }));
         assert.equal(scrolled, 1);
+    });
+
+    it('gives back and forward the place the page panel was scrolled to', () => {
+        main.scrollTop = 640;
+        (listeners.scroll ?? []).forEach((handler) => handler({ target: main }));
+
+        main.scrollTop = 0;
+        fire('htmx:after:swap', page({ request: { method: 'GET', action: '/home', headers: { 'HX-History-Restore-Request': 'true' } } }));
+        assert.equal(main.scrollTop, 640);
+
+        win.location.href = 'http://soprano.test/album/abc';
+        main.scrollTop = 0;
+        fire('htmx:after:swap', page({ request: { method: 'GET', action: '/album/abc', headers: { 'HX-History-Restore-Request': 'true' } } }));
+        assert.equal(main.scrollTop, 0);
     });
 
     it('clears the last refusal when a page arrives, and keeps the page when one is refused', () => {
