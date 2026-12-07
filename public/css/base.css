@@ -345,10 +345,12 @@ code, kbd, samp, pre {
     --bs-alert-color: var(--ink);
     --bs-alert-bg: var(--accent-wash);
     --bs-alert-border-color: color-mix(in srgb, var(--accent) 30%, transparent);
-    --bs-alert-link-color: var(--accent);
     border-left-color: var(--accent);
 }
 
+/* Bootstrap 5.2 writes each alert's link colour as a literal (#06357a here)
+   rather than reading --bs-alert-link-color, so it is set on the link. */
+.alert-primary .alert-link { color: var(--accent); }
 .alert-primary .bi { color: var(--accent); }
 .alert-primary .alert-link:hover { color: var(--accent-hover); }
 
