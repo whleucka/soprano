@@ -7,7 +7,9 @@ namespace App\Listening;
 use App\Mixes\Mixes;
 use DateTimeImmutable;
 use DateTimeZone;
+use Hydra\Cache\Contracts\StoreInterface;
 use Hydra\Database\Contracts\ConnectionInterface;
+use Psr\Clock\ClockInterface;
 
 /**
  * A listener's year in review, and their listening of all time, from
@@ -22,6 +24,13 @@ use Hydra\Database\Contracts\ConnectionInterface;
  *
  * As in Echo, a confirmed skip is not a play, but the seconds heard before
  * it still count as time listened.
+ *
+ * A heavy listener's year is about a second of queries, so review() and
+ * allTime() are cached. A year still running is keyed on the listener's
+ * newest play, like count and playlist count, so a play, a heart or a new
+ * playlist shows at once; its hour TTL bounds what that key cannot see, a
+ * skip or the seconds heard being filled in on the newest play. A year that
+ * has ended cannot gain plays, so it is kept a day, through new listening.
  */
 final readonly class Wrapped
 {
@@ -54,7 +63,16 @@ final readonly class Wrapped
     /** Fewer plays with a release year than this and there is no age to tell. */
     public const AGE_MIN_PLAYS = 10;
 
-    public function __construct(private ConnectionInterface $db) {}
+    /** Seconds a review is kept: the year in progress, then one that has ended. */
+    public const TTL_OPEN = 3600;
+
+    public const TTL_CLOSED = 86400;
+
+    public function __construct(
+        private ConnectionInterface $db,
+        private StoreInterface $cache,
+        private ClockInterface $clock,
+    ) {}
 
     /** The year a review covers now: this one, or last year all January. */
     public static function seasonYear(DateTimeImmutable $now): int
@@ -81,6 +99,15 @@ final readonly class Wrapped
     public function review(int $userId, int $year, DateTimeZone $zone): array
     {
         [$from, $to] = self::bounds($year, $zone);
+        $closed = $to <= $this->clock->now()->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+        $key = $this->key('review', $userId, $year, $zone->getName(), $closed ? 'closed' : $this->fingerprint($userId));
+
+        return $this->remember($key, $closed ? self::TTL_CLOSED : self::TTL_OPEN, fn (): array => $this->compute($userId, $year, $zone, $from, $to));
+    }
+
+    /** @return array<string, mixed> */
+    private function compute(int $userId, int $year, DateTimeZone $zone, string $from, string $to): array
+    {
         $byMonth = array_fill(1, 12, 0);
         $byHour = array_fill(0, 24, 0);
         $byDay = [];
@@ -136,6 +163,14 @@ final readonly class Wrapped
      * @return array<string, mixed>
      */
     public function allTime(int $userId, DateTimeZone $zone): array
+    {
+        $key = $this->key('all-time', $userId, $zone->getName(), $this->fingerprint($userId));
+
+        return $this->remember($key, self::TTL_OPEN, fn (): array => $this->computeAllTime($userId, $zone));
+    }
+
+    /** @return array<string, mixed> */
+    private function computeAllTime(int $userId, DateTimeZone $zone): array
     {
         $totals = $this->totals($userId, null, null);
         $first = $this->db->selectOne('SELECT MIN(created_at) AS first FROM track_plays WHERE user_id = ?', [$userId])['first'] ?? null;
@@ -312,6 +347,53 @@ final readonly class Wrapped
         $to = (new DateTimeImmutable(sprintf('%04d-01-01 00:00:00', $year + 1), $zone))->setTimezone($utc);
 
         return [$from->format('Y-m-d H:i:s'), $to->format('Y-m-d H:i:s')];
+    }
+
+    /**
+     * @param callable(): array<string, mixed> $compute
+     * @return array<string, mixed>
+     */
+    private function remember(string $key, int $ttl, callable $compute): array
+    {
+        $cached = $this->cache->get($key);
+
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        $value = $compute();
+        $this->cache->put($key, $value, $ttl);
+
+        return $value;
+    }
+
+    /**
+     * The key carries this file's hash: a deploy that changes what a review
+     * holds, or how it is counted, must not be served the old shape for the
+     * rest of a TTL.
+     */
+    private function key(string $what, int|string ...$parts): string
+    {
+        static $version = null;
+        $version ??= substr((string) md5_file(__FILE__), 0, 8);
+
+        return 'wrapped:' . $what . ':' . $version . ':' . implode(':', $parts);
+    }
+
+    /**
+     * What a review in progress depends on that changes as someone listens:
+     * three index-only lookups, against a second of counting.
+     */
+    private function fingerprint(int $userId): string
+    {
+        $row = $this->db->selectOne(
+            'SELECT (SELECT MAX(id) FROM track_plays WHERE user_id = ?) AS play,
+                    (SELECT COUNT(*) FROM track_likes WHERE user_id = ?) AS likes,
+                    (SELECT COUNT(*) FROM playlists WHERE user_id = ? AND slot IS NULL) AS playlists',
+            [$userId, $userId, $userId],
+        ) ?? [];
+
+        return sprintf('%d-%d-%d', (int) ($row['play'] ?? 0), (int) ($row['likes'] ?? 0), (int) ($row['playlists'] ?? 0));
     }
 
     /** @return list<array{created_at: string, artist_id: int}> */

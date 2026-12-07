@@ -128,6 +128,34 @@ final class WrappedFlowTest extends TestCase
         $this->app->http()->get('/wrapped/twenty')->assertStatus(404);
     }
 
+    public function test_a_review_is_cached_until_the_listener_plays_or_hearts_again(): void
+    {
+        $this->rows->play(1, $this->listener, '2026-03-10 15:00:00');
+        $this->app->login('listener');
+        $this->app->http()->get('/wrapped/2026')->assertOk()->assertSee('Henry Lee');
+
+        // A rename is not something the key watches: the cached review stands.
+        $this->app->pdo()->exec("UPDATE tracks SET title = 'Renamed' WHERE id = 1");
+        $this->app->http()->get('/wrapped/2026')->assertSee('Henry Lee')->assertDontSee('Renamed');
+
+        // A play is, and so is a heart.
+        $this->rows->play(1, $this->listener, '2026-03-11 15:00:00');
+        $this->app->http()->get('/wrapped/2026')->assertSee('Renamed')->assertSee('2 plays')->assertDontSee('tracks hearted');
+        $this->rows->like(1, $this->listener, '2026-03-11 16:00:00');
+        $this->app->http()->get('/wrapped/2026')->assertSee('tracks hearted');
+    }
+
+    public function test_an_ended_year_is_kept_through_new_listening(): void
+    {
+        $this->rows->play(1, $this->listener, '2025-06-01 12:00:00');
+        $this->app->login('listener');
+        $this->app->http()->get('/wrapped/2025')->assertOk()->assertSee('Henry Lee');
+
+        $this->app->pdo()->exec("UPDATE tracks SET title = 'Renamed' WHERE id = 1");
+        $this->rows->play(2, $this->listener, '2026-03-11 15:00:00');
+        $this->app->http()->get('/wrapped/2025')->assertSee('Henry Lee')->assertDontSee('Renamed');
+    }
+
     public function test_home_points_at_the_review_in_the_season(): void
     {
         $this->app->login('listener');
