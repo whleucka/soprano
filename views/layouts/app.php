@@ -47,7 +47,6 @@
    each swap, and hx-csp does not rewrite an hx-nonce:inherited in a fragment.)
    The player bar is in #shell too, outside #view, so its links are boosted
    and following one does not stop the music. */ ?>
-<div id="loading" class="ls-loading" aria-hidden="true"></div>
 <div id="shell" hx-nonce:inherited="<?= $this->e($this->cspNonce()) ?>" hx-boost:inherited="swap:outerSync select:#view target:#view" hx-indicator:inherited="#loading" class="ls" data-player-theme="echo">
 <div id="view" hx-history-elt hx-nonce="<?= $this->e($this->cspNonce()) ?>" class="ls-view">
 <aside class="ls-side" aria-label="Library">
@@ -206,4 +205,8 @@
 </div>
 <script nonce="<?= $this->e($this->cspNonce()) ?>" type="module" src="<?= $this->e($this->asset('/js/player/player.js')) ?>"></script>
 <?php endif ?>
+<?php /* Inside #shell, not before it: its rainbow is the player theme's
+   --player-loading-* colours, which data-player-theme sets on #shell. Outside
+   it they were undefined, the gradient fell to none and the bar never showed. */ ?>
+<div id="loading" class="ls-loading" aria-hidden="true"></div>
 </div>
