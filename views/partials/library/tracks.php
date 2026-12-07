@@ -19,11 +19,25 @@
 <?php $source ??= 'list' ?>
 <?php /** @var bool $playAll a Play button over the list; a page with its own leaves it off */ ?>
 <?php $playAll ??= true ?>
+<?php /** @var string|null $playUrl where the play buttons play: given when the caller remembered a longer list than it draws */ ?>
+<?php /** @var int $offset the first row's place in that list */ ?>
+<?php /** @var bool $rowsOnly only the rows: a batch added to a list already drawn */ ?>
+<?php /** @var string|null $more where the next batch is */ ?>
+<?php $offset ??= 0 ?>
+<?php $rowsOnly ??= false ?>
+<?php $more ??= null ?>
 <?php $disc = null ?>
 <?php /* The list is remembered as shown, so each play button plays this list
    from its row (Player\Listings); the player module (public/js/player)
    answers the buttons. */ ?>
-<?php $playUrl = $tracks === [] ? null : '/player/play/list/' . $listings->remember($source, array_column($tracks, 'id')) ?>
+<?php $playUrl ??= $tracks === [] ? null : '/player/play/list/' . $listings->remember($source, array_column($tracks, 'id')) ?>
+<?php /* A long list comes in batches. The next is asked for 40 rows before
+   the end, so it is there before the listener is; the marker sits in
+   the list rather than at its foot because the page scrolls inside .ls-main,
+   which an IntersectionObserver's margin on the viewport cannot reach into. */ ?>
+<?php $lead = $more === null ? null : max(0, count($tracks) - 40) ?>
+<?php $numbered = !$showAlbum && $plays === [] ?>
+<?php if (!$rowsOnly): ?>
 <?php if ($playUrl !== null && $playAll): ?>
 <p class="lib-play-all">
     <button class="btn btn-primary btn-sm" type="button" data-play="<?= $this->e($playUrl) ?>" data-index="0"><i class="bi bi-play-fill" aria-hidden="true"></i> Play</button>
@@ -33,9 +47,12 @@
    own page, the number), the title over who made it, the length, and one menu
    for everything else. The cover and the title both play from this row; the
    track's own page moved into the menu. */ ?>
-<?php $numbered = !$showAlbum && $plays === [] ?>
 <ol class="lib-tracks">
-    <?php foreach ($tracks as $i => $track): ?>
+<?php endif ?>
+    <?php foreach (array_values($tracks) as $n => $track): $i = $offset + $n ?>
+    <?php if ($n === $lead): ?>
+    <li class="lib-batch-next" aria-hidden="true" hx-get="<?= $this->e($more) ?>" hx-trigger="intersect once" hx-target="#tracks-more" hx-swap="outerHTML" hx-indicator="#tracks-more" hx-nonce="<?= $this->e($this->cspNonce()) ?>"></li>
+    <?php endif ?>
     <?php if ($discs && ($track['disc'] ?? 1) !== $disc): $disc = $track['disc'] ?? 1 ?>
     <li class="lib-disc">Disc <?= $this->e($disc) ?></li>
     <?php endif ?>
@@ -87,4 +104,9 @@
         </div>
     </li>
     <?php endforeach ?>
+    <?php if ($more !== null): ?>
+    <li id="tracks-more" class="lib-batch-tail" role="status"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Loading more</li>
+    <?php endif ?>
+<?php if (!$rowsOnly): ?>
 </ol>
+<?php endif ?>

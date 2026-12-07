@@ -133,6 +133,13 @@ final class ListeningRepository
         return array_map(static fn (array $row): int => (int) $row['track_id'], $rows);
     }
 
+    public function likedCount(int $userId): int
+    {
+        $row = $this->db->selectOne('SELECT COUNT(*) AS n FROM track_likes WHERE user_id = ?', [$userId]);
+
+        return (int) ($row['n'] ?? 0);
+    }
+
     /**
      * @param list<array<string, mixed>> $rows
      * @return array<int, int>

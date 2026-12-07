@@ -126,7 +126,7 @@ final class PlayerController extends Controller
     #[Route('/play/list/{token}', methods: ['POST'])]
     public function playListing(Request $request, string $token): Response
     {
-        $listing = preg_match('/^[0-9a-f]{20}$/D', $token) === 1 ? $this->listings->find($token) : null;
+        $listing = Listings::isToken($token) ? $this->listings->find($token) : null;
 
         if ($listing === null) {
             throw new NotFoundException('That list is no longer here: load the page again.');

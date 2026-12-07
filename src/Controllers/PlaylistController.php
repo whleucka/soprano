@@ -12,6 +12,7 @@ use App\Authorization\ManagePlaylist;
 use App\Entities\Playlist;
 use App\Library\Identity;
 use App\Mixes\RandomPlaylist;
+use App\Player\Listings;
 use App\Repositories\AlbumRepository;
 use App\Repositories\ArtistRepository;
 use App\Repositories\ListeningRepository;
@@ -57,6 +58,13 @@ final class PlaylistController extends Controller
     /** As many likes as "Liked" lists. */
     public const LIKED_LIMIT = 2500;
 
+    /**
+     * Rows of "Liked" drawn at a time. All 2,500 at once was 7.7 MB of HTML
+     * and some 100,000 elements, which the browser took seconds over; the
+     * rest come in as the listener scrolls toward them.
+     */
+    public const LIKED_BATCH = 100;
+
     public function __construct(
         Responder $respond,
         ViewInterface $view,
@@ -71,6 +79,7 @@ final class PlaylistController extends Controller
         private readonly Intended $intended,
         private readonly AppConfig $app,
         private readonly RandomPlaylist $random,
+        private readonly Listings $listings,
     ) {
         parent::__construct($respond, $view);
     }
@@ -144,12 +153,29 @@ final class PlaylistController extends Controller
     public function show(string $hash): Response
     {
         if ($hash === self::LIKED) {
-            return $this->render('playlists/liked', [
-                'tracks' => $this->tracks->rows($this->listening->recentlyLiked($this->currentUser->id(), self::LIKED_LIMIT), $this->currentUser->id()),
-            ]);
+            return $this->renderLiked();
         }
 
         return $this->renderShow($this->visibleOrFail($hash));
+    }
+
+    /**
+     * The next rows of "Liked", from the list the page was drawn with (the
+     * listing its play buttons play), so a like or unlike since cannot shift
+     * the rows against the indexes they play from.
+     */
+    #[Route('/playlists/liked/more/{token}', middleware: [AuthenticateMiddleware::class])]
+    public function likedMore(Request $request, string $token): Response
+    {
+        $listing = Listings::isToken($token) ? $this->listings->find($token) : null;
+
+        if ($listing === null || $listing['source'] !== self::LIKED) {
+            throw new NotFoundException('That list is no longer here: load the page again.');
+        }
+
+        $from = max(0, Query::fromRequest($request)->int('from') ?? 0);
+
+        return $this->render('playlists/liked-more', $this->likedBatch($listing['tracks'], $token, $from), layout: false);
     }
 
     #[Route('/playlists/{hash}/rename', methods: ['POST'], middleware: [AuthenticateMiddleware::class])]
@@ -297,11 +323,38 @@ final class PlaylistController extends Controller
         return $this->respond->redirect("/playlists/{$playlist->hash}");
     }
 
+    private function renderLiked(): Response
+    {
+        $ids = $this->listening->recentlyLiked($this->currentUser->id(), self::LIKED_LIMIT);
+        $token = $this->listings->remember(self::LIKED, $ids);
+
+        return $this->render('playlists/liked', ['count' => count($ids)] + $this->likedBatch($ids, $token, 0));
+    }
+
+    /**
+     * One batch of "Liked": its rows, where their play buttons play from, and
+     * where the next batch is, if there is one.
+     *
+     * @param list<int> $ids the whole list, as remembered
+     * @return array{tracks: list<array<string, mixed>>, playUrl: string, offset: int, more: ?string}
+     */
+    private function likedBatch(array $ids, string $token, int $from): array
+    {
+        $next = $from + self::LIKED_BATCH;
+
+        return [
+            'tracks' => $this->tracks->rows(array_slice($ids, $from, self::LIKED_BATCH), $this->currentUser->id()),
+            'playUrl' => '/player/play/list/' . $token,
+            'offset' => $from,
+            'more' => $next < count($ids) ? "/playlists/liked/more/{$token}?from={$next}" : null,
+        ];
+    }
+
     private function renderIndex(?string $error = null, string $name = '', Status $status = Status::Ok): Response
     {
         return $this->render('playlists/index', [
             'playlists' => $this->playlists->listFor($this->currentUser->id()),
-            'liked' => count($this->listening->recentlyLiked($this->currentUser->id(), self::LIKED_LIMIT)),
+            'liked' => min($this->listening->likedCount($this->currentUser->id()), self::LIKED_LIMIT),
             'error' => $error,
             'name' => $name,
         ], $status);

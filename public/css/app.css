@@ -306,6 +306,19 @@
     border-radius: var(--r-2);
 }
 
+/* A long list's next batch: the marker that asks for it takes no room, and
+   the tail is what shows if the listener scrolls faster than it comes. */
+.lib-batch-next { height: 0; }
+
+.lib-batch-tail {
+    display: flex;
+    gap: var(--s-2);
+    align-items: center;
+    padding: var(--s-3) var(--s-2);
+    color: var(--muted);
+    font-size: var(--t-small);
+}
+
 .lib-track:hover,
 .lib-track:focus-within { background: var(--sunk); }
 

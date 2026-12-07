@@ -29,6 +29,12 @@ final class Listings
 
     public function __construct(private readonly SessionInterface $session) {}
 
+    /** Whether $token could be one remember() gave out. */
+    public static function isToken(string $token): bool
+    {
+        return preg_match('/^[0-9a-f]{20}$/D', $token) === 1;
+    }
+
     /**
      * @param list<int> $tracks in the order shown
      * @param string $source what the plays are counted as from (NowPlaying::SOURCE)
