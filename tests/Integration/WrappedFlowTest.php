@@ -97,7 +97,7 @@ final class WrappedFlowTest extends TestCase
 
         $this->app->http()->get('/wrapped/2026')->assertOk()
             ->assertSee('Your listening age is <strong>48</strong>')
-            ->assertSee('music from 1996 (100% of your plays)');
+            ->assertSee('Most of your plays came out in 1996, like someone who turned 18 around 1996.');
     }
 
     public function test_too_few_plays_tell_no_listening_age(): void

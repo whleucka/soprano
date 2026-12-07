@@ -71,12 +71,22 @@ final class WrappedTest extends TestCase
         $this->assertSame(['2025-12-31 15:00:00', '2026-12-31 15:00:00'], Wrapped::bounds(2026, new DateTimeZone('Asia/Tokyo')));
     }
 
-    public function test_the_listening_age_is_read_from_the_busiest_era(): void
+    public function test_the_listening_age_is_read_from_the_median_release_year(): void
     {
-        // 2004-2008 has 12 of 15 plays, centred on 2006: 18 then is 38 in 2026.
+        // 15 plays: the 8th is from 2006, so 18 then is 38 in 2026.
         $age = Wrapped::listeningAge([1975 => 2, 2004 => 3, 2006 => 5, 2008 => 4, 2025 => 1], 2026);
 
-        $this->assertSame(['age' => 38, 'from' => 2004, 'to' => 2008, 'middle' => 2006, 'share' => 80], $age);
+        $this->assertSame(['age' => 38, 'from' => 2004, 'to' => 2008, 'middle' => 2006], $age);
+    }
+
+    public function test_a_cluster_of_recent_releases_does_not_outvote_a_spread_of_older_ones(): void
+    {
+        // The busiest five years are 2022-2026, but most plays are older.
+        $age = Wrapped::listeningAge([1999 => 15, 2001 => 15, 2005 => 15, 2008 => 15, 2012 => 15, 2024 => 20, 2025 => 20], 2026);
+
+        $this->assertNotNull($age);
+        $this->assertSame(2008, $age['middle']);
+        $this->assertSame(36, $age['age']);
     }
 
     public function test_this_years_music_alone_makes_a_listener_who_just_came_of_age(): void
@@ -94,7 +104,7 @@ final class WrappedTest extends TestCase
         $this->assertNull(Wrapped::listeningAge([], 2026));
     }
 
-    public function test_the_listening_age_is_centred_on_the_eras_plays_not_its_edge(): void
+    public function test_one_release_year_is_the_listening_age_of_its_own(): void
     {
         $age = Wrapped::listeningAge([1996 => 10], 2026);
 

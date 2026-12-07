@@ -51,9 +51,6 @@ final readonly class Wrapped
      */
     public const COMING_OF_AGE = 18;
 
-    /** The span of release years a listening age is read from. */
-    public const ERA_YEARS = 5;
-
     /** Fewer plays with a release year than this and there is no age to tell. */
     public const AGE_MIN_PLAYS = 10;
 
@@ -252,14 +249,16 @@ final readonly class Wrapped
     }
 
     /**
-     * The run of ERA_YEARS release years with the most plays, and the age
-     * of someone who came of age in its middle (the year its plays are
-     * centred on), as of $year. Of equal eras the latest wins; `from` and
-     * `to` are the era's first and last years with a play. Release years
-     * after $year (a mistagged file) and before 1900 are left out.
+     * The release year the plays centre on (their median), and the age of
+     * someone who came of age then, as of $year. `from` and `to` hold the
+     * middle half of the plays. A median, not the busiest few years: most
+     * listening spreads over decades, and a run of this year's releases
+     * (or remasters tagged with their reissue year) would otherwise outvote
+     * everything else. Release years after $year (a mistagged file) and
+     * before 1900 are left out.
      *
      * @param array<int, int> $playsByYear release year to plays
-     * @return array{age: int, from: int, to: int, middle: int, share: int}|null
+     * @return array{age: int, from: int, to: int, middle: int}|null
      */
     public static function listeningAge(array $playsByYear, int $year): ?array
     {
@@ -271,39 +270,27 @@ final readonly class Wrapped
         }
 
         ksort($playsByYear);
-        $released = array_keys($playsByYear);
-        $best = [];
-        $bestPlays = -1;
+        // The first release year by which a share of the plays is reached.
+        $at = static function (float $share) use ($playsByYear, $total): int {
+            $seen = 0;
 
-        // Every era that holds a played year, none reaching past $year.
-        for ($from = $released[0] - self::ERA_YEARS + 1; $from <= min($year, end($released)); $from++) {
-            $era = array_filter($playsByYear, static fn (int $y): bool => $y >= $from && $y < $from + self::ERA_YEARS, ARRAY_FILTER_USE_KEY);
-            $plays = array_sum($era);
+            foreach ($playsByYear as $released => $plays) {
+                $seen += $plays;
 
-            if ($plays > 0 && $plays >= $bestPlays) {
-                $best = $era;
-                $bestPlays = $plays;
+                if ($seen >= $share * $total) {
+                    return $released;
+                }
             }
-        }
 
-        $middle = array_key_first($best);
-        $seen = 0;
-
-        foreach ($best as $y => $plays) {
-            $seen += $plays;
-
-            if ($seen * 2 >= $bestPlays) {
-                $middle = $y;
-                break;
-            }
-        }
+            return (int) array_key_last($playsByYear);
+        };
+        $middle = $at(0.5);
 
         return [
-            'age' => $year - (int) $middle + self::COMING_OF_AGE,
-            'from' => (int) array_key_first($best),
-            'to' => (int) array_key_last($best),
-            'middle' => (int) $middle,
-            'share' => (int) round($bestPlays / $total * 100),
+            'age' => $year - $middle + self::COMING_OF_AGE,
+            'from' => $at(0.25),
+            'to' => $at(0.75),
+            'middle' => $middle,
         ];
     }
 
