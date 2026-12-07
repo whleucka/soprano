@@ -23,6 +23,9 @@ final class CoverArt
     private const NAMES = ['cover', 'folder', 'front', 'album', 'albumart'];
     private const EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
 
+    /** 4000x4000: about 64 MB decoded, the most a 128 MB worker can spare. */
+    private const MAX_DECODE_PIXELS = 16_000_000;
+
     public function __construct(
         private readonly PublicStorageInterface $disk,
         private readonly StreamFactoryInterface $streams,
@@ -41,15 +44,29 @@ final class CoverArt
                 continue;
             }
 
-            $image = @imagecreatefromstring($bytes);
+            $size = @getimagesizefromstring($bytes);
 
-            if ($image === false) {
+            if ($size === false || $size[0] < 1 || $size[1] < 1) {
                 continue;
+            }
+
+            // GD holds ~4 bytes a pixel once decoded: a poster-sized PNG would
+            // take the worker's whole memory_limit. Kept, but not sampled.
+            $color = null;
+
+            if ($size[0] * $size[1] <= self::MAX_DECODE_PIXELS) {
+                $image = @imagecreatefromstring($bytes);
+
+                if ($image === false) {
+                    continue;
+                }
+
+                $color = self::dominantColor($image);
             }
 
             $key = $this->disk->put(self::DIRECTORY, $this->streams->createStream($bytes));
 
-            return ['key' => $key, 'color' => self::dominantColor($image)];
+            return ['key' => $key, 'color' => $color];
         }
 
         return null;
