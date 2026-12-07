@@ -4,7 +4,10 @@
 <?php /** @var bool $owned */ ?>
 <?php /** @var string $owner */ ?>
 <?php /** @var bool $manage may rename, delete and share */ ?>
-<?php /** @var list<array<string, mixed>> $tracks */ ?>
+<?php /** @var list<array<string, mixed>> $tracks the first batch */ ?>
+<?php /** @var int $count every track on it, not only this batch */ ?>
+<?php /** @var string $playUrl */ ?>
+<?php /** @var string|null $more */ ?>
 <?php /** @var list<array{user_id: int, username: string, joined_at: string}> $members */ ?>
 <?php /** @var string|null $invite the live invite link, to the owner */ ?>
 <?php /** @var string|null $error a rename refused */ ?>
@@ -21,7 +24,7 @@
         <h1 class="lib-title"><?= $this->e($playlist->name) ?></h1>
         <p class="lib-meta">
             <?php if (!$owned): ?>By <?= $this->e($owner) ?> · <?php endif ?>
-            <?= count($tracks) ?> <?= count($tracks) === 1 ? 'track' : 'tracks' ?>
+            <?= $this->e($count) ?> <?= $count === 1 ? 'track' : 'tracks' ?>
             · <?= $this->e($media->runtime($length)) ?>
         </p>
         <div class="lib-actions">
@@ -51,7 +54,10 @@
 <?php if ($tracks === []): ?>
 <p class="lib-empty">No tracks yet. The <i class="bi bi-plus-lg" aria-hidden="true"></i><span class="visually-hidden">add</span> beside any track, album or artist puts them here.</p>
 <?php else: ?>
-<?= $this->partial('partials/library/tracks', ['tracks' => $tracks, 'back' => $base, 'showAlbum' => true, 'removeFrom' => $playlist->hash, 'source' => "playlist:{$playlist->hash}"]) ?>
+<?= $this->partial('partials/library/tracks', ['tracks' => $tracks, 'back' => $base, 'showAlbum' => true, 'removeFrom' => $playlist->hash, 'source' => "playlist:{$playlist->hash}", 'playUrl' => $playUrl, 'more' => $more]) ?>
+<?php if ($count > \App\Player\Listings::MAX_TRACKS): ?>
+<p class="lib-empty">The first <?= $this->e(number_format(\App\Player\Listings::MAX_TRACKS)) ?> are listed, as many as play in a row.</p>
+<?php endif ?>
 <?php endif ?>
 
 <?php if ($manage): ?>

@@ -313,7 +313,7 @@ final class PlaylistFlowTest extends TestCase
     public function testLikedComesInBatchesFromTheListItWasDrawnWith(): void
     {
         $rows = new LibraryRows($this->app->pdo());
-        $total = PlaylistController::LIKED_BATCH + 30;
+        $total = PlaylistController::BATCH + 30;
 
         for ($id = 10; $id < 10 + $total; $id++) {
             $rows->track($id, 1, 1, "Song {$id}", $id);
@@ -323,9 +323,9 @@ final class PlaylistFlowTest extends TestCase
         $this->app->login('owner');
         $page = $this->app->http()->get('/playlists/liked')->assertOk()->assertSee("{$total} tracks")->body();
 
-        self::assertSame(PlaylistController::LIKED_BATCH, substr_count($page, '<li class="lib-track">'));
+        self::assertSame(PlaylistController::BATCH, substr_count($page, '<li class="lib-track">'));
         self::assertSame(1, preg_match('#hx-get="(/playlists/liked/more/([0-9a-f]{20})\?from=(\d+))"#', $page, $more));
-        self::assertSame((string) PlaylistController::LIKED_BATCH, $more[3]);
+        self::assertSame((string) PlaylistController::BATCH, $more[3]);
         self::assertStringContainsString('id="tracks-more"', $page);
 
         // A like since the page was drawn does not shift the batch.
@@ -336,7 +336,7 @@ final class PlaylistFlowTest extends TestCase
         self::assertSame(30, substr_count($batch, '<li class="lib-track">'));
         self::assertStringNotContainsString('<ol', $batch);
         self::assertStringNotContainsString('tracks-more', $batch);
-        self::assertStringContainsString('data-play="/player/play/list/' . $more[2] . '" data-index="' . PlaylistController::LIKED_BATCH . '"', $batch);
+        self::assertStringContainsString('data-play="/player/play/list/' . $more[2] . '" data-index="' . PlaylistController::BATCH . '"', $batch);
         self::assertStringContainsString('Song 10<', $batch);
         self::assertStringNotContainsString('Opener', $batch);
 
@@ -351,6 +351,49 @@ final class PlaylistFlowTest extends TestCase
 
         self::assertSame(1, preg_match('#/player/play/list/([0-9a-f]{20})#', $page, $token));
         $this->app->http()->get('/playlists/liked/more/' . $token[1])->assertStatus(404);
+    }
+
+    public function testAPlaylistComesInBatchesToThoseWhoCanSeeIt(): void
+    {
+        $rows = new LibraryRows($this->app->pdo());
+        $insert = $this->app->pdo()->prepare('INSERT INTO playlist_tracks (playlist_id, track_id) VALUES (1, ?)');
+
+        for ($id = 10; $id < 10 + PlaylistController::BATCH; $id++) {
+            $rows->track($id, 1, 1, "Song {$id}", $id);
+            $insert->execute([$id]);
+        }
+
+        $total = PlaylistController::BATCH + 2;
+        $this->app->login('member');
+        $page = $this->app->http()->get('/playlists/' . self::ROAD)->assertOk()
+            ->assertSee("{$total} tracks")
+            ->assertSee('5 h 6 min')
+            ->body();
+
+        self::assertSame(PlaylistController::BATCH, substr_count($page, '<li class="lib-track">'));
+        self::assertSame(1, preg_match('#hx-get="(/playlists/' . self::ROAD . '/more/([0-9a-f]{20})\?from=(\d+))"#', $page, $more));
+
+        $batch = $this->app->http()->get(html_entity_decode($more[1]))->assertOk()->body();
+
+        self::assertSame(2, substr_count($batch, '<li class="lib-track">'));
+        self::assertStringContainsString('data-index="' . PlaylistController::BATCH . '"', $batch);
+        self::assertStringContainsString('action="/playlists/' . self::ROAD . '/remove"', $batch);
+        self::assertStringNotContainsString('tracks-more', $batch);
+
+        // The listing is the member's, but the playlist no longer is.
+        $this->app->pdo()->prepare('DELETE FROM playlist_members WHERE user_id = ?')->execute([$this->member]);
+        $this->app->http()->get(html_entity_decode($more[1]))->assertStatus(404);
+    }
+
+    public function testLikedsTokenIsNotABatchOfAPlaylist(): void
+    {
+        (new LibraryRows($this->app->pdo()))->like(1, $this->owner, '2026-01-02 00:00:00');
+        $this->app->login('owner');
+        $page = $this->app->http()->get('/playlists/liked')->assertOk()->body();
+
+        self::assertSame(1, preg_match('#/player/play/list/([0-9a-f]{20})#', $page, $token));
+        $this->app->http()->get('/playlists/' . self::ROAD . '/more/' . $token[1])->assertStatus(404);
+        $this->app->http()->get('/playlists/' . self::PRIVATE . '/more/' . $token[1])->assertStatus(404);
     }
 
     /**

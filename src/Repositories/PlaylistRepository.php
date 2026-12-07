@@ -164,6 +164,17 @@ final class PlaylistRepository
         return array_map(static fn (array $row): int => (int) $row['track_id'], $rows);
     }
 
+    /** The running time of every track on it, in ms. */
+    public function runtime(int $id): int
+    {
+        $row = $this->db->selectOne(
+            'SELECT COALESCE(SUM(t.length_ms), 0) AS ms FROM playlist_tracks pt JOIN tracks t ON t.id = pt.track_id WHERE pt.playlist_id = ?',
+            [$id],
+        );
+
+        return (int) ($row['ms'] ?? 0);
+    }
+
     /**
      * Adds every one of these tracks, or, when the playlist holds them all
      * already, takes them all out: the picker's click, as the heart's. A

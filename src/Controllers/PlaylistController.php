@@ -59,11 +59,11 @@ final class PlaylistController extends Controller
     public const LIKED_LIMIT = 2500;
 
     /**
-     * Rows of "Liked" drawn at a time. All 2,500 at once was 7.7 MB of HTML
-     * and some 100,000 elements, which the browser took seconds over; the
-     * rest come in as the listener scrolls toward them.
+     * Rows of a playlist drawn at a time. All 2,500 of "Liked" at once was
+     * 7.7 MB of HTML and some 100,000 elements, which the browser took
+     * seconds over; the rest come in as the listener scrolls toward them.
      */
-    public const LIKED_BATCH = 100;
+    public const BATCH = 100;
 
     public function __construct(
         Responder $respond,
@@ -160,22 +160,30 @@ final class PlaylistController extends Controller
     }
 
     /**
-     * The next rows of "Liked", from the list the page was drawn with (the
-     * listing its play buttons play), so a like or unlike since cannot shift
-     * the rows against the indexes they play from.
+     * A playlist's next rows, "Liked" among them, from the list the page was
+     * drawn with (the listing its play buttons play), so a track added or
+     * taken out since cannot shift the rows against the indexes they play
+     * from. Who may see the playlist is asked again: a member taken off it
+     * stops getting rows.
      */
-    #[Route('/playlists/liked/more/{token}', middleware: [AuthenticateMiddleware::class])]
-    public function likedMore(Request $request, string $token): Response
+    #[Route('/playlists/{hash}/more/{token}', middleware: [AuthenticateMiddleware::class])]
+    public function more(Request $request, string $hash, string $token): Response
     {
+        $playlist = $hash === self::LIKED ? null : $this->visibleOrFail($hash);
+        $source = self::source($hash);
         $listing = Listings::isToken($token) ? $this->listings->find($token) : null;
 
-        if ($listing === null || $listing['source'] !== self::LIKED) {
+        if ($listing === null || $listing['source'] !== $source) {
             throw new NotFoundException('That list is no longer here: load the page again.');
         }
 
         $from = max(0, Query::fromRequest($request)->int('from') ?? 0);
 
-        return $this->render('playlists/liked-more', $this->likedBatch($listing['tracks'], $token, $from), layout: false);
+        return $this->render('playlists/more', [
+            'hash' => $hash,
+            'source' => $source,
+            'removeFrom' => $playlist?->hash,
+        ] + $this->batch($hash, $listing['tracks'], $token, $from), layout: false);
     }
 
     #[Route('/playlists/{hash}/rename', methods: ['POST'], middleware: [AuthenticateMiddleware::class])]
@@ -326,28 +334,48 @@ final class PlaylistController extends Controller
     private function renderLiked(): Response
     {
         $ids = $this->listening->recentlyLiked($this->currentUser->id(), self::LIKED_LIMIT);
-        $token = $this->listings->remember(self::LIKED, $ids);
 
-        return $this->render('playlists/liked', ['count' => count($ids)] + $this->likedBatch($ids, $token, 0));
+        return $this->render('playlists/liked', ['count' => count($ids)] + $this->firstBatch(self::LIKED, $ids));
     }
 
     /**
-     * One batch of "Liked": its rows, where their play buttons play from, and
-     * where the next batch is, if there is one.
+     * The list is remembered whole, as its play buttons play it, and drawn
+     * a batch at a time from that.
+     *
+     * @param list<int> $ids
+     * @return array{tracks: list<array<string, mixed>>, playUrl: string, offset: int, more: ?string}
+     */
+    private function firstBatch(string $hash, array $ids): array
+    {
+        // An empty list has no play buttons, and nothing to keep in the session.
+        $token = $ids === [] ? '' : $this->listings->remember(self::source($hash), $ids);
+
+        return $this->batch($hash, $ids, $token, 0);
+    }
+
+    /**
+     * One batch: its rows, where their play buttons play from, and where the
+     * next batch is, if there is one.
      *
      * @param list<int> $ids the whole list, as remembered
      * @return array{tracks: list<array<string, mixed>>, playUrl: string, offset: int, more: ?string}
      */
-    private function likedBatch(array $ids, string $token, int $from): array
+    private function batch(string $hash, array $ids, string $token, int $from): array
     {
-        $next = $from + self::LIKED_BATCH;
+        $next = $from + self::BATCH;
 
         return [
-            'tracks' => $this->tracks->rows(array_slice($ids, $from, self::LIKED_BATCH), $this->currentUser->id()),
+            'tracks' => $this->tracks->rows(array_slice($ids, $from, self::BATCH), $this->currentUser->id()),
             'playUrl' => '/player/play/list/' . $token,
             'offset' => $from,
-            'more' => $next < count($ids) ? "/playlists/liked/more/{$token}?from={$next}" : null,
+            'more' => $next < count($ids) ? "/playlists/{$hash}/more/{$token}?from={$next}" : null,
         ];
+    }
+
+    /** What plays from a playlist count as from (NowPlaying::SOURCE). */
+    private static function source(string $hash): string
+    {
+        return $hash === self::LIKED ? self::LIKED : "playlist:{$hash}";
     }
 
     private function renderIndex(?string $error = null, string $name = '', Status $status = Status::Ok): Response
@@ -377,20 +405,20 @@ final class PlaylistController extends Controller
     private function renderShow(Playlist $playlist, ?string $error = null, string $name = '', Status $status = Status::Ok): Response
     {
         $manage = $this->gate->allows(ManagePlaylist::class, $playlist);
-        $tracks = $this->tracks->rows($this->playlists->trackIds($playlist->id), $this->currentUser->id());
+        $ids = $this->playlists->trackIds($playlist->id);
 
         return $this->render('playlists/show', [
             'playlist' => $playlist,
             'owned' => $playlist->userId === $this->currentUser->id(),
             'owner' => $this->playlists->ownerName($playlist),
             'manage' => $manage,
-            'tracks' => $tracks,
-            'length' => array_sum(array_map(static fn (array $track): int => $track['length_ms'] ?? 0, $tracks)),
+            'count' => count($ids),
+            'length' => $this->playlists->runtime($playlist->id),
             'members' => $manage ? $this->playlists->members($playlist->id) : [],
             'invite' => $manage && $playlist->inviteToken !== null ? "{$this->app->url}/invite/{$playlist->inviteToken}" : null,
             'error' => $error,
             'name' => $error === null ? $playlist->name : $name,
-        ], $status);
+        ] + $this->firstBatch($playlist->hash, $ids), $status);
     }
 
     /**
