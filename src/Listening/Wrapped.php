@@ -44,6 +44,19 @@ final readonly class Wrapped
         'night' => ['label' => 'Night Owl', 'icon' => 'bi-moon-stars', 'blurb' => 'The best listening happens after dark', 'hours' => [22, 23, 0, 1, 2, 3, 4]],
     ];
 
+    /**
+     * Listening age, after Spotify's: the age you would be now if the music
+     * you played most came out when you were this old. It leans on the
+     * "reminiscence bump", the music of our late teens staying ours.
+     */
+    public const COMING_OF_AGE = 18;
+
+    /** The span of release years a listening age is read from. */
+    public const ERA_YEARS = 5;
+
+    /** Fewer plays with a release year than this and there is no age to tell. */
+    public const AGE_MIN_PLAYS = 10;
+
     public function __construct(private ConnectionInterface $db) {}
 
     /** The year a review covers now: this one, or last year all January. */
@@ -115,6 +128,7 @@ final readonly class Wrapped
             'obsession' => $this->obsession($artistMonths),
             'streak' => self::longestStreak(array_keys($byDay)),
             'daypart' => self::daypart($byHour),
+            'listening_age' => self::listeningAge($this->releaseYears($userId, $from, $to), $year),
             'liked' => (int) ($this->db->selectOne('SELECT COUNT(*) AS n FROM track_likes WHERE user_id = ? AND created_at >= ? AND created_at < ?', [$userId, $from, $to])['n'] ?? 0),
         ];
     }
@@ -237,6 +251,62 @@ final readonly class Wrapped
         ];
     }
 
+    /**
+     * The run of ERA_YEARS release years with the most plays, and the age
+     * of someone who came of age in its middle (the year its plays are
+     * centred on), as of $year. Of equal eras the latest wins; `from` and
+     * `to` are the era's first and last years with a play. Release years
+     * after $year (a mistagged file) and before 1900 are left out.
+     *
+     * @param array<int, int> $playsByYear release year to plays
+     * @return array{age: int, from: int, to: int, middle: int, share: int}|null
+     */
+    public static function listeningAge(array $playsByYear, int $year): ?array
+    {
+        $playsByYear = array_filter($playsByYear, static fn (int $plays, int $released): bool => $plays > 0 && $released >= 1900 && $released <= $year, ARRAY_FILTER_USE_BOTH);
+        $total = array_sum($playsByYear);
+
+        if ($total < self::AGE_MIN_PLAYS) {
+            return null;
+        }
+
+        ksort($playsByYear);
+        $released = array_keys($playsByYear);
+        $best = [];
+        $bestPlays = -1;
+
+        // Every era that holds a played year, none reaching past $year.
+        for ($from = $released[0] - self::ERA_YEARS + 1; $from <= min($year, end($released)); $from++) {
+            $era = array_filter($playsByYear, static fn (int $y): bool => $y >= $from && $y < $from + self::ERA_YEARS, ARRAY_FILTER_USE_KEY);
+            $plays = array_sum($era);
+
+            if ($plays > 0 && $plays >= $bestPlays) {
+                $best = $era;
+                $bestPlays = $plays;
+            }
+        }
+
+        $middle = array_key_first($best);
+        $seen = 0;
+
+        foreach ($best as $y => $plays) {
+            $seen += $plays;
+
+            if ($seen * 2 >= $bestPlays) {
+                $middle = $y;
+                break;
+            }
+        }
+
+        return [
+            'age' => $year - (int) $middle + self::COMING_OF_AGE,
+            'from' => (int) array_key_first($best),
+            'to' => (int) array_key_last($best),
+            'middle' => (int) $middle,
+            'share' => (int) round($bestPlays / $total * 100),
+        ];
+    }
+
     /** 0 is "12 am", 13 is "1 pm". */
     public static function hourLabel(int $hour): string
     {
@@ -267,6 +337,31 @@ final readonly class Wrapped
         );
 
         return array_map(static fn (array $r): array => ['created_at' => (string) $r['created_at'], 'artist_id' => (int) $r['artist_id']], $rows);
+    }
+
+    /**
+     * Plays by release year: the track's own year, else its album's.
+     *
+     * @return array<int, int>
+     */
+    private function releaseYears(int $userId, string $from, string $to): array
+    {
+        $rows = $this->db->select(
+            'SELECT COALESCE(NULLIF(t.year, 0), NULLIF(al.year, 0)) AS released, COUNT(*) AS plays
+             FROM track_plays tp JOIN tracks t ON t.id = tp.track_id JOIN albums al ON al.id = t.album_id
+             WHERE tp.user_id = ? AND tp.created_at >= ? AND tp.created_at < ? AND ' . Mixes::NOT_SKIPPED . '
+             GROUP BY COALESCE(NULLIF(t.year, 0), NULLIF(al.year, 0))',
+            [$userId, $from, $to],
+        );
+        $years = [];
+
+        foreach ($rows as $r) {
+            if ($r['released'] !== null) {
+                $years[(int) $r['released']] = (int) $r['plays'];
+            }
+        }
+
+        return $years;
     }
 
     /**

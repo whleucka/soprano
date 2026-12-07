@@ -44,6 +44,10 @@
     <?php if ($review['obsession'] !== null): ?>
     <li>Your <?= $this->e($review['obsession']['month']) ?> obsession was <a href="/artist/<?= $this->e($review['obsession']['hash']) ?>"><?= $this->e($review['obsession']['artist']) ?></a>, <?= $n($review['obsession']['plays']) ?> plays.</li>
     <?php endif ?>
+    <?php if ($review['listening_age'] !== null): ?>
+    <?php $age = $review['listening_age'] ?>
+    <li><i class="bi bi-hourglass-split" aria-hidden="true"></i> Your listening age is <strong><?= $age['age'] ?></strong>. You were into music from <?= $age['from'] === $age['to'] ? $age['from'] : $age['from'] . '–' . $age['to'] ?> (<?= $age['share'] ?>% of your plays), like someone who turned <?= \App\Listening\Wrapped::COMING_OF_AGE ?> around <?= $age['middle'] ?>.</li>
+    <?php endif ?>
     <?php if ($review['daypart'] !== null): ?>
     <li><i class="bi <?= $this->e($review['daypart']['icon']) ?>" aria-hidden="true"></i> You're a <strong><?= $this->e($review['daypart']['label']) ?></strong>. <?= $this->e($review['daypart']['blurb']) ?>: <?= $review['daypart']['share'] ?>% of your plays, busiest at <?= $this->e($review['daypart']['peak_hour']) ?>.</li>
     <?php endif ?>

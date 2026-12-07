@@ -86,6 +86,28 @@ final class WrappedFlowTest extends TestCase
         $this->app->http()->get('/wrapped/2025')->assertOk()->assertSee('1 plays')->assertDontSee('is not over yet');
     }
 
+    public function test_a_listening_age_from_the_release_years_played(): void
+    {
+        // Murder Ballads is 1996: 18 then is 48 in 2026.
+        for ($i = 0; $i < 10; $i++) {
+            $this->rows->play(1, $this->listener, sprintf('2026-04-%02d 15:00:00', $i + 1));
+        }
+
+        $this->app->login('listener');
+
+        $this->app->http()->get('/wrapped/2026')->assertOk()
+            ->assertSee('Your listening age is <strong>48</strong>')
+            ->assertSee('music from 1996 (100% of your plays)');
+    }
+
+    public function test_too_few_plays_tell_no_listening_age(): void
+    {
+        $this->rows->play(1, $this->listener, '2026-04-01 15:00:00');
+        $this->app->login('listener');
+
+        $this->app->http()->get('/wrapped/2026')->assertOk()->assertDontSee('listening age');
+    }
+
     public function test_a_history_begun_this_year_starts_the_months_there(): void
     {
         $this->rows->play(1, $this->listener, '2026-09-15 12:00:00');
@@ -110,8 +132,9 @@ final class WrappedFlowTest extends TestCase
     {
         $this->app->login('listener');
 
+        $this->clock->set('2026-11-30 12:00:00');
         $this->app->http()->get('/home')->assertDontSee('See your year in review');
-        $this->clock->set('2026-12-20 12:00:00');
+        $this->clock->set('2026-12-01 12:00:00');
         $this->app->http()->get('/home')->assertSee('/wrapped/2026');
         $this->clock->set('2027-01-10 12:00:00');
         $this->app->http()->get('/home')->assertSee('/wrapped/2026');
