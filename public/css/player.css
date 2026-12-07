@@ -81,6 +81,13 @@ body:has(.ls) {
     min-height: 100dvh;
 }
 
+/* Until something plays the bar is hidden, and an empty strip at the foot
+   would be waiting for it: the sidebar, the page and the queue run to the
+   bottom instead, and take the bar's room back when player.js shows it. */
+.ls:has(> #player[hidden]) {
+    --ls-bar-height: 0px;
+}
+
 .ls-view {
     display: grid;
     grid-template-columns: var(--player-side-width) minmax(0, 1fr);
