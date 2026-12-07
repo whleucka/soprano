@@ -58,7 +58,6 @@
             <li><a class="ls-link" href="/search"><i class="bi bi-search" aria-hidden="true"></i> <span>Search</span></a></li>
             <li><a class="ls-link" href="/radio"><i class="bi bi-broadcast" aria-hidden="true"></i> <span>Radio</span></a></li>
             <li><a class="ls-link" href="/podcasts"><i class="bi bi-mic" aria-hidden="true"></i> <span>Podcasts</span></a></li>
-            <li><a class="ls-link" href="/wrapped"><i class="bi bi-bar-chart" aria-hidden="true"></i> <span>Your listening</span></a></li>
         </ul>
     </nav>
     <?php if ($user !== null): ?>
