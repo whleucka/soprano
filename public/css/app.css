@@ -934,6 +934,25 @@
 .wr-bar-count { text-align: right; font-variant-numeric: tabular-nums; }
 .wr-clock li { padding: 0; }
 
+/* A top track's label is the play mark beside a title over its artist, so a
+   long title wraps under itself, not under the mark. On a phone the label
+   takes the whole row and the bar goes beneath it: a third of the width is
+   too little for a song title. */
+.wr-tracks .wr-bar-label {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--s-1);
+    align-items: baseline;
+    overflow-wrap: anywhere;
+}
+
+.wr-tracks .wr-bar-label .lib-card-meta { grid-column: 2; }
+
+@media (max-width: 575.98px) {
+    .wr-tracks li { grid-template-columns: minmax(0, 1fr) 3rem; row-gap: var(--s-1); }
+    .wr-tracks .wr-bar-label { grid-column: 1 / -1; }
+}
+
 /* A track row's number turns into its play button on hover, and the row of
    the track playing is marked on whatever page is in view. */
 .lib-track-play {

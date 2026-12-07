@@ -77,7 +77,7 @@
     <h2 class="lib-h2" id="top-tracks">Top tracks</h2>
     <?php $playUrl = '/player/play/list/' . $listings->remember('wrapped', array_column($review['top_tracks'], 'id')) ?>
     <p class="lib-play-all"><button class="btn btn-primary btn-sm" type="button" data-play="<?= $this->e($playUrl) ?>" data-index="0"><i class="bi bi-play-fill" aria-hidden="true"></i> Play</button></p>
-    <ol class="wr-bars">
+    <ol class="wr-bars wr-tracks">
         <?php foreach ($review['top_tracks'] as $i => $tr): ?>
         <li>
             <span class="wr-bar-label"><button class="btn btn-link btn-sm wr-play" type="button" data-play="<?= $this->e($playUrl) ?>" data-index="<?= $i ?>" data-track="<?= $this->e($tr['hash']) ?>" title="Play from here"><i class="bi bi-play-fill" aria-hidden="true"></i><span class="visually-hidden">Play <?= $this->e($tr['title']) ?></span></button> <a href="/track/<?= $this->e($tr['hash']) ?>"><?= $this->e($tr['title']) ?></a> <span class="lib-card-meta"><?= $this->e($tr['artist']) ?></span></span>
