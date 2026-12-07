@@ -339,6 +339,19 @@ code, kbd, samp, pre {
     border-left-color: var(--ok);
 }
 
+/* Themes carry no accent line token, so the border is mixed from the accent
+   itself; without this rule Bootstrap's light blue shows under every theme. */
+.alert-primary {
+    --bs-alert-color: var(--ink);
+    --bs-alert-bg: var(--accent-wash);
+    --bs-alert-border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+    --bs-alert-link-color: var(--accent);
+    border-left-color: var(--accent);
+}
+
+.alert-primary .bi { color: var(--accent); }
+.alert-primary .alert-link:hover { color: var(--accent-hover); }
+
 /* Menus -------------------------------------------------------------------- */
 
 /* Bootstrap writes the dropdown's colours as literals rather than reading the
