@@ -54,13 +54,12 @@ final readonly class Wrapped
         return (int) $now->format('n') === 1 ? $year - 1 : $year;
     }
 
-    /** December 15 to January 15, when home offers the review. */
+    /** December 1 to January 15, when home offers the review. */
     public static function isSeason(DateTimeImmutable $now): bool
     {
         $month = (int) $now->format('n');
-        $day = (int) $now->format('j');
 
-        return ($month === 12 && $day >= 15) || ($month === 1 && $day <= 15);
+        return $month === 12 || ($month === 1 && (int) $now->format('j') <= 15);
     }
 
     /**

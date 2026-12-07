@@ -6,7 +6,7 @@
 <?php /** @var list<array{href: string, title: string, meta: string, cover: ?string, icon: string, play?: array{url: string, track: string, label: string}}> $radio liked internet radio, as cards */ ?>
 <?php /** @var list<array<string, mixed>> $listening podcast episodes in progress */ ?>
 <?php /** @var list<array<string, mixed>> $shows liked podcasts */ ?>
-<?php /** @var int|null $wrapped the year in review, from December 15 to January 15 */ ?>
+<?php /** @var int|null $wrapped the year in review, from December 1 to January 15 */ ?>
 <?php $this->extends('layouts/app') ?>
 <?php $this->start('title') ?>Home · Soprano<?php $this->stop() ?>
 <?php $any = $stations !== [] || $mixes !== [] || $seeds !== [] || $radio !== [] || $listening !== [] || $shows !== [] ?>

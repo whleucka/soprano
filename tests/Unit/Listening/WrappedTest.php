@@ -56,8 +56,8 @@ final class WrappedTest extends TestCase
     {
         $at = static fn (string $d): DateTimeImmutable => new DateTimeImmutable($d);
 
-        $this->assertFalse(Wrapped::isSeason($at('2026-12-14')));
-        $this->assertTrue(Wrapped::isSeason($at('2026-12-15')));
+        $this->assertFalse(Wrapped::isSeason($at('2026-11-30')));
+        $this->assertTrue(Wrapped::isSeason($at('2026-12-01')));
         $this->assertTrue(Wrapped::isSeason($at('2027-01-15')));
         $this->assertFalse(Wrapped::isSeason($at('2027-01-16')));
         $this->assertSame(2026, Wrapped::seasonYear($at('2026-12-20')));
