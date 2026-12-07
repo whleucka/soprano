@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Import;
 
 use App\Auth\AccountDeletion;
+use App\Library\MusicBrainz;
 use App\Player\PlayerSettings;
 use Hydra\Database\Contracts\ConnectionInterface;
 use Hydra\Filesystem\Contracts\PublicStorageInterface;
@@ -468,7 +469,7 @@ final class EchoImport
                 continue;
             }
 
-            $mbid = self::mbid((string) $row['musicbrainz_artist_id']);
+            $mbid = MusicBrainz::mbid((string) $row['musicbrainz_artist_id']) ?: null;
 
             if ($artist['musicbrainz_id'] === null && $mbid !== null) {
                 $this->db->execute('UPDATE artists SET musicbrainz_id = ? WHERE id = ?', [$mbid, $artist['id']]);
@@ -569,14 +570,6 @@ final class EchoImport
         }
 
         return $ids;
-    }
-
-    /** Echo sometimes kept "id/id" for an artist credited twice; the first is the artist. */
-    private static function mbid(string $value): ?string
-    {
-        $first = strtolower(trim(explode('/', $value)[0]));
-
-        return preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/D', $first) === 1 ? $first : null;
     }
 
     private function count(string $what): void

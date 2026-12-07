@@ -134,6 +134,23 @@ final class LibrarySyncTest extends TestCase
         $this->assertStringEndsWith('.png', (string) $this->column("SELECT cover FROM albums WHERE title = 'Album A'")[0]);
     }
 
+    public function test_a_tag_with_two_musicbrainz_ids_keeps_the_first_and_its_hash(): void
+    {
+        // Picard joins the ids of a track credited to two artists with "/".
+        mkdir("{$this->root}/Pair/Together", 0o777, true);
+        copy(dirname(__DIR__) . '/Fixtures/mbid/01 Duet.flac', "{$this->root}/Pair/Together/01 Duet.flac");
+
+        $this->sync->sync();
+
+        $artist = $this->pdo->query("SELECT musicbrainz_id FROM artists WHERE name = 'Pair'")->fetch(PDO::FETCH_ASSOC);
+        $album = $this->pdo->query("SELECT hash, musicbrainz_id FROM albums WHERE title = 'Together'")->fetch(PDO::FETCH_ASSOC);
+
+        $this->assertSame('0383dadf-2a4e-4d10-a46a-e9e041da8eb3', $artist['musicbrainz_id']);
+        $this->assertSame('11111111-2222-4333-8444-555555555555', $album['musicbrainz_id']);
+        // The album's hash is the whole tag's, as Echo made it, so links and the import still join.
+        $this->assertSame(md5('11111111-2222-4333-8444-555555555555/66666666-7777-4888-9999-aaaaaaaaaaaa'), $album['hash']);
+    }
+
     public function test_an_unchanged_library_is_not_read_again(): void
     {
         $this->sync->sync();

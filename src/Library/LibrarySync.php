@@ -199,7 +199,7 @@ final class LibrarySync
         $hash = Identity::artist($name);
 
         return $this->artists[$hash] ??= $this->artistRows->findByHash($hash)->id
-            ?? $this->artistRows->create(new Artist($hash, $name, $mbid !== '' ? $mbid : null, null, null));
+            ?? $this->artistRows->create(new Artist($hash, $name, MusicBrainz::mbid($mbid) ?: null, null, null));
     }
 
     /**
@@ -251,7 +251,9 @@ final class LibrarySync
             dominantColor: $cover['color'] ?? null,
             replaygainGain: $tags->albumGain,
             replaygainPeak: $tags->albumPeak,
-            musicbrainzId: $tags->albumMbid !== '' ? $tags->albumMbid : null,
+            // The first id alone: a tag may join several with "/", and the
+            // column holds one. The hash above takes the tag as it is, as Echo's did.
+            musicbrainzId: MusicBrainz::mbid($tags->albumMbid) ?: null,
         ));
 
         if ($cover === null) {
