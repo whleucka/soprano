@@ -27,7 +27,8 @@ use Psr\Clock\ClockInterface;
  */
 final readonly class AutoPlaylists
 {
-    public const SIZE = 100;
+    /** Tracks in a mix at most. A playlist page draws them a batch at a time, so a long mix costs it nothing. */
+    public const SIZE = 250;
 
     /** A mix with fewer tracks than this is taken away. */
     public const MIN_TRACKS = 5;
