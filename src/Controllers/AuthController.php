@@ -90,7 +90,8 @@ final class AuthController extends Controller
      * replaced with a new cookie. Posted with it, the form was refused as
      * forged and the page came back empty, asking for the password again.
      * Safe to hand out: another site can make this request but cannot read
-     * the answer.
+     * the answer. The player asks it too, after a refused post, to tell a
+     * page left on an ended session (reload it) from a real refusal.
      */
     #[Route('/login/token')]
     public function loginToken(): Response

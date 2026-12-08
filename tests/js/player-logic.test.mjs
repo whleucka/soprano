@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
     Advance, LogBudget, LogQueue, STALL_MAX_TRIES, shortcutFor, formatTime, gainFactor, levels, logFields,
-    outgoing, previousAction, stallVerdict,
+    outgoing, previousAction, stallVerdict, staleToken,
 } from '../../public/js/player/logic.js';
 
 /** Timers the test runs by hand. */
@@ -280,4 +280,14 @@ test('a shortcut gives way to typing, to the browser, and to a focused button', 
     assert.equal(shortcutFor({ key: 'l', metaKey: true }), null);
     assert.equal(shortcutFor({ key: ' ', target: { tagName: 'BUTTON' } }), null);
     assert.equal(shortcutFor({ key: 'n', target: { tagName: 'BUTTON' } }), 'next');
+});
+
+test('a refusal reloads the page only when its token is not the session\'s', () => {
+    assert.equal(staleToken('old', 'new'), true);
+    // The same token: a real refusal (not allowed), which a reload would not mend.
+    assert.equal(staleToken('same', 'same'), false);
+    // Offline, or no answer: nothing to go on, so no reload.
+    assert.equal(staleToken('old', null), false);
+    assert.equal(staleToken('old', ''), false);
+    assert.equal(staleToken('old', undefined), false);
 });

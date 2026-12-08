@@ -16,7 +16,7 @@
 
 import {
     Advance, FLOOR, LogBudget, LogQueue, STALL_MS, crossfadeDue, fadeCurve, fadeLength, formatTime, gainFactor,
-    handoffWait, levels, logFields, outgoing, preloadDue, previousAction, shortcutFor, stallVerdict,
+    handoffWait, levels, logFields, outgoing, preloadDue, previousAction, shortcutFor, stallVerdict, staleToken,
 } from './logic.js';
 
 const bar = document.getElementById('player');
@@ -108,6 +108,18 @@ function start(bar, decks, remote) {
             throw new Error('signed out');
         }
 
+        // Signed back in by remember-me on a request this page did not draw
+        // in full: the token here is the ended session's, every post is
+        // refused as forged, and play does nothing. Hydra's
+        // RememberMeMiddleware reloads a page an htmx request revived; this
+        // catches what it cannot. The page loaded again carries the
+        // session's own.
+        if (response.status === 403 && staleToken(csrf, await sessionToken())) {
+            location.reload();
+
+            throw new Error('stale page');
+        }
+
         if (!response.ok) {
             const error = new Error(`HTTP ${response.status}`);
             error.status = response.status;
@@ -115,6 +127,21 @@ function start(bar, decks, remote) {
         }
 
         return response.status === 204 ? null : response.json();
+    }
+
+    /** The session's CSRF token as the server has it now; null when it cannot say. */
+    async function sessionToken() {
+        try {
+            const response = await fetch('/login/token', {
+                headers: { Accept: 'application/json' },
+                credentials: 'same-origin',
+                cache: 'no-store',
+            });
+
+            return response.ok ? (await response.json()).token ?? null : null;
+        } catch (_) {
+            return null;
+        }
     }
 
     /** A request that changes what plays: the outgoing play goes with it, so its end is counted. */

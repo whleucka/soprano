@@ -42,6 +42,16 @@ export function outgoing(play, media) {
     return fields;
 }
 
+/**
+ * A refused request names a page drawn for a session that has ended: the
+ * session's token, fetched fresh, is not the one the page carries. A 403
+ * is also what an authorization refusal answers, which a reload would not
+ * mend; and one that cannot be checked (offline, no token) reloads nothing.
+ */
+export function staleToken(page, session) {
+    return typeof session === 'string' && session !== '' && session !== page;
+}
+
 /** Previous goes back a track only near a track's start; later it starts the track again. */
 export const RESTART_AFTER_SEC = 3;
 
