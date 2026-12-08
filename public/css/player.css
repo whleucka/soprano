@@ -523,11 +523,16 @@ body:has(.ls) {
 .ls-bar-artist:hover { text-decoration: underline; }
 
 /* A tap leaves :hover behind on a touch screen, where the phone's open view
-   then draws its title underlined; and the bar is controls, not text to
-   select, which a tap could do as the title moved under the finger. */
+   then draws its title underlined and in the link colour; and the bar is
+   controls, not text to select, which a tap could do as the title moved
+   under the finger. */
 @media (hover: none) {
     .ls-bar-title:hover,
     .ls-bar-artist:hover { text-decoration: none; }
+
+    /* Bootstrap's a:hover colour outranks the bar's own. */
+    .ls-bar-title:hover { color: var(--player-ink-strong); }
+    .ls-bar-artist:hover { color: var(--player-muted); }
 
     .ls-bar { -webkit-user-select: none; user-select: none; }
 }
