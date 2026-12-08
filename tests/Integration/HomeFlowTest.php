@@ -78,7 +78,9 @@ final class HomeFlowTest extends TestCase
     {
         $this->app->http()->get('/home')
             ->assertSee('hx-get="/home/recently-liked/row" hx-trigger="soprano:liked from:body" hx-swap="outerHTML"')
-            ->assertSee('hx-get="/home/recently-played/row" hx-trigger="soprano:played from:body" hx-swap="outerHTML"');
+            ->assertSee('hx-get="/home/recently-played/row" hx-trigger="soprano:played from:body" hx-swap="outerHTML"')
+            // Nobody else's player tells this page; it looks again every few minutes.
+            ->assertSee('id="home-others-played" aria-labelledby="others-played" hidden hx-get="/home/others-played/row" hx-trigger="every 300s" hx-swap="outerHTML"');
     }
 
     public function test_a_section_s_row_on_its_own_is_what_home_shows(): void
@@ -95,25 +97,43 @@ final class HomeFlowTest extends TestCase
         $this->app->http()->get('/home/nothing/row')->assertStatus(404);
     }
 
-    public function test_recently_played_is_the_household_s_week_with_who_played_each(): void
+    public function test_recently_played_is_my_week_and_others_are_playing_is_everyone_else_s(): void
     {
         $this->rows->track(1, 1, 1, 'Mine Twice');
         $this->rows->track(2, 1, 1, 'Theirs Skipped');
         $this->rows->track(3, 1, 1, 'Eight Days Ago');
+        $this->rows->track(4, 1, 1, 'Ours Both');
+        $this->rows->track(5, 1, 1, 'Gone Account');
         $this->rows->play(1, $this->me, '2026-12-01 10:00:00');
         $this->rows->play(2, $this->other, '2026-12-03 10:00:00', 5_000, 1);
         $this->rows->play(1, $this->me, '2026-12-04 10:00:00');
         $this->rows->play(3, $this->me, '2026-11-27 11:00:00');
+        $this->rows->play(3, $this->other, '2026-11-27 11:00:00');
+        $this->rows->play(4, $this->other, '2026-12-04 11:00:00');
+        $this->rows->play(4, $this->me, '2026-12-04 12:00:00');
+        // An account since deleted: its plays keep no user. The latest play
+        // of all, as plays come in order.
+        $this->app->pdo()->exec("INSERT INTO track_plays (track_id, user_id, ms_played, skipped, created_at) VALUES (5, NULL, 120000, 0, '2026-12-02 10:00:00')");
 
-        $this->app->http()->get('/home')->assertSeeInOrder(['Recently played', 'Mine Twice', '</i> me<', 'Theirs Skipped', '</i> other<']);
+        $this->app->http()->get('/home')->assertSeeInOrder([
+            'Recently played', 'Ours Both', 'Mine Twice',
+            // Below my own rows: what the others are on, and who.
+            'Others are playing', 'Gone Account', 'Ours Both', '</i> other<', 'Theirs Skipped', '</i> other<',
+        ]);
 
-        // On its own page, since the same home also lists my all-time top tracks.
-        $body = $this->app->http()->get('/home/recently-played')
-            ->assertSeeInOrder(['Mine Twice', 'Theirs Skipped'])
+        $mine = $this->app->http()->get('/home/recently-played')
+            ->assertSeeInOrder(['Ours Both', 'Mine Twice'])
+            ->assertDontSee('Theirs Skipped')
+            ->assertDontSee('Gone Account')
             ->assertDontSee('Eight Days Ago')
+            ->assertDontSee('lib-track-who')
             ->body();
+        $this->assertSame(1, substr_count($mine, '>Mine Twice<'), 'one row per track, at its latest play');
 
-        $this->assertSame(1, substr_count($body, '>Mine Twice<'), 'one row per track, at its latest play');
+        $this->app->http()->get('/home/others-played')
+            ->assertSeeInOrder(['Gone Account', 'Ours Both', 'Theirs Skipped'])
+            ->assertDontSee('Mine Twice')
+            ->assertDontSee('Eight Days Ago');
     }
 
     public function test_top_played_counts_my_finished_plays_and_this_month_only_the_last_month(): void

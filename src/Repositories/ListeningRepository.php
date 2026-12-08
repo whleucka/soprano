@@ -49,23 +49,43 @@ final class ListeningRepository
     }
 
     /**
-     * The household's listening since $since, newest first, one row per
-     * track with its latest play and who played it. Skips count here: a track
-     * someone moved on from was still played.
+     * A listener's own listening since $since, newest first, one track per
+     * row at its latest play. Skips count here: a track someone moved on
+     * from was still played.
+     *
+     * @return list<int> track ids
+     */
+    public function recentlyPlayed(int $userId, string $since, int $limit): array
+    {
+        $rows = $this->db->select(
+            'SELECT track_id, MAX(id) AS last_play
+             FROM track_plays WHERE user_id = ? AND created_at > ?
+             GROUP BY track_id ORDER BY last_play DESC LIMIT ?',
+            [$userId, $since, $limit],
+        );
+
+        return array_map(static fn (array $row): int => (int) $row['track_id'], $rows);
+    }
+
+    /**
+     * Everyone else's listening since $since, newest first, one row per track
+     * with its latest play and who played it: the household, as one listener
+     * sees it. A play whose account was deleted is somebody else's, with no
+     * name. Skips count, as in recentlyPlayed().
      *
      * @return list<array{track_id: int, username: ?string, played_at: string}>
      */
-    public function recentlyPlayed(string $since, int $limit): array
+    public function othersPlayed(int $userId, string $since, int $limit): array
     {
         $rows = $this->db->select(
             'SELECT g.track_id, u.username, lp.created_at
              FROM (SELECT track_id, MAX(id) AS last_play
-                   FROM track_plays WHERE created_at > ?
+                   FROM track_plays WHERE created_at > ? AND (user_id IS NULL OR user_id <> ?)
                    GROUP BY track_id ORDER BY last_play DESC LIMIT ?) g
              JOIN track_plays lp ON lp.id = g.last_play
              LEFT JOIN users u ON u.id = lp.user_id
              ORDER BY g.last_play DESC',
-            [$since, $limit],
+            [$since, $userId, $limit],
         );
 
         return array_map(static fn (array $row): array => [

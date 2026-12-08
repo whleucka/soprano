@@ -43,12 +43,16 @@ final class HomeController extends Controller
     public const ON_HOME = 10;
 
     /**
-     * The sections that keep themselves current while home is open, and the
-     * player's announcement each listens for (P6e).
+     * The sections that keep themselves current while home is open, and
+     * what has them ask for themselves again (an hx-trigger): the player's
+     * announcement (P6e), or a while gone by.
      */
     public const LIVE = [
-        'recently-liked' => 'soprano:liked',
-        'recently-played' => 'soprano:played',
+        'recently-liked' => 'soprano:liked from:body',
+        'recently-played' => 'soprano:played from:body',
+        // Nobody else's player speaks to this page: it looks again now and
+        // then instead, which is soon enough to see what the house is on.
+        'others-played' => 'every 300s',
     ];
 
     public const IN_FULL = 200;
@@ -61,6 +65,7 @@ final class HomeController extends Controller
         'recently-liked' => 'Recently liked',
         'top-played' => 'Top played',
         'rediscover' => 'Rediscover',
+        'others-played' => 'Others are playing',
     ];
 
     public function __construct(
@@ -186,7 +191,7 @@ final class HomeController extends Controller
     /**
      * One section's rows: `albums` for recently added, otherwise `tracks`
      * (TrackRepository::rows()), with `plays` per track where it is counted
-     * and `who` played it where it is the household's.
+     * and `who` played it where it is everyone else's.
      *
      * @return array{albums?: list<array<string, mixed>>, tracks?: list<array<string, mixed>>, plays?: array<int, int>, who?: array<int, ?string>}
      */
@@ -201,7 +206,11 @@ final class HomeController extends Controller
         }
 
         if ($slug === 'recently-played') {
-            $played = $this->listening->recentlyPlayed($ago('-1 week'), $limit);
+            return ['tracks' => $this->tracks->rows($this->listening->recentlyPlayed($user, $ago('-1 week'), $limit), $user)];
+        }
+
+        if ($slug === 'others-played') {
+            $played = $this->listening->othersPlayed($user, $ago('-1 week'), $limit);
 
             return [
                 'tracks' => $this->tracks->rows(array_column($played, 'track_id'), $user),

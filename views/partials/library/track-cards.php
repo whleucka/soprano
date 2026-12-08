@@ -20,7 +20,7 @@
             <i class="bi bi-volume-up-fill lib-now-mark" aria-hidden="true"></i>
             <span class="lib-card-title"><span class="visually-hidden">Play </span><?= $this->e($track['title']) ?></span>
             <?php if (($who[$track['id']] ?? null) !== null): ?>
-            <span class="lib-tcard-tag"><i class="bi bi-clock-history" aria-hidden="true"></i> <?= $this->e($who[$track['id']]) ?></span>
+            <span class="lib-tcard-tag"><i class="bi bi-person" aria-hidden="true"></i> <?= $this->e($who[$track['id']]) ?></span>
             <?php elseif (isset($plays[$track['id']])): ?>
             <span class="lib-tcard-tag"><?= $this->e($plays[$track['id']]) ?> <?= $plays[$track['id']] === 1 ? 'play' : 'plays' ?></span>
             <?php endif ?>
