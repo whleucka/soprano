@@ -101,6 +101,22 @@ final class QueuePageFlowTest extends TestCase
         $this->assertSame(2, substr_count($page->body(), 'data-queue="remove"'));
     }
 
+    public function test_every_queue_row_has_a_menu_to_its_artist_and_album(): void
+    {
+        // A phone's tap on the row plays it, so the menu is the way there.
+        $this->app->http()->post('/player/play/album/' . md5('album'), ['index' => '1'])->assertOk();
+
+        $body = $this->app->http()->get('/queue/body')->assertOk()
+            ->assertSee('href="/artist/' . md5('one') . '"')
+            ->assertSee('href="/album/' . md5('album') . '"')
+            ->assertSee('href="/track/' . md5(self::PATHS[2]) . '"')
+            ->body();
+
+        // The track playing has one too.
+        $this->assertSame(3, substr_count($body, 'data-bs-toggle="dropdown"'));
+        $this->assertStringNotContainsString('data-queue="add"', $body);
+    }
+
     public function test_clearing_keeps_the_track_playing_and_lets_the_rest_go(): void
     {
         $this->app->http()->post('/player/play/album/' . md5('album'), ['index' => '1'])->assertOk();
