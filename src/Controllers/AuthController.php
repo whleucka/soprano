@@ -13,6 +13,7 @@ use App\Auth\RememberMe;
 use App\ViewModels\LoginViewModel;
 use Hydra\Auth\SessionGuard;
 use Hydra\Auth\TwoFactorChallenge;
+use Hydra\Csrf\CsrfGuard;
 use Hydra\Http\Attributes\Route;
 use Hydra\Http\Htmx;
 use Hydra\Http\Responder;
@@ -66,6 +67,7 @@ final class AuthController extends Controller
         private readonly RateLimiter $limiter,
         private readonly RememberMe $rememberMe,
         private readonly Intended $intended,
+        private readonly CsrfGuard $csrf,
     ) {
         parent::__construct($respond, $view);
     }
@@ -78,6 +80,22 @@ final class AuthController extends Controller
         return $this->render('auth/login/index', [
             'vm' => new LoginViewModel(status: is_string($status) ? $status : null),
         ]);
+    }
+
+    /**
+     * A token for the sign-in form, fetched again by public/js/app.js as the
+     * password is about to be typed. The page's own can name a session that
+     * is gone: one idle past PHP's limit while the page stayed open on a
+     * phone, or one a background request from the player's last page
+     * replaced with a new cookie. Posted with it, the form was refused as
+     * forged and the page came back empty, asking for the password again.
+     * Safe to hand out: another site can make this request but cannot read
+     * the answer.
+     */
+    #[Route('/login/token')]
+    public function loginToken(): Response
+    {
+        return $this->respond->json(['token' => $this->csrf->token()])->withHeader('Cache-Control', 'no-store');
     }
 
     #[Route('/login', methods: ['POST'], middleware: [LoginThrottleMiddleware::class, RedirectAuthenticatedMiddleware::class])]

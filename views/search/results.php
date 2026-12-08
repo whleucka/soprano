@@ -40,6 +40,6 @@
 <?php if ($tracks !== []): ?>
 <section class="lib-section" aria-labelledby="tracks">
     <h2 class="lib-h2" id="tracks">Tracks</h2>
-    <?= $this->partial('partials/library/tracks', ['tracks' => $tracks, 'back' => $back, 'showAlbum' => true, 'source' => 'search']) ?>
+    <?= $this->partial('partials/library/tracks', ['tracks' => $tracks, 'back' => $back, 'showAlbum' => true, 'source' => 'search', 'playOne' => true]) ?>
 </section>
 <?php endif ?>

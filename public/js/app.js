@@ -272,3 +272,78 @@
 
     connect();
 })();
+
+/* The sign-in form's token, fetched fresh as the password is about to be typed
+ * (AuthController::loginToken says why the page's own can be stale). Asked
+ * when one of its fields is focused and when the page is shown again; a
+ * request that fails leaves the page's own token, which is no worse than
+ * before. The header wins over the field on the server, so both are set.
+ */
+(function () {
+    'use strict';
+
+    const FORM = '#login-form';
+    let fresh = null;
+
+    async function refresh() {
+        if (!document.querySelector(FORM)) {
+            return;
+        }
+
+        try {
+            const response = await fetch('/login/token', {
+                headers: { Accept: 'application/json' },
+                credentials: 'same-origin',
+                cache: 'no-store',
+            });
+
+            if (!response.ok) {
+                return;
+            }
+
+            const { token } = await response.json();
+
+            if (typeof token !== 'string' || token === '') {
+                return;
+            }
+
+            fresh = token;
+
+            /* The form is swapped whole after a refused password, so it is looked up each time. */
+            const field = document.querySelector(FORM + ' input[name="_token"]');
+
+            if (field) {
+                field.value = token;
+            }
+        } catch (_) {
+            // Offline, or the server away: the page's own token is still sent.
+        }
+    }
+
+    document.addEventListener('focusin', function (event) {
+        /* Any of its fields: a password manager fills both without the password's focus. */
+        if (event.target.closest?.(FORM + ' input')) {
+            refresh();
+        }
+    });
+
+    document.addEventListener('htmx:config:request', function (event) {
+        const ctx = event.detail?.ctx;
+
+        if (fresh && ctx?.sourceElement?.closest?.(FORM) && ctx.request?.headers) {
+            ctx.request.headers['X-CSRF-Token'] = fresh;
+        }
+    });
+
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') {
+            refresh();
+        }
+    });
+
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+            refresh();
+        }
+    });
+})();

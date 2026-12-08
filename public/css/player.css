@@ -522,6 +522,16 @@ body:has(.ls) {
 .ls-bar-title:hover,
 .ls-bar-artist:hover { text-decoration: underline; }
 
+/* A tap leaves :hover behind on a touch screen, where the phone's open view
+   then draws its title underlined; and the bar is controls, not text to
+   select, which a tap could do as the title moved under the finger. */
+@media (hover: none) {
+    .ls-bar-title:hover,
+    .ls-bar-artist:hover { text-decoration: none; }
+
+    .ls-bar { -webkit-user-select: none; user-select: none; }
+}
+
 .ls-bar-controls {
     grid-area: controls;
     display: flex;

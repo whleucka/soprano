@@ -95,8 +95,16 @@ function start(bar, decks, remote) {
 
     async function answer(response) {
         // A session that ended sends the sign-in page, followed to a 200.
-        if (response.redirected && new URL(response.url).pathname === '/login') {
-            location.assign('/login');
+        // A remembered browser was signed straight back in, on a new session
+        // this page's token is not for, and was sent on past the sign-in
+        // page: the page loaded again has the token, and plays.
+        if (response.redirected) {
+            if (new URL(response.url).pathname === '/login') {
+                location.assign('/login');
+            } else {
+                location.reload();
+            }
+
             throw new Error('signed out');
         }
 
@@ -1011,6 +1019,9 @@ function start(bar, decks, remote) {
 
         bar.classList.add('is-open');
         document.documentElement.classList.add('now-open');
+        // The tap that opened it can leave a word of the title selected
+        // beneath the finger, the title moved there as it opened.
+        window.getSelection?.()?.removeAllRanges();
         drawNowQueue();
 
         if (location.hash !== HASH) {
@@ -1188,7 +1199,14 @@ function start(bar, decks, remote) {
         touch();
         // A gesture is what lets a context out of suspension; spend it now.
         ctx?.resume().catch(() => {});
-        move(button.dataset.play, { index: button.dataset.index ?? '0' }).catch((error) => {
+        const fields = { index: button.dataset.index ?? '0' };
+
+        // A row that plays its track alone says where it was found.
+        if (button.dataset.source) {
+            fields.source = button.dataset.source;
+        }
+
+        move(button.dataset.play, fields).catch((error) => {
             // A list the session no longer holds: the page is stale.
             if (error.status === 404 && button.dataset.play.startsWith('/player/play/list/')) {
                 location.reload();
@@ -1232,6 +1250,29 @@ function start(bar, decks, remote) {
             done(button);
         },
     };
+
+    /*
+     * A touch screen has no hover to show that the cover plays, so a tap
+     * anywhere on a track row plays it, as Echo's rows did: the row's own
+     * play button is pressed for it. The artist and album lines go quiet
+     * (app.css); the row's menu still goes to them. The row's other
+     * controls, the heart, the menu and the cross, keep their own taps.
+     * Capturing, so htmx's boost never sees a tap on a line's link.
+     */
+    const touchOnly = window.matchMedia('(hover: none)');
+
+    document.addEventListener('click', (event) => {
+        const row = touchOnly.matches ? event.target.closest('.lib-track') : null;
+        const play = row?.querySelector('.lib-track-name');
+
+        if (!play || event.target.closest('button, form, input, label, .dropdown')) {
+            return;
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+        play.click();
+    }, true);
 
     document.addEventListener('click', (event) => {
         const button = event.target.closest('[data-queue]');

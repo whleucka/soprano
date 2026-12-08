@@ -12,6 +12,7 @@ use Hydra\Auth\Contracts\SignInStoreInterface;
 use Hydra\Auth\Contracts\UserProviderInterface;
 use Hydra\Auth\SessionGuard;
 use Hydra\Auth\SignIn;
+use Hydra\Csrf\CsrfGuard;
 use Hydra\Http\Testing\Client;
 use Hydra\Session\Contracts\SessionInterface;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -50,6 +51,17 @@ final class SignInFlowTest extends TestCase
         $this->assertCount(1, $signIns);
         $this->assertSame('203.0.113.7', $signIns[0]->ip);
         $this->assertSame('Firefox/140', $signIns[0]->userAgent);
+    }
+
+    public function test_the_sign_in_form_signs_in_with_a_token_it_fetched(): void
+    {
+        $response = $this->http->get('/login/token')->assertOk()->assertHeader('Cache-Control', 'no-store');
+        $token = json_decode($response->body(), true)['token'] ?? null;
+        $this->assertIsString($token);
+
+        $this->http->post('/login', ['username' => 'clerk', 'password' => TestApp::PASSWORD], [CsrfGuard::HEADER => $token])
+            ->assertRedirect('/home');
+        $this->assertSame(2, $this->app->nextGuard()->user()?->getAuthIdentifier());
     }
 
     public function test_the_next_request_is_still_signed_in(): void

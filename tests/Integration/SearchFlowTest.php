@@ -57,6 +57,15 @@ final class SearchFlowTest extends TestCase
             ->assertSeeInOrder(['Artists', 'The Back Row', 'Albums', 'Back in Black', 'Tracks']);
     }
 
+    public function test_a_result_plays_alone_and_only_play_plays_them_all(): void
+    {
+        // A tapped row goes into the queue as it is (Queue::playOne); the
+        // Play button over the list is what replaces the queue with it.
+        $this->app->http()->get('/search?q=formation')
+            ->assertSee('data-play="/player/play/' . md5('track:Formation') . '" data-index="0" data-source="search"')
+            ->assertSee('<button class="btn btn-primary btn-sm" type="button" data-play="/player/play/list/');
+    }
+
     public function test_the_closest_match_comes_first(): void
     {
         // Equal, then starts with, then a word that starts with it, then contains.

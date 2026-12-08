@@ -366,6 +366,13 @@
 
 .lib-track-by a { color: inherit; }
 
+/* A touch screen: a tap on the row plays it (player.js), so the artist and
+   album read as words and not as links; the row's menu goes to them. */
+@media (hover: none) {
+    .lib-track { cursor: pointer; }
+    .lib-track-by a { pointer-events: none; }
+}
+
 .lib-track-who,
 .lib-track-plays,
 .lib-track-len {

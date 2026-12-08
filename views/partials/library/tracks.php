@@ -26,6 +26,9 @@
 <?php $offset ??= 0 ?>
 <?php $rowsOnly ??= false ?>
 <?php $more ??= null ?>
+<?php /** @var bool $playOne a row plays its track alone, into the queue as it is (Queue::playOne): search
+   results, a list nobody means to hear through; only the Play button over it replaces the queue */ ?>
+<?php $playOne ??= false ?>
 <?php $disc = null ?>
 <?php /* The list is remembered as shown, so each play button plays this list
    from its row (Player\Listings); the player module (public/js/player)
@@ -56,9 +59,11 @@
     <?php if ($discs && ($track['disc'] ?? 1) !== $disc): $disc = $track['disc'] ?? 1 ?>
     <li class="lib-disc">Disc <?= $this->e($disc) ?></li>
     <?php endif ?>
+    <?php /* playOne's rows name the track; a list's, its place in the list. */ ?>
+    <?php $rowPlay = $playOne ? "/player/play/{$track['hash']}" : (string) $playUrl ?>
     <li class="lib-track">
         <?= $this->partial('partials/library/heart', ['action' => "/track/{$track['hash']}/like", 'liked' => $track['liked'], 'label' => $track['title'], 'back' => $back, 'plain' => true, 'track' => $track['hash']]) ?>
-        <button class="lib-track-play<?= $numbered ? '' : ' lib-track-thumb' ?>" type="button" data-play="<?= $this->e((string) $playUrl) ?>" data-index="<?= $i ?>" data-track="<?= $this->e($track['hash']) ?>" title="Play" tabindex="-1" aria-hidden="true">
+        <button class="lib-track-play<?= $numbered ? '' : ' lib-track-thumb' ?>" type="button" data-play="<?= $this->e($rowPlay) ?>" data-index="<?= $i ?>" data-source="<?= $this->e($source) ?>" data-track="<?= $this->e($track['hash']) ?>" title="Play" tabindex="-1" aria-hidden="true">
             <?php if ($numbered): ?>
             <span class="lib-track-n"><?= $this->e($track['number'] ?? '') ?></span>
             <?php else: ?>
@@ -67,7 +72,7 @@
             <i class="bi bi-play-fill"></i>
         </button>
         <div class="lib-track-text">
-            <button class="lib-track-name" type="button" data-play="<?= $this->e((string) $playUrl) ?>" data-index="<?= $i ?>" data-track="<?= $this->e($track['hash']) ?>"><span class="visually-hidden">Play </span><?= $this->e($track['title']) ?></button>
+            <button class="lib-track-name" type="button" data-play="<?= $this->e($rowPlay) ?>" data-index="<?= $i ?>" data-source="<?= $this->e($source) ?>" data-track="<?= $this->e($track['hash']) ?>"><span class="visually-hidden">Play </span><?= $this->e($track['title']) ?></button>
             <?php if ($albumArtist === null || $track['artist'] !== $albumArtist): ?>
             <span class="lib-track-by"><a href="/artist/<?= $this->e($track['artist_hash']) ?>"><?= $this->e($track['artist']) ?></a><?php if ($showAlbum): ?> · <a href="/album/<?= $this->e($track['album_hash']) ?>"><?= $this->e($track['album']) ?></a><?php endif ?></span>
             <?php elseif ($showAlbum): ?>
