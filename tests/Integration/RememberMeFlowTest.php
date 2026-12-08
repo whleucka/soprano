@@ -54,6 +54,20 @@ final class RememberMeFlowTest extends TestCase
         $this->assertSame(1, (int) $this->app->db()->selectOne('SELECT COUNT(*) AS n FROM sign_ins WHERE user_id = 2')['n'], 'the same sign-in');
     }
 
+    public function test_signed_in_from_the_page_the_cookie_still_comes(): void
+    {
+        // The form posts through htmx, whose redirect is answered as a
+        // directive in a fresh response; the cookie set on the 302 has to
+        // come along, or no browser is ever remembered.
+        $response = $this->app->http()->htmx()->post('/login', [
+            'username' => 'clerk',
+            'password' => TestApp::PASSWORD,
+            'remember' => '1',
+        ]);
+
+        $this->assertNotNull($this->rememberCookie($response), 'no remember-me cookie was set');
+    }
+
     public function test_unticked_there_is_no_cookie_and_nothing_remembered(): void
     {
         $response = $this->signIn('clerk', remember: false)->assertRedirect('/home');
