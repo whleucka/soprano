@@ -21,8 +21,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 /**
  * A station and an artist's radio, each dealt fresh when the page opens.
  *
- * In Echo neither had a page: a click dealt straight into the queue. Until
- * the player (P6), the page shows the deal; then it gains a play button.
+ * The page shows the deal, and its rows play it as a list.
  */
 #[RouteGroup(middleware: [AuthenticateMiddleware::class])]
 final class MixController extends Controller

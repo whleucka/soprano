@@ -10,7 +10,7 @@ namespace App\Library;
  *
  * Two kinds of value sit side by side. albumYearTag and albumArtist are the
  * raw strings the album's hash is built from, kept exactly as Echo hashed
- * them so the P8 import joins on it; year and the rest are what is stored.
+ * them so the Echo import joins on it; year and the rest are what is stored.
  */
 final readonly class Tags
 {

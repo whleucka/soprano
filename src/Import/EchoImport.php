@@ -13,7 +13,7 @@ use Psr\Clock\ClockInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 
 /**
- * Echo's listeners and what they made, carried into this app: P8's one-shot
+ * Echo's listeners and what they made, carried into this app: a one-shot
  * import. It reads a dump of Echo's database loaded beside this one (a schema
  * of its own on the same server, `echo_import` unless told otherwise) and
  * writes through the same connection.

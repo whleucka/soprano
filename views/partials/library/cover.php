@@ -5,7 +5,7 @@
 <?php /** @var string $size 'lg' a page's header (125px), 'md' the queue panel (96px), 'sm' a card (its width), 'xs' a search result (2.5rem), 'thumb' a track row (44px) */ ?>
 <?php /** @var string|null $src a ready address instead of a key: a podcast's art (Podcasts\Artwork), a station's logo */ ?>
 <?php /** @var string|null $icon what stands in for a missing cover, a Bootstrap icon */ ?>
-<?php /* Every cover in the app comes through here (P6e review), so a missing
+<?php /* Every cover in the app comes through here, so a missing
    one looks the same everywhere: a drawn square, keeping a grid's shape. */ ?>
 <?php $url = isset($src) ? $src : $media->url($key ?? null) ?>
 <?php $alt ??= '' ?>

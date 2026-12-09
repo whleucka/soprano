@@ -10,7 +10,7 @@ namespace App\Library;
  * scale, so the whole library levels and not only its tagged part.
  *
  * Baked into Opus encodes; applied by the player for files that stream as
- * they are (P4).
+ * they are.
  */
 final class Loudness
 {

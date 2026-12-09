@@ -33,7 +33,7 @@
     </div>
 </header>
 
-<?php /* Echo's artist page (P6e): their most played tracks, by everyone's
+<?php /* An artist's page: their most played tracks, by everyone's
    plays, each with its count; then the albums in a row that scrolls
    sideways, as home's do. */ ?>
 <?php if ($top !== []): ?>

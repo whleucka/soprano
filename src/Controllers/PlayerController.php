@@ -297,8 +297,7 @@ final class PlayerController extends Controller
 
     /**
      * Where the player is in a podcast episode, every 15 seconds or so and
-     * when the page is hidden. Only an episode started here is recorded; the
-     * route to start one comes with podcasts, in P5.
+     * when the page is hidden. Only an episode started here is recorded.
      */
     #[Route('/podcast/progress', methods: ['POST'])]
     public function podcastProgress(Request $request): Response
@@ -321,7 +320,7 @@ final class PlayerController extends Controller
      *
      * They come together, as `batch`: a JSON list of events. One request
      * each spent the app-wide rate limit on a few skipped tracks, every
-     * change of track being half a dozen media events (P6e). One event in
+     * change of track being half a dozen media events. One event in
      * the form itself is still taken.
      */
     #[Route('/log', methods: ['POST'])]

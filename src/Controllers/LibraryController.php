@@ -26,10 +26,8 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 /**
  * The library's pages, one per album, artist and track, and their hearts.
  *
- * Echo built each page from fragments htmx fetched one by one (the actions,
- * the heart, the track list). Here a page is one request; which parts P6
- * swaps in place is P6's to decide. A heart is a POST: from a form it goes
- * back where it was clicked, and asked for JSON it answers with the state.
+ * A heart is a POST: from a form it goes back where it was clicked, and
+ * asked for JSON it answers with the state.
  */
 #[RouteGroup(middleware: [AuthenticateMiddleware::class])]
 final class LibraryController extends Controller

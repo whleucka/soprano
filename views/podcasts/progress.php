@@ -1,7 +1,7 @@
 <?php /** @var \App\View\Template $this */ ?>
 <?php /** @var list<array<string, mixed>> $episodes from Podcasts::inProgress() */ ?>
 <?php /** @var string $back the page to come back to after a dismiss */ ?>
-<?php /* Episodes part-heard, as one row of cards like home's others (P6e): the
+<?php /* Episodes part-heard, as one row of cards like home's others: the
    cover resumes it, with how far along on its foot and a cross in its corner
    to put it aside; the title has two lines to say itself. */ ?>
 <ul class="lib-row">

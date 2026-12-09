@@ -53,8 +53,8 @@ final class QueueController extends Controller
     }
 
     /**
-     * The queue as the panel beside the page shows it on a wide screen
-     * (P6e): no layout, asked for when the panel opens and again after each
+     * The queue as the panel beside the page shows it on a wide screen:
+     * no layout, asked for when the panel opens and again after each
      * change while it is open.
      */
     #[Route('/queue/panel')]

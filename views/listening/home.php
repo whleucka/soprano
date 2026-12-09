@@ -15,7 +15,7 @@
 <?php if ($wrapped !== null): ?>
 <p class="alert alert-primary"><i class="bi bi-stars" aria-hidden="true"></i> Your <?= $wrapped ?> in music is ready. <a class="alert-link" href="/wrapped/<?= $wrapped ?>">See your year in review</a></p>
 <?php endif ?>
-<?php /* Echo's home (P6e): each section one row that scrolls sideways,
+<?php /* Home: each section one row that scrolls sideways,
    so a little of everything shows at once and the whole of a section is its
    own page. The stations are chips, the right-now pick first. */ ?>
 <?php if ($stations !== []): ?>

@@ -18,7 +18,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 
 /**
  * Internet radio: the curated stations, the liked ones first, then by
- * country; and their hearts. Playing a station is the player's, in P6.
+ * country; and their hearts. Playing a station is PlayerController's.
  */
 #[RouteGroup(middleware: [AuthenticateMiddleware::class])]
 final class RadioController extends Controller

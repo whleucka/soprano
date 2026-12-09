@@ -8,7 +8,7 @@ namespace App\Library;
  * How a file, an artist and an album are told apart: the hashes that become
  * their keys and their URLs.
  *
- * Artist and album hashes are Echo's, byte for byte, so the P8 import matches
+ * Artist and album hashes are Echo's, byte for byte, so the Echo import matches
  * old rows to new ones without a lookup table. Change one and every link to an
  * artist or album changes with it.
  */

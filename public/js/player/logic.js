@@ -193,11 +193,11 @@ export function stallVerdict({ paused, error, readyState, currentTime, armedAt, 
 /**
  * Diagnostics wait here and travel together: every change of track is half a
  * dozen media events, and a request each spent the app's rate limit on a few
- * skips (P6e). The player sends when `push` says the queue is full, every
+ * skips. The player sends when `push` says the queue is full, every
  * FLUSH_MS, and when the page is hidden or left.
  */
 /**
- * The player's keyboard shortcuts (P6e): the action a key asks for, or null.
+ * The player's keyboard shortcuts: the action a key asks for, or null.
  * Never while typing, so a field keeps every key; never with Ctrl, Alt or
  * Cmd, so the browser's own shortcuts stay its own. Space on a focused
  * button or link presses that, as it always does.
@@ -372,7 +372,7 @@ export function levels(volume, factor, graphed) {
 }
 
 /*
- * Buffering the next track, and the crossfade into it (P6c).
+ * Buffering the next track, and the crossfade into it.
  *
  * The player has two <audio> elements that take turns. Near a track's end
  * the idle one loads the next track, so the move to it does not wait on a

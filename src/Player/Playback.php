@@ -20,7 +20,7 @@ use App\Repositories\TrackTranscodeRepository;
  *
  * Unlike Echo, a stream never waits for ffmpeg: a track whose encode is not
  * made yet plays from its source, at the full gain on the player's side, and
- * the encode is queued by whoever asked (P4b's play). Echo encoded during the
+ * the encode is queued by whoever asked. Echo encoded during the
  * request, and a long FLAC outlasted nginx's 30-second FastCGI timeout.
  */
 final class Playback

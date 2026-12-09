@@ -29,7 +29,7 @@
    element whose nonce does not reach it, and a boosted link has none of its
    own. (Written on #view itself, the nonce would come in with each swap, and
    hx-csp does not rewrite an hx-nonce:inherited in a fragment.) */ ?>
-<?php /* The listener's shell, in Echo's layout (P6e): a sidebar, the search
+<?php /* The listener's shell: a sidebar, the search
    across the top, the page in a panel, and the player along the foot.
 
    A link or form inside #view is boosted: htmx fetches the whole page, takes
@@ -147,7 +147,7 @@
     </dl>
     <p>Not while typing in a field.</p>
 </dialog>
-<?php /* The queue beside the page on a wide screen (P6e), outside #view so it
+<?php /* The queue beside the page on a wide screen, outside #view so it
    stays open from page to page. Empty until shown: shell.js opens and closes
    it from the sidebar's Queue link, remembers which, and asks it to draw
    itself (soprano:panel) when it opens and after each change to the queue
@@ -164,7 +164,7 @@
    music. */ ?>
 <div id="player" class="ls-bar" hidden data-csrf="<?= $this->e($this->csrfToken()) ?>">
     <?php /* Two elements that take turns: the idle one buffers the next
-       track, and a crossfade plays both (P6c). */ ?>
+       track, and a crossfade plays both. */ ?>
     <audio data-deck preload="auto"></audio>
     <audio data-deck preload="none"></audio>
     <?php /* Radio and podcasts: audio from other sites, which never goes

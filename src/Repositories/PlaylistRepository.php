@@ -46,7 +46,7 @@ final class PlaylistRepository
 
     /**
      * The playlists someone made or joined, the most recently changed first,
-     * with what the list shows. Generated mixes are P5d's and are not here.
+     * with what the list shows. Generated mixes are not here.
      *
      * @return list<array{hash: string, name: string, owned: bool, owner: string, shared: bool, tracks: int, cover: ?string}>
      */

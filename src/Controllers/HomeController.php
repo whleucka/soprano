@@ -45,7 +45,7 @@ final class HomeController extends Controller
     /**
      * The sections that keep themselves current while home is open, and
      * what has them ask for themselves again (an hx-trigger): the player's
-     * announcement (P6e), or a while gone by.
+     * announcement, or a while gone by.
      */
     public const LIVE = [
         'recently-liked' => 'soprano:liked from:body',
@@ -180,7 +180,7 @@ final class HomeController extends Controller
     /**
      * The skeleton's live-update box on its own, which refetches itself on
      * sse:demo; `./hydra broadcast:demo` checks the SSE stack with it. No page
-     * shows it now: P6's live parts replace it, and then it goes.
+     * shows it.
      */
     #[Route('/stream/demo', middleware: [AuthenticateMiddleware::class])]
     public function demo(): Response

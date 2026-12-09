@@ -30,7 +30,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
  * here each is a page, and the next page is a link. When ListenNotes cannot
  * answer (no key, quota spent, down), the page says why with a 503, and
  * what is kept here (liked shows, progress) still shows. Playing an episode
- * is the player's, in P6.
+ * is PlayerController's.
  */
 #[RouteGroup(middleware: [AuthenticateMiddleware::class])]
 final class PodcastController extends Controller
@@ -139,7 +139,7 @@ final class PodcastController extends Controller
             ->withHeader('Cache-Control', 'private, max-age=' . Artwork::TTL);
     }
 
-    /** Takes an episode out of Continue listening, from a page; the player has its own (P4). */
+    /** Takes an episode out of Continue listening, from a page; the player has its own. */
     #[Route('/podcasts/progress/{episode}/dismiss', methods: ['POST'])]
     public function dismiss(Request $request, string $episode): Response
     {

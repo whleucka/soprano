@@ -13,7 +13,7 @@ use Psr\Http\Message\StreamFactoryInterface;
  *
  * Stored as the bytes it came in, not re-encoded: Echo wrote every cover out as
  * a PNG, which made a 200 KB JPEG a 2 MB file. The disk names it from what the
- * bytes are. Sizes for the page are the image package's job, in P6.
+ * bytes are. Sizes for the page are the image package's job.
  */
 final class CoverArt
 {

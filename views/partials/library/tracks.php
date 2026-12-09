@@ -46,7 +46,7 @@
     <button class="btn btn-primary btn-sm" type="button" data-play="<?= $this->e($playUrl) ?>" data-index="0"><i class="bi bi-play-fill" aria-hidden="true"></i> Play</button>
 </p>
 <?php endif ?>
-<?php /* A row, in Echo's shape (P6e): the heart, the cover (or, on an album's
+<?php /* A row: the heart, the cover (or, on an album's
    own page, the number), the title over who made it, the length, and one menu
    for everything else. The cover and the title both play from this row; the
    track's own page moved into the menu. */ ?>

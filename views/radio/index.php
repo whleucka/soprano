@@ -11,7 +11,7 @@
 <?php $id = 'radio-' . substr(md5((string) $heading), 0, 8) ?>
 <section class="lib-section" aria-labelledby="<?= $this->e($id) ?>">
     <h2 class="lib-h2" id="<?= $this->e($id) ?>"><?= $this->e((string) $heading) ?></h2>
-    <?php /* Echo's grid of logos (P6e): the logo plays the station, the
+    <?php /* A grid of logos: the logo plays the station, the
        heart sits in its corner, the name and place beneath. */ ?>
     <ul class="lib-grid radio-grid">
         <?php foreach ($stations as $station): ?>

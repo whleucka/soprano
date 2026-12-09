@@ -8,7 +8,7 @@ use Hydra\Core\Environment;
 
 /**
  * The Opus cache: where encodes live and at what bitrate. The directory is
- * private, under storage/: P4 hands a file to nginx with X-Accel-Redirect,
+ * private, under storage/: the stream hands a file to nginx with X-Accel-Redirect,
  * and nothing else serves it.
  */
 final readonly class TranscodeConfig

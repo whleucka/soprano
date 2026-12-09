@@ -234,7 +234,7 @@ final class AppServiceProvider extends ServiceProvider
         // reaches the session, the body parser or the database.
         RateLimitMiddleware::class,
         // Hydra's HtmxRedirectMiddleware, letting a boosted page follow its
-        // redirect and swap where it lands (the listener's shell, P6).
+        // redirect and swap where it lands (the listener's shell).
         BoostedRedirectMiddleware::class,
         ParseBodyMiddleware::class,
         StartSessionMiddleware::class,
@@ -521,9 +521,9 @@ final class AppServiceProvider extends ServiceProvider
                     // Cover and picture URLs, and lengths, on the library pages.
                     'media' => $container->get(Media::class),
                     // The track lists a page shows, kept so its play buttons
-                    // play that list (P6b). Reads the session only when used.
+                    // play that list. Reads the session only when used.
                     'listings' => $container->get(Listings::class),
-                    // The playlists down the listener's sidebar (P6e).
+                    // The playlists down the listener's sidebar.
                     'sidebar' => $container->get(Sidebar::class),
                 ],
                 // The layout links its stylesheets and scripts through

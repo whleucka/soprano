@@ -2,7 +2,7 @@
 <?php /** @var array<string, mixed> $track a queue card, with its place in the list as `index` */ ?>
 <?php /** @var string $kind now, next or earlier */ ?>
 <?php /** @var \App\View\Media $media */ ?>
-    <?php /* A track row in the shape the lists use (P6e): the cover and the
+    <?php /* A track row in the shape the lists use: the cover and the
        title both play it now, a menu goes to what the track is on, and a
        cross takes it off. A phone's tap on the row plays it, so the menu is
        its only way to the artist and the album. No "Play next" or "Add to

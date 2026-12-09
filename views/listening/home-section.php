@@ -3,7 +3,7 @@
 <?php /** @var array<string, mixed> $section its rows, as HomeController::section() gives them */ ?>
 <?php /* One of home's rows. Some keep themselves current while home is open
    (HomeController::LIVE): your likes and plays when the player announces one
-   on the page (P6e), everyone else's every few minutes. Each asks for itself
+   on the page, everyone else's every few minutes. Each asks for itself
    again (GET /home/{slug}/row) and takes its own place, and is drawn even when
    empty, hidden, so the first like or play has somewhere to land. */ ?>
 <?php $live = \App\Controllers\HomeController::LIVE[$slug] ?? null ?>

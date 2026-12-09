@@ -42,7 +42,12 @@ php bin/console key:generate      # writes APP_KEY into .env
 | `src/Listeners` | event listeners |
 | `src/Tasks` | scheduled tasks |
 | `src/Library` | Soprano's music library: reading tags, the sync, covers |
-| `src/Import` | the one-shot import from Echo, P8 (`soprano:import-echo`) |
+| `src/Player` | the player for one listener: the queue, what is playing, which stream to send |
+| `src/Mixes` | what is dealt for a listener: stations, artist radio, the nightly mixes |
+| `src/Listening` | reports over a listener's plays: Wrapped |
+| `src/Podcasts` | podcasts through ListenNotes, and their artwork |
+| `src/Health` | the app's own health checks |
+| `src/Import` | the one-shot import from Echo (`soprano:import-echo`) |
 | `src/Mail` | messages |
 | `src/Config` | typed configuration read from `.env` |
 | `src/Http/Middleware` | the app's own middleware |
@@ -97,8 +102,17 @@ The generators that read a table (`make:source`, `make:module`, `make:entity`,
 - **Tests come with the change.** A new source gets its contract test
   (`make:source-test`); a new table its `TestSchema` entry.
 
-Soprano's own, from the P6e consistency review:
+Soprano's own:
 
+- **SQL** lives in `src/Repositories`, as above, with one more exception: a
+  mix (`src/Mixes`) or a listening report (`src/Listening`) writes its own
+  query, as a widget does. A rule two queries share, such as what counts
+  as a play, is a constant on the repository that owns the table
+  (`TrackPlayRepository::COUNTS`). `tests/Unit/ConventionsTest.php` holds
+  the line.
+- **Comments** say why the code is the way it is now. A phase belongs to
+  `SPEC.md`, and Echo is named only where it is still a constraint (its
+  hashes, its URLs).
 - **Who is listening** comes from `src/Auth/CurrentUser.php` (`id()`, an
   int), not the guard cast in each controller. A method that acts for
   someone takes the user first: `toggleLike($userId, $hash)`.

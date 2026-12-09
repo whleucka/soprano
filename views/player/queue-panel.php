@@ -8,7 +8,7 @@
 <?php /** @var string $repeat */ ?>
 <?php /** @var int $count */ ?>
 <?php /** @var \App\View\Media $media */ ?>
-<?php /* The queue beside the page, Echo's way (P6e): what is playing, large,
+<?php /* The queue beside the page: what is playing, large,
    with the queue's own buttons under it, then what comes next. Its buttons
    are the queue page's (data-queue), answered by the player. Earlier tracks
    are left to the page. */ ?>

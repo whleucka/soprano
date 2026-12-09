@@ -7,10 +7,9 @@ namespace App\Player;
 use App\Repositories\PreferenceRepository;
 
 /**
- * A listener's player defaults, Echo's five profile switches, kept as
- * preferences: how a first queue starts (shuffle, repeat), whether tracks
- * crossfade, and what the stream sends (data saver, encodes at all). The
- * keys are the ones P4 reads already (PlayerSession, Playback).
+ * A listener's player defaults, kept as preferences: how a first queue
+ * starts (shuffle, repeat), whether tracks crossfade, and what the stream
+ * sends (data saver, encodes at all). PlayerSession and Playback read them.
  */
 final readonly class PlayerSettings
 {

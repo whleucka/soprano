@@ -14,7 +14,7 @@ use Hydra\Console\ExitCode;
 use Hydra\Console\Option;
 
 /**
- * P8's import from Echo (App\Import\EchoImport says what it carries). The
+ * The one-shot import from Echo (App\Import\EchoImport says what it carries). The
  * order on a new install: migrate, soprano:sync, load Echo's dump into its
  * own schema, then this with --dry-run to read the counts, then without.
  */
