@@ -12,7 +12,7 @@ use Random\Randomizer;
  * "Random": the library shuffled. The shuffle is decided by a seed, which
  * the page carries in its address, so the same seed always deals the same
  * order: the page and the play that follows it agree without
- * anything kept between requests. Echo kept the seed in the session.
+ * anything kept between requests.
  */
 final readonly class RandomPlaylist
 {

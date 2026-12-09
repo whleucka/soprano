@@ -15,14 +15,13 @@ use Psr\Clock\ClockInterface;
  * A listener's year in review, and their listening of all time, from
  * track_plays.
  *
- * Echo grouped by MONTH(), HOUR() and DATE() in MariaDB, on the server's
- * clock. Here the year's plays are fetched once (a timestamp and an artist
- * each: a heavy year is some tens of thousands of small rows) and counted in
- * PHP, in the listener's timezone. That is portable, and it is right: a
- * play at 1 am in Halifax is a night owl's, not a 4 am early bird's. The
+ * The year's plays are fetched once (a timestamp and an artist each: a
+ * heavy year is some tens of thousands of small rows) and counted in PHP, in
+ * the listener's timezone rather than on the server's clock. That is
+ * portable, and it is right: a play at 1 am in Halifax is a night owl's, not a 4 am early bird's. The
  * year's bounds are the listener's New Year too.
  *
- * As in Echo, a confirmed skip is not a play, but the seconds heard before
+ * A confirmed skip is not a play, but the seconds heard before
  * it still count as time listened.
  *
  * A heavy listener's year is about a second of queries, so review() and
@@ -158,7 +157,7 @@ final readonly class Wrapped
     }
 
     /**
-     * Listening of all time, Echo's profile stats.
+     * Listening of all time.
      *
      * @return array<string, mixed>
      */
@@ -585,7 +584,7 @@ final readonly class Wrapped
             return null;
         }
 
-        // The latest of equally busy days, as Echo chose.
+        // The latest of equally busy days.
         $peak = max($byDay);
         $days = array_keys($byDay, $peak, true);
         rsort($days);

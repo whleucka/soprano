@@ -12,7 +12,7 @@ final class Mixes
     /**
      * Nothing shorter than this goes in something generated: silence tracks
      * and interludes analyse fine and can score well (a silent track is very
-     * "chill"). A track whose length is unknown is let through, as in Echo.
+     * "chill"). A track whose length is unknown is let through.
      */
     public const MIN_LENGTH_MS = 20_000;
 

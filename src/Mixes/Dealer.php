@@ -7,8 +7,8 @@ namespace App\Mixes;
 use Random\Randomizer;
 
 /**
- * Deals a queue from a pool of candidate tracks, the two ways Echo did, with
- * a cap on tracks per artist so no one artist takes over:
+ * Deals a queue from a pool of candidate tracks, in one of two ways, with a
+ * cap on tracks per artist so no one artist takes over:
  *
  * - sample(): weight sets each track's odds of being drawn, not its place.
  *   Each track draws the race key -ln(U)/weight and the smallest keys win

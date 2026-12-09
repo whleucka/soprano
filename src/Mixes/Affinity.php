@@ -15,11 +15,10 @@ use Psr\Clock\ClockInterface;
  *   affinity = Σ over plays of (skipped ? -2 : +1) × e^(-days ago / 90)
  *            + 3 if they like it
  *
- * Echo's stations and artist radio worked this out in MariaDB (EXP and
- * DATEDIFF in a subquery). Here the database sums each track's plays per day
- * and the decay is applied in PHP, which is the same number to the day and
- * runs on the sqlite the tests use. A play with no skip recorded (one from
- * before skips were tracked) counts as played, as it did in Echo.
+ * The database sums each track's plays per day and the decay is applied in
+ * PHP, which is the same number to the day and runs on any database, the
+ * tests' sqlite among them. A play with no skip recorded (one from before
+ * skips were tracked) counts as played.
  */
 final readonly class Affinity
 {

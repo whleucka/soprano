@@ -26,9 +26,8 @@ use Hydra\Database\Placeholders;
  * nothing. With too little signal, the listener's most played artists in
  * those genres fill in.
  *
- * Echo gated with MariaDB's REGEXP; here the database counts tracks per
- * artist and genre and PHP matches the words, case-insensitive as MariaDB's
- * collation was. Neighbours come from playlists the listener made, not the
+ * The database counts tracks per artist and genre and PHP matches the
+ * words, case-insensitively, so the gate runs on any database. Neighbours come from playlists the listener made, not the
  * generated mixes, which are built from plays and would only echo them.
  */
 final readonly class ArtistRadio

@@ -21,8 +21,7 @@ use Psr\Clock\ClockInterface;
  * keeps working, as a daily mix does. A slot with too little to go on is
  * taken away rather than published as a stub.
  *
- * Echo leaned on MariaDB here (RAND, HOUR, INTERVAL, REGEXP). The windows
- * are now worked out from the clock, the shuffles come from the Dealer, and
+ * The windows are worked out from the clock, not in SQL, the shuffles come from the Dealer, and
  * the hours are read in the listener's own timezone rather than the
  * server's, so a morning mix is their morning.
  */
@@ -47,7 +46,7 @@ final readonly class AutoPlaylists
         'fresh-arrivals' => ['name' => 'Fresh Arrivals', 'icon' => 'bi-stars'],
     ];
 
-    /** Inclusive local hours, as Echo's BETWEEN. */
+    /** Inclusive local hours. */
     private const MORNING = [5, 11];
 
     private const EVENING = [17, 23];
@@ -142,7 +141,7 @@ final readonly class AutoPlaylists
         );
 
         // Shuffled, then a stable sort: the random order survives only
-        // between equals, which is what Echo's trailing RAND() did.
+        // between equals.
         $rows = $this->dealer->shuffle($rows);
         usort($rows, static fn (array $a, array $b): int => [(int) $b['liked'], (int) $b['plays']] <=> [(int) $a['liked'], (int) $a['plays']]);
 

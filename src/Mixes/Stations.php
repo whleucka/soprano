@@ -21,13 +21,12 @@ use Hydra\Database\Placeholders;
  * since tempo is a musical fact, and is matched with its half or double
  * because the extractor can jump an octave.
  *
- * Echo resolved the thresholds with MariaDB's PERCENTILE_CONT and filtered in
- * SQL; here both are PHP over one read of the features, which is the same
- * answer (PERCENTILE_CONT's linear interpolation) on any database. A missing
- * feature fails every test it is in, as NULL did in Echo's WHERE.
+ * The thresholds and the filters are PHP over one read of the features,
+ * which gives PERCENTILE_CONT's answer (linear interpolation) on any
+ * database. A missing feature fails every test it is in, as NULL would in a
+ * WHERE.
  *
- * Stations are dealt fresh on each play and never saved. The station
- * definitions and their reasoning are Echo's.
+ * Stations are dealt fresh on each play and never saved.
  */
 final readonly class Stations
 {
@@ -49,7 +48,7 @@ final readonly class Stations
      * How long the home page may count on the pool counts. Counting reads
      * every analysed track (about half a second at 30,000) and only decides
      * whether an empty station is hidden; the counts move only as the
-     * analysis works through the library. Echo kept them an hour.
+     * analysis works through the library.
      */
     private const POOLS_TTL = 6 * 3600;
 
@@ -281,8 +280,7 @@ final readonly class Stations
     }
 
     /**
-     * Whether one track's features fit the station. Each filter is Echo's
-     * WHERE clause, threshold for threshold.
+     * Whether one track's features fit the station.
      *
      * @param array<string, mixed> $f
      * @param array<string, float> $t
