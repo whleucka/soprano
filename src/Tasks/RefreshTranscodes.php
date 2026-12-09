@@ -16,7 +16,7 @@ use Hydra\Scheduler\Contracts\TaskInterface;
  * gain learned since), and deletes encodes whose track is gone. The sync's
  * event covers new tracks; this covers everything else.
  *
- * Five hundred a night, at about four seconds an encode on Echo's server,
+ * Five hundred a night, at about four seconds an encode on the server,
  * is half an hour of the worker. A larger backlog drains over several nights,
  * or at once with soprano:transcode.
  */

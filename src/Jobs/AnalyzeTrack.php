@@ -14,7 +14,7 @@ use Hydra\Queue\Contracts\QueueInterface;
 /**
  * Essentia's features for one track, recorded once. Its loudness is the
  * gain for a track without a ReplayGain tag, so the track's encode check is
- * queued right after: Echo waited for a nightly "regain" job to notice.
+ * queued right after.
  */
 final class AnalyzeTrack implements JobInterface
 {

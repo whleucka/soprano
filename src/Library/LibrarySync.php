@@ -24,8 +24,7 @@ use SplFileInfo;
  *
  * A new file is read and added. A known file whose size or modification time
  * changed is read again and its row rewritten in place, keeping its id, so a
- * retag never costs anyone their plays, likes or playlists (Echo needed a
- * separate refresh command for that). A known file that did not change is not
+ * retag never costs anyone their plays, likes or playlists. A known file that did not change is not
  * opened. A row whose file is gone is deleted, and then any album and artist
  * left with nothing.
  *

@@ -11,8 +11,8 @@ use Psr\Http\Message\StreamFactoryInterface;
  * An album's cover: found in the file or beside it, stored on the public disk,
  * and summed up as one colour the player can tint itself with.
  *
- * Stored as the bytes it came in, not re-encoded: Echo wrote every cover out as
- * a PNG, which made a 200 KB JPEG a 2 MB file. The disk names it from what the
+ * Stored as the bytes it came in, not re-encoded: a 200 KB JPEG written out
+ * as a PNG is a 2 MB file. The disk names it from what the
  * bytes are. Sizes for the page are the image package's job.
  */
 final class CoverArt

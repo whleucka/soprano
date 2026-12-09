@@ -16,7 +16,7 @@ final class Loudness
 {
     /**
      * ReplayGain tags and Essentia's avg_loudness_db use different references.
-     * Over Echo's library, on tracks with both, tag gain + loudness sat at
+     * Over this library, on tracks with both, tag gain + loudness sat at
      * -24.2 dB with a standard deviation of about 1 dB.
      */
     public const ESSENTIA_REFERENCE_DB = -24.2;

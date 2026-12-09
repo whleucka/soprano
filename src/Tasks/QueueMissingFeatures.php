@@ -12,7 +12,7 @@ use Hydra\Scheduler\Contracts\TaskInterface;
 
 /**
  * The backstop for tracks the sync's event did not get to. Nightly, two
- * hundred at most: about fifteen seconds each on Echo's server, so under an
+ * hundred at most: about fifteen seconds each on the server, so under an
  * hour of the worker. A large backlog drains over several nights, or at once
  * with soprano:features. Nothing to do where Essentia is not installed.
  */

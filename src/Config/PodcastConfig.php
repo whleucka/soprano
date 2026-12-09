@@ -9,8 +9,7 @@ use Hydra\Core\Environment;
 /**
  * Podcasts come from ListenNotes, which needs a key. Without one podcast
  * search and discovery are off and say so; liked shows and episodes in
- * progress, which are kept here, still show. Echo sent a keyless request to
- * ListenNotes' mock server instead, which answered with made-up shows.
+ * progress, which are kept here, still show.
  */
 final readonly class PodcastConfig
 {

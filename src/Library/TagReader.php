@@ -10,8 +10,8 @@ use getid3_lib;
 /**
  * Reads one audio file's tags through getID3 and settles them into Tags.
  *
- * The fallbacks are Echo's, kept because each one answers a real rip: no
- * album artist means the artist; a compilation flag (iTunes TCMP, MP4 cpil,
+ * Each fallback answers a real rip, and they are Echo's, which the album
+ * hashes depend on (Identity): no album artist means the artist; a compilation flag (iTunes TCMP, MP4 cpil,
  * Vorbis COMPILATION) or any "VA" spelling means Various Artists; no title
  * means the file name. Unknown genre and year are null, and the view says
  * "Unknown".
