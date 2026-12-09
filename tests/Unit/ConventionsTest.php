@@ -74,6 +74,25 @@ final class ConventionsTest extends TestCase
         $this->assertSame([], $tagged, 'A phase is SPEC.md\'s, not the code\'s: say what the code does now, without which phase made it.');
     }
 
+    /**
+     * A hash in a route is checked by the router, so a controller never sees
+     * a malformed one: `{hash:[0-9a-f]{32}}`, not `{hash}`.
+     */
+    public function test_a_hash_in_a_route_carries_its_pattern(): void
+    {
+        $bare = [];
+
+        foreach (self::files('src/Controllers', 'php') as $path) {
+            preg_match_all("/#\[Route\('([^']*\{(?:hash|episode)\}[^']*)'/", (string) file_get_contents($path), $m);
+
+            foreach ($m[1] as $route) {
+                $bare[] = basename($path) . ': ' . $route;
+            }
+        }
+
+        $this->assertSame([], $bare, 'Give the parameter its pattern, {hash:[0-9a-f]{32}}, and the controller no Identity::isHash() check.');
+    }
+
     /** @return list<string> */
     private static function files(string $dir, string $extension): array
     {

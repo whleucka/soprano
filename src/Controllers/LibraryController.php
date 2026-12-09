@@ -8,7 +8,6 @@ use App\Auth\CurrentUser;
 use App\Entities\Album;
 use App\Entities\Artist;
 use App\Entities\Track;
-use App\Library\Identity;
 use App\Repositories\AlbumRepository;
 use App\Repositories\ArtistRepository;
 use App\Repositories\TrackLikeRepository;
@@ -48,7 +47,7 @@ final class LibraryController extends Controller
         parent::__construct($respond, $view);
     }
 
-    #[Route('/album/{hash}')]
+    #[Route('/album/{hash:[0-9a-f]{32}}')]
     public function album(string $hash): Response
     {
         $album = $this->albumOrFail($hash);
@@ -64,7 +63,7 @@ final class LibraryController extends Controller
         ]);
     }
 
-    #[Route('/artist/{hash}')]
+    #[Route('/artist/{hash:[0-9a-f]{32}}')]
     public function artist(string $hash): Response
     {
         $artist = $this->artistOrFail($hash);
@@ -83,7 +82,7 @@ final class LibraryController extends Controller
         ]);
     }
 
-    #[Route('/track/{hash}')]
+    #[Route('/track/{hash:[0-9a-f]{32}}')]
     public function track(string $hash): Response
     {
         $track = $this->trackOrFail($hash);
@@ -98,7 +97,7 @@ final class LibraryController extends Controller
         ]);
     }
 
-    #[Route('/album/{hash}/like', methods: ['POST'])]
+    #[Route('/album/{hash:[0-9a-f]{32}}/like', methods: ['POST'])]
     public function likeAlbum(Request $request, string $hash): Response
     {
         $album = $this->albumOrFail($hash);
@@ -107,7 +106,7 @@ final class LibraryController extends Controller
         return $this->answerLike($request, $liked, "/album/{$album->hash}");
     }
 
-    #[Route('/artist/{hash}/like', methods: ['POST'])]
+    #[Route('/artist/{hash:[0-9a-f]{32}}/like', methods: ['POST'])]
     public function likeArtist(Request $request, string $hash): Response
     {
         $artist = $this->artistOrFail($hash);
@@ -116,7 +115,7 @@ final class LibraryController extends Controller
         return $this->answerLike($request, $liked, "/artist/{$artist->hash}");
     }
 
-    #[Route('/track/{hash}/like', methods: ['POST'])]
+    #[Route('/track/{hash:[0-9a-f]{32}}/like', methods: ['POST'])]
     public function likeTrack(Request $request, string $hash): Response
     {
         $track = $this->trackOrFail($hash);
@@ -127,21 +126,21 @@ final class LibraryController extends Controller
 
     private function albumOrFail(string $hash): Album
     {
-        $album = Identity::isHash($hash) ? $this->albums->findByHash($hash) : null;
+        $album = $this->albums->findByHash($hash);
 
         return $album?->id === null ? throw new NotFoundException('There is no such album.') : $album;
     }
 
     private function artistOrFail(string $hash): Artist
     {
-        $artist = Identity::isHash($hash) ? $this->artists->findByHash($hash) : null;
+        $artist = $this->artists->findByHash($hash);
 
         return $artist?->id === null ? throw new NotFoundException('There is no such artist.') : $artist;
     }
 
     private function trackOrFail(string $hash): Track
     {
-        $track = Identity::isHash($hash) ? $this->tracks->findByHash($hash) : null;
+        $track = $this->tracks->findByHash($hash);
 
         return $track?->id === null ? throw new NotFoundException('There is no such track.') : $track;
     }

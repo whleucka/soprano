@@ -6,7 +6,6 @@ namespace App\Controllers;
 
 use App\Auth\CurrentUser;
 use App\Entities\Track;
-use App\Library\Identity;
 use App\Player\Playback;
 use App\Player\Stream;
 use App\Repositories\TrackRepository;
@@ -40,10 +39,10 @@ final class StreamController extends Controller
         parent::__construct($respond, $view);
     }
 
-    #[Route('/player/stream/{hash}')]
+    #[Route('/player/stream/{hash:[0-9a-f]{32}}')]
     public function stream(Request $request, string $hash): Response
     {
-        $track = Identity::isHash($hash) ? $this->tracks->findByHash($hash) : null;
+        $track = $this->tracks->findByHash($hash);
 
         if ($track === null) {
             throw new NotFoundException('There is no such track.');

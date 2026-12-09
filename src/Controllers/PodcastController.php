@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Auth\CurrentUser;
-use App\Library\Identity;
 use App\Podcasts\Artwork;
 use App\Podcasts\Podcasts;
 use App\Podcasts\Unavailable;
@@ -140,23 +139,17 @@ final class PodcastController extends Controller
     }
 
     /** Takes an episode out of Continue listening, from a page; the player has its own. */
-    #[Route('/podcasts/progress/{episode}/dismiss', methods: ['POST'])]
+    #[Route('/podcasts/progress/{episode:[0-9a-f]{32}}/dismiss', methods: ['POST'])]
     public function dismiss(Request $request, string $episode): Response
     {
-        if (Identity::isHash($episode)) {
-            $this->progress->dismiss($this->currentUser->id(), $episode);
-        }
+        $this->progress->dismiss($this->currentUser->id(), $episode);
 
         return $this->respond->back($request, '/podcasts');
     }
 
-    #[Route('/podcasts/{hash}')]
+    #[Route('/podcasts/{hash:[0-9a-f]{32}}')]
     public function show(Request $request, string $hash): Response
     {
-        if (!Identity::isHash($hash)) {
-            throw new NotFoundException('There is no such podcast.');
-        }
-
         $next = Query::fromRequest($request)->int('next');
         $next = $next !== null && $next > 0 ? $next : null;
 
@@ -185,13 +178,9 @@ final class PodcastController extends Controller
         ]);
     }
 
-    #[Route('/podcasts/{hash}/like', methods: ['POST'])]
+    #[Route('/podcasts/{hash:[0-9a-f]{32}}/like', methods: ['POST'])]
     public function like(Request $request, string $hash): Response
     {
-        if (!Identity::isHash($hash)) {
-            throw new NotFoundException('There is no such podcast.');
-        }
-
         try {
             $liked = $this->podcasts->toggleLike($this->currentUser->id(), $hash);
         } catch (Unavailable $e) {

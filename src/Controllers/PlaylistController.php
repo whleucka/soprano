@@ -149,7 +149,7 @@ final class PlaylistController extends Controller
         ]);
     }
 
-    #[Route('/playlists/{hash}')]
+    #[Route('/playlists/{hash:[0-9a-f]{32}|liked}')]
     public function show(string $hash): Response
     {
         if ($hash === self::LIKED) {
@@ -166,12 +166,12 @@ final class PlaylistController extends Controller
      * from. Who may see the playlist is asked again: a member taken off it
      * stops getting rows.
      */
-    #[Route('/playlists/{hash}/more/{token}')]
+    #[Route('/playlists/{hash:[0-9a-f]{32}|liked}/more/{token:[0-9a-f]{20}}')]
     public function more(Request $request, string $hash, string $token): Response
     {
         $playlist = $hash === self::LIKED ? null : $this->visibleOrFail($hash);
         $source = self::source($hash);
-        $listing = Listings::isToken($token) ? $this->listings->find($token) : null;
+        $listing = $this->listings->find($token);
 
         if ($listing === null || $listing['source'] !== $source) {
             throw new NotFoundException('That list is no longer here: load the page again.');
@@ -186,7 +186,7 @@ final class PlaylistController extends Controller
         ] + $this->batch($hash, $listing['tracks'], $token, $from), layout: false);
     }
 
-    #[Route('/playlists/{hash}/rename', methods: ['POST'])]
+    #[Route('/playlists/{hash:[0-9a-f]{32}}/rename', methods: ['POST'])]
     public function rename(Request $request, string $hash): Response
     {
         $playlist = $this->managed($hash);
@@ -202,7 +202,7 @@ final class PlaylistController extends Controller
         return $this->respond->redirect("/playlists/{$playlist->hash}");
     }
 
-    #[Route('/playlists/{hash}/delete', methods: ['POST'])]
+    #[Route('/playlists/{hash:[0-9a-f]{32}}/delete', methods: ['POST'])]
     public function delete(string $hash): Response
     {
         $this->playlists->delete($this->managed($hash)->id);
@@ -211,7 +211,7 @@ final class PlaylistController extends Controller
     }
 
     /** The picker's click: puts the selection on the playlist, or takes it off when it is all there. */
-    #[Route('/playlists/{hash}/tracks', methods: ['POST'])]
+    #[Route('/playlists/{hash:[0-9a-f]{32}}/tracks', methods: ['POST'])]
     public function toggle(Request $request, string $hash): Response
     {
         $playlist = $this->editable($hash);
@@ -223,7 +223,7 @@ final class PlaylistController extends Controller
         return $this->respond->back($request, "/playlists/{$playlist->hash}");
     }
 
-    #[Route('/playlists/{hash}/remove', methods: ['POST'])]
+    #[Route('/playlists/{hash:[0-9a-f]{32}}/remove', methods: ['POST'])]
     public function remove(Request $request, string $hash): Response
     {
         $playlist = $this->editable($hash);
@@ -235,7 +235,7 @@ final class PlaylistController extends Controller
     }
 
     /** A new invite link; the one before it stops working. */
-    #[Route('/playlists/{hash}/invite', methods: ['POST'])]
+    #[Route('/playlists/{hash:[0-9a-f]{32}}/invite', methods: ['POST'])]
     public function invite(string $hash): Response
     {
         $playlist = $this->managed($hash);
@@ -245,7 +245,7 @@ final class PlaylistController extends Controller
     }
 
     /** No invite link. Who has joined stays. */
-    #[Route('/playlists/{hash}/invite/off', methods: ['POST'])]
+    #[Route('/playlists/{hash:[0-9a-f]{32}}/invite/off', methods: ['POST'])]
     public function inviteOff(string $hash): Response
     {
         $playlist = $this->managed($hash);
@@ -254,7 +254,7 @@ final class PlaylistController extends Controller
         return $this->respond->redirect("/playlists/{$playlist->hash}#sharing");
     }
 
-    #[Route('/playlists/{hash}/members/remove', methods: ['POST'])]
+    #[Route('/playlists/{hash:[0-9a-f]{32}}/members/remove', methods: ['POST'])]
     public function removeMember(Request $request, string $hash): Response
     {
         $playlist = $this->managed($hash);
@@ -268,7 +268,7 @@ final class PlaylistController extends Controller
     }
 
     /** A member leaves. The owner cannot: they delete it instead. */
-    #[Route('/playlists/{hash}/leave', methods: ['POST'])]
+    #[Route('/playlists/{hash:[0-9a-f]{32}}/leave', methods: ['POST'])]
     public function leave(string $hash): Response
     {
         $playlist = $this->visibleOrFail($hash);
@@ -408,7 +408,7 @@ final class PlaylistController extends Controller
 
     private function visibleOrFail(string $hash): Playlist
     {
-        $playlist = Identity::isHash($hash) ? $this->playlists->findVisible($hash, $this->currentUser->id()) : null;
+        $playlist = $this->playlists->findVisible($hash, $this->currentUser->id());
 
         return $playlist ?? throw new NotFoundException('There is no such playlist.');
     }

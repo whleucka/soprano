@@ -6,7 +6,6 @@ namespace App\Controllers;
 
 use App\Auth\CurrentUser;
 use App\Auth\Intended;
-use App\Library\Identity;
 use App\Repositories\PlaylistRepository;
 use Hydra\Auth\AuthenticateMiddleware;
 use Hydra\Http\Attributes\Route;
@@ -34,6 +33,8 @@ final class PlaylistInviteController extends Controller
     /**
      * Not behind AuthenticateMiddleware: a guest is sent to sign in as it
      * would send them, with this link kept to come back to (Intended).
+     * Any token is taken, so a link mangled in pasting still gets the page
+     * that says the invitation has ended rather than a bare 404.
      */
     #[Route('/invite/{token}')]
     public function show(string $token): Response
@@ -44,7 +45,7 @@ final class PlaylistInviteController extends Controller
             return $this->respond->redirect('/login');
         }
 
-        $playlist = Identity::isHash($token) ? $this->playlists->findByInvite($token) : null;
+        $playlist = $this->playlists->findByInvite($token);
 
         if ($playlist === null) {
             return $this->render('playlists/invite', ['playlist' => null], Status::NotFound);
@@ -63,10 +64,10 @@ final class PlaylistInviteController extends Controller
         ]);
     }
 
-    #[Route('/invite/{token}', methods: ['POST'], middleware: [AuthenticateMiddleware::class])]
+    #[Route('/invite/{token:[0-9a-f]{32}}', methods: ['POST'], middleware: [AuthenticateMiddleware::class])]
     public function accept(string $token): Response
     {
-        $playlist = Identity::isHash($token) ? $this->playlists->findByInvite($token) : null;
+        $playlist = $this->playlists->findByInvite($token);
 
         if ($playlist === null) {
             // Turned off between opening the page and pressing Join.

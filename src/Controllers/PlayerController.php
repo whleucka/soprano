@@ -80,7 +80,7 @@ final class PlayerController extends Controller
     }
 
     /** One track from outside the queue. `source` says where it came from. */
-    #[Route('/play/{hash}', methods: ['POST'])]
+    #[Route('/play/{hash:[0-9a-f]{32}}', methods: ['POST'])]
     public function play(Request $request, string $hash): Response
     {
         $track = $this->trackOrFail($hash);
@@ -89,10 +89,10 @@ final class PlayerController extends Controller
     }
 
     /** An album from the top, or from `index`. */
-    #[Route('/play/album/{hash}', methods: ['POST'])]
+    #[Route('/play/album/{hash:[0-9a-f]{32}}', methods: ['POST'])]
     public function playAlbum(Request $request, string $hash): Response
     {
-        $album = Identity::isHash($hash) ? $this->albums->findByHash($hash) : null;
+        $album = $this->albums->findByHash($hash);
         $state = $album?->id === null ? null : $this->player->playList(
             $this->currentUser->id(),
             $this->tracks->idsOfAlbum($album->id),
@@ -105,10 +105,10 @@ final class PlayerController extends Controller
     }
 
     /** Everything by an artist, album by album. */
-    #[Route('/play/artist/{hash}', methods: ['POST'])]
+    #[Route('/play/artist/{hash:[0-9a-f]{32}}', methods: ['POST'])]
     public function playArtist(Request $request, string $hash): Response
     {
-        $artist = Identity::isHash($hash) ? $this->artists->findByHash($hash) : null;
+        $artist = $this->artists->findByHash($hash);
         $state = $artist?->id === null ? null : $this->player->playList(
             $this->currentUser->id(),
             $this->tracks->idsOfArtist($artist->id),
@@ -124,10 +124,10 @@ final class PlayerController extends Controller
      * A list a page showed (Listings), from the track at `index`: the play
      * buttons on every track list.
      */
-    #[Route('/play/list/{token}', methods: ['POST'])]
+    #[Route('/play/list/{token:[0-9a-f]{20}}', methods: ['POST'])]
     public function playListing(Request $request, string $token): Response
     {
-        $listing = Listings::isToken($token) ? $this->listings->find($token) : null;
+        $listing = $this->listings->find($token);
 
         if ($listing === null) {
             throw new NotFoundException('That list is no longer here: load the page again.');
@@ -145,10 +145,10 @@ final class PlayerController extends Controller
     }
 
     /** A radio station: a live stream from the station's own host (HLS). */
-    #[Route('/play/radio/{hash}', methods: ['POST'])]
+    #[Route('/play/radio/{hash:[0-9a-f]{32}}', methods: ['POST'])]
     public function playRadio(Request $request, string $hash): Response
     {
-        $station = Identity::isHash($hash) ? $this->radio->find($hash, $this->currentUser->id()) : null;
+        $station = $this->radio->find($hash, $this->currentUser->id());
 
         if ($station === null) {
             throw new NotFoundException('There is no such station.');
@@ -167,14 +167,13 @@ final class PlayerController extends Controller
     }
 
     /** A podcast episode, from where this listener left it. */
-    #[Route('/play/episode/{id}', methods: ['POST'])]
+    #[Route('/play/episode/{id:[0-9a-f]{32}}', methods: ['POST'])]
     public function playEpisode(Request $request, string $id): Response
     {
-        return $this->episode($request, fn (): ?array => Identity::isHash($id) ? $this->podcastApi->listen($this->currentUser->id(), $id) : null);
+        return $this->episode($request, fn (): ?array => $this->podcastApi->listen($this->currentUser->id(), $id));
     }
 
     /** Echo's "just listen": an episode picked at random. */
-    // Not under /play: /play/{hash} would take it for a track.
     #[Route('/just-listen', methods: ['POST'])]
     public function justListen(Request $request): Response
     {
@@ -276,11 +275,11 @@ final class PlayerController extends Controller
      * How far a play got, without moving: sent when the page is hidden, and
      * at the end of the last track. `ended` marks a natural end.
      */
-    #[Route('/plays/{id}/progress', methods: ['POST'])]
+    #[Route('/plays/{id:\d+}/progress', methods: ['POST'])]
     public function progress(Request $request, string $id): Response
     {
         $input = ParsedBody::fromRequest($request);
-        $found = ctype_digit($id) && $this->plays->finish(
+        $found = $this->plays->finish(
             (int) $id,
             $this->currentUser->id(),
             $input->int('position', 0),

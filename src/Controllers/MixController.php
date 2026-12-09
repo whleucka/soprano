@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Auth\CurrentUser;
-use App\Library\Identity;
 use App\Mixes\ArtistRadio;
 use App\Mixes\Stations;
 use App\Repositories\ArtistRepository;
@@ -51,10 +50,10 @@ final class MixController extends Controller
         ]);
     }
 
-    #[Route('/artist/{hash}/radio')]
+    #[Route('/artist/{hash:[0-9a-f]{32}}/radio')]
     public function artist(string $hash): Response
     {
-        $artist = Identity::isHash($hash) ? $this->artists->findByHash($hash) : null;
+        $artist = $this->artists->findByHash($hash);
 
         if ($artist?->id === null) {
             throw new NotFoundException('There is no such artist.');

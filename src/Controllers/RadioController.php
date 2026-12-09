@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Auth\CurrentUser;
-use App\Library\Identity;
 use App\Repositories\RadioRepository;
 use Hydra\Auth\AuthenticateMiddleware;
 use Hydra\Http\Attributes\Route;
@@ -50,10 +49,10 @@ final class RadioController extends Controller
         return $this->render('radio/index', ['groups' => $groups]);
     }
 
-    #[Route('/radio/{hash}/like', methods: ['POST'])]
+    #[Route('/radio/{hash:[0-9a-f]{32}}/like', methods: ['POST'])]
     public function like(Request $request, string $hash): Response
     {
-        $id = Identity::isHash($hash) ? $this->radio->idOf($hash) : null;
+        $id = $this->radio->idOf($hash);
 
         if ($id === null) {
             throw new NotFoundException('There is no such station.');
