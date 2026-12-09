@@ -9,6 +9,7 @@ use App\Entities\Track;
 use App\Library\Identity;
 use App\Player\ClientLog;
 use App\Player\Listings;
+use App\Player\NowPlaying;
 use App\Player\Outgoing;
 use App\Player\Player;
 use App\Podcasts\Podcasts;
@@ -19,7 +20,6 @@ use App\Repositories\PodcastProgressRepository;
 use App\Repositories\RadioRepository;
 use App\Repositories\TrackPlayRepository;
 use App\Repositories\TrackRepository;
-use App\View\Media;
 use Hydra\Auth\AuthenticateMiddleware;
 use Hydra\Http\Attributes\Route;
 use Hydra\Http\Attributes\RouteGroup;
@@ -59,7 +59,7 @@ final class PlayerController extends Controller
         private readonly Listings $listings,
         private readonly RadioRepository $radio,
         private readonly Podcasts $podcastApi,
-        private readonly Media $media,
+        private readonly NowPlaying $nowPlaying,
         private readonly CurrentUser $currentUser,
     ) {
         parent::__construct($respond, $view);
@@ -153,16 +153,7 @@ final class PlayerController extends Controller
             throw new NotFoundException('There is no such station.');
         }
 
-        return $this->respond->json($this->player->playRemote($this->currentUser->id(), [
-            'type' => 'radio',
-            'station' => [
-                'hash' => $station['hash'],
-                'name' => $station['name'],
-                'location' => $station['location'] !== '' ? $station['location'] : (string) $station['country'],
-                'cover' => $this->media->url($station['cover']),
-            ],
-            'stream' => ['src' => $station['src'], 'hls' => str_contains(strtolower($station['src']), '.m3u8')],
-        ], self::outgoing($request)));
+        return $this->respond->json($this->player->playRemote($this->currentUser->id(), $this->nowPlaying->station($station), self::outgoing($request)));
     }
 
     /** A podcast episode, from where this listener left it. */
@@ -198,19 +189,7 @@ final class PlayerController extends Controller
             throw new NotFoundException('There is no such episode, or it has no audio.');
         }
 
-        $episode = $found['episode'];
-
-        return $this->respond->json($this->player->playRemote($this->currentUser->id(), [
-            'type' => 'podcast',
-            'episode' => [
-                'id' => $episode['id'],
-                'title' => $episode['title'],
-                'show' => $episode['podcast_title'],
-                'show_hash' => $episode['podcast_hash'],
-                'cover' => $this->podcastApi->art($episode['image']),
-            ],
-            'stream' => ['src' => $episode['audio'], 'resume_ms' => $found['resume_ms']],
-        ], self::outgoing($request)));
+        return $this->respond->json($this->player->playRemote($this->currentUser->id(), $this->nowPlaying->episode($found['episode'], $found['resume_ms']), self::outgoing($request)));
     }
 
     /** `auto` marks a natural end of track, where the repeat mode decides. */

@@ -265,11 +265,6 @@ final readonly class Podcasts
         return $scheme === 'https' ? $url : 'https' . substr($url, strlen($scheme));
     }
 
-    public function art(?string $remote): ?string
-    {
-        return $this->artwork->url($remote);
-    }
-
     /**
      * How far through: a percentage and the minutes left, or null for no length to measure by.
      *
