@@ -22,7 +22,8 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Echo's /api/v1/status for an API token (an uptime monitor, say): each
+ * /api/v1/status, at Echo's address, for an API token (an uptime monitor,
+ * say): each
  * part of Soprano that has to be running, ok or down, and 503 if any is
  * down. The public /up checks only what serving a page needs; this adds
  * the SSE hub and the scheduler. Why a check failed goes to the log, not

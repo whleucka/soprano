@@ -21,9 +21,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
  * Search, and browsing by genre and decade when there is nothing to search
  * for.
  *
- * Echo kept the last search in the session and rebuilt the page from
- * fragments (the box, the hero, the results); here the query is in the URL,
- * so a search can be bookmarked, shared and gone back to. Results come in
+ * The query is in the URL, so a search can be bookmarked, shared and gone back to. Results come in
  * three groups (artists, albums, tracks), each capped.
  */
 #[RouteGroup(prefix: '/search', middleware: [AuthenticateMiddleware::class])]

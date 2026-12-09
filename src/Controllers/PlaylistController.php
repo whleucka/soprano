@@ -36,14 +36,12 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 /**
  * Playlists: the ones someone made, the ones they joined, and "Liked".
  *
- * Someone sees a playlist they own or joined; to anyone else it is a 404, as
- * in Echo, so a hash says nothing about whether it exists. A member may add
+ * Someone sees a playlist they own or joined; to anyone else it is a 404,
+ * so a hash says nothing about whether it exists. A member may add
  * and take out tracks (EditPlaylistTracks); renaming, deleting, sharing and
  * saying who is in are the owner's (ManagePlaylist), and a refusal there is a
- * 403, since they can see it.
- *
- * Echo did this in modals that htmx fetched, and changed things with GETs.
- * Here each is a page or a POST that goes back where it came from.
+ * 403, since they can see it. A change is a POST that goes back where it
+ * came from.
  */
 #[RouteGroup(middleware: [AuthenticateMiddleware::class])]
 final class PlaylistController extends Controller
@@ -117,7 +115,6 @@ final class PlaylistController extends Controller
     /**
      * Where a track, an album or an artist is put on a playlist: each
      * playlist the listener can add to, saying whether it holds them already.
-     * Echo's picker modal.
      */
     #[Route('/playlists/add')]
     public function add(Request $request): Response

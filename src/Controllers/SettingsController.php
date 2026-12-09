@@ -254,10 +254,9 @@ final class SettingsController
     }
 
     /**
-     * The account's owner deleting it, as Echo's profile let them: the
-     * password again, and never the last admin, who would leave nobody to
-     * run the admin. The audit keeps that it happened; AccountDeletion says
-     * what goes and what stays.
+     * The account's owner deleting it: the password again, and never the
+     * last admin, who would leave nobody to run the admin. The audit keeps
+     * that it happened; AccountDeletion says what goes and what stays.
      */
     private function deleteAccount(Request $request, User $user, ParsedBody $input): Response
     {

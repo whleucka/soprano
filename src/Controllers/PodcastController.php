@@ -25,8 +25,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
  * Podcasts: search and ListenNotes' best, a show and its episodes, liked
  * shows and episodes in progress.
  *
- * Echo loaded each of these as an htmx fragment with "load more" appending;
- * here each is a page, and the next page is a link. When ListenNotes cannot
+ * Each is a page, and the next page is a link. When ListenNotes cannot
  * answer (no key, quota spent, down), the page says why with a 503, and
  * what is kept here (liked shows, progress) still shows. Playing an episode
  * is PlayerController's.

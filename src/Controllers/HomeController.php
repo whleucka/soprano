@@ -28,11 +28,8 @@ use Psr\Http\Message\ResponseInterface as Response;
  * The front door, and a listener's home: the stations, the mixes made for
  * them, podcast episodes to carry on with, what was added, played and
  * liked, artist radio, favourite radio and liked podcasts.
- *
- * Echo loaded each home section as its own htmx fragment; here they are one
- * page, and a section with nothing in it is left out. Each section's heading
- * links to the whole of it (`/home/{section}`), where Echo used a "More"
- * search feed.
+ * A section with nothing in it is left out, and each section's heading
+ * links to the whole of it (`/home/{section}`).
  */
 final class HomeController extends Controller
 {

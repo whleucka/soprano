@@ -18,8 +18,8 @@ use Psr\Http\Message\ResponseInterface as Response;
 
 /**
  * A year in review, readable all year round; home points at it in the
- * season (Wrapped::isSeason). Its foot has the listener's all-time numbers,
- * which Echo kept on /profile.
+ * season (Wrapped::isSeason). Its foot has the listener's all-time
+ * numbers.
  */
 #[RouteGroup(middleware: [AuthenticateMiddleware::class])]
 final class WrappedController extends Controller

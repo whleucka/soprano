@@ -22,8 +22,8 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
 /**
- * The settings module's Player screen: Echo's profile switches. Echo's
- * /profile is now this screen, and its stats moved to Wrapped.
+ * The settings module's Player screen. /profile, Echo's address for it,
+ * still leads here; the stats that were there are on Wrapped.
  */
 #[RouteGroup(middleware: [AuthenticateMiddleware::class])]
 final class PlayerSettingsController
@@ -39,7 +39,7 @@ final class PlayerSettingsController
         private readonly Responder $respond,
     ) {}
 
-    /** Echo's profile page: the player switches live in settings now. */
+    /** Echo's address, kept for the links to it. */
     #[Route('/profile')]
     public function profile(): Response
     {

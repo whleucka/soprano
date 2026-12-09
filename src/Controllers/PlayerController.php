@@ -36,9 +36,8 @@ use Psr\Http\Message\ServerRequestInterface as Request;
  * `now` (the track playing, its play id and its stream) and `queue` (the
  * position, shuffle, repeat, and the next track's stream to buffer).
  *
- * Every write is a POST with the CSRF token. Echo used GETs so a long session
- * could not lose its telemetry to a rotated token, and Hydra's token lasts
- * the session. A move carries the play it leaves (`from`, `position`,
+ * Every write is a POST with the CSRF token, which lasts the session, so a
+ * long session keeps its telemetry. A move carries the play it leaves (`from`, `position`,
  * `duration` in ms), which closes that play.
  */
 #[RouteGroup(prefix: '/player', middleware: [AuthenticateMiddleware::class])]
@@ -173,7 +172,7 @@ final class PlayerController extends Controller
         return $this->episode($request, fn (): ?array => $this->podcastApi->listen($this->currentUser->id(), $id));
     }
 
-    /** Echo's "just listen": an episode picked at random. */
+    /** "Just listen": an episode picked at random. */
     #[Route('/just-listen', methods: ['POST'])]
     public function justListen(Request $request): Response
     {
