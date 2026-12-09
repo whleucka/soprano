@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c4b7a5ef83555d7ed922549d24bffed5",
+    "content-hash": "23f0fea629df6cf1cf28eaaf0c622e3c",
     "packages": [
         {
             "name": "dflydev/dot-access-data",
@@ -84,29 +84,29 @@
         },
         {
             "name": "hydrakit/admin",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/admin.git",
-                "reference": "c582bd059d9803db13117ff6d408d954b67d3c81"
+                "reference": "067a53263a3a6ca6e8856dd50921cf4b136c85cd"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/admin/zipball/c582bd059d9803db13117ff6d408d954b67d3c81",
-                "reference": "c582bd059d9803db13117ff6d408d954b67d3c81",
+                "url": "https://api.github.com/repos/hydra-foundation/admin/zipball/067a53263a3a6ca6e8856dd50921cf4b136c85cd",
+                "reference": "067a53263a3a6ca6e8856dd50921cf4b136c85cd",
                 "shasum": ""
             },
             "require": {
-                "hydrakit/auth": "^0.33",
-                "hydrakit/authorization": "^0.33",
-                "hydrakit/cache": "^0.33",
-                "hydrakit/console": "^0.33",
-                "hydrakit/core": "^0.33",
-                "hydrakit/database": "^0.33",
-                "hydrakit/filesystem": "^0.33",
-                "hydrakit/http": "^0.33",
-                "hydrakit/validation": "^0.33",
-                "hydrakit/view": "^0.33",
+                "hydrakit/auth": "^0.34",
+                "hydrakit/authorization": "^0.34",
+                "hydrakit/cache": "^0.34",
+                "hydrakit/console": "^0.34",
+                "hydrakit/core": "^0.34",
+                "hydrakit/database": "^0.34",
+                "hydrakit/filesystem": "^0.34",
+                "hydrakit/http": "^0.34",
+                "hydrakit/validation": "^0.34",
+                "hydrakit/view": "^0.34",
                 "php": ">=8.4",
                 "psr/clock": "^1.0",
                 "psr/event-dispatcher": "^1.0",
@@ -114,8 +114,8 @@
                 "psr/log": "^3.0"
             },
             "require-dev": {
-                "hydrakit/broadcast": "^0.33",
-                "hydrakit/event": "^0.33",
+                "hydrakit/broadcast": "^0.34",
+                "hydrakit/event": "^0.34",
                 "nyholm/psr7": "^1.8",
                 "phpunit/phpunit": "^11.0"
             },
@@ -125,7 +125,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -146,30 +146,30 @@
             "description": "A composable admin backend for Hydra apps: declare a module, get routes and htmx screens.",
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
-                "source": "https://github.com/hydra-foundation/admin/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/admin/tree/v0.34.0"
             },
-            "time": "2026-12-05T21:50:56+00:00",
-            "published-time": "2026-12-08T20:25:14+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:57:20+00:00"
         },
         {
             "name": "hydrakit/auth",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/auth.git",
-                "reference": "5d11dca2ca73556d46d4b9a6c70f0b26adb40567"
+                "reference": "e5abbbf248c0e9b06a67c849adff11ec341fe900"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/auth/zipball/5d11dca2ca73556d46d4b9a6c70f0b26adb40567",
-                "reference": "5d11dca2ca73556d46d4b9a6c70f0b26adb40567",
+                "url": "https://api.github.com/repos/hydra-foundation/auth/zipball/e5abbbf248c0e9b06a67c849adff11ec341fe900",
+                "reference": "e5abbbf248c0e9b06a67c849adff11ec341fe900",
                 "shasum": ""
             },
             "require": {
-                "hydrakit/core": "^0.33",
-                "hydrakit/http": "^0.33",
-                "hydrakit/session": "^0.33",
-                "hydrakit/throttle": "^0.33",
+                "hydrakit/core": "^0.34",
+                "hydrakit/http": "^0.34",
+                "hydrakit/session": "^0.34",
+                "hydrakit/throttle": "^0.34",
                 "php": ">=8.4",
                 "psr/clock": "^1.0",
                 "psr/event-dispatcher": "^1.0",
@@ -179,14 +179,14 @@
                 "psr/log": "^3.0"
             },
             "require-dev": {
-                "hydrakit/event": "^0.33",
+                "hydrakit/event": "^0.34",
                 "nyholm/psr7": "^1.8",
                 "phpunit/phpunit": "^11.0"
             },
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -207,29 +207,29 @@
             "description": "Authentication for Hydra: identity only, behind a swappable guard.",
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
-                "source": "https://github.com/hydra-foundation/auth/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/auth/tree/v0.34.0"
             },
-            "time": "2026-12-08T20:15:27+00:00",
-            "published-time": "2026-12-08T20:25:16+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:57:23+00:00"
         },
         {
             "name": "hydrakit/authorization",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/authorization.git",
-                "reference": "51ac0c34eaf190e4a78fb6d90a7bc62647c3b1fd"
+                "reference": "fb81d4438f265cb549e0db7a793ae797df73f979"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/authorization/zipball/51ac0c34eaf190e4a78fb6d90a7bc62647c3b1fd",
-                "reference": "51ac0c34eaf190e4a78fb6d90a7bc62647c3b1fd",
+                "url": "https://api.github.com/repos/hydra-foundation/authorization/zipball/fb81d4438f265cb549e0db7a793ae797df73f979",
+                "reference": "fb81d4438f265cb549e0db7a793ae797df73f979",
                 "shasum": ""
             },
             "require": {
-                "hydrakit/auth": "^0.33",
-                "hydrakit/core": "^0.33",
-                "hydrakit/http": "^0.33",
+                "hydrakit/auth": "^0.34",
+                "hydrakit/core": "^0.34",
+                "hydrakit/http": "^0.34",
                 "php": ">=8.4"
             },
             "require-dev": {
@@ -238,7 +238,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -259,35 +259,35 @@
             "description": "Ability-based authorization for Hydra, on top of hydrakit/auth.",
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
-                "source": "https://github.com/hydra-foundation/authorization/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/authorization/tree/v0.34.0"
             },
-            "time": "2026-12-05T21:50:56+00:00",
-            "published-time": "2026-12-08T20:25:15+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:56:26+00:00"
         },
         {
             "name": "hydrakit/broadcast",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/broadcast.git",
-                "reference": "fd6373b7509f3eadd702fe9f13c61003b857772e"
+                "reference": "d68aa2138b76054965bcf8970d075a77061b307d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/broadcast/zipball/fd6373b7509f3eadd702fe9f13c61003b857772e",
-                "reference": "fd6373b7509f3eadd702fe9f13c61003b857772e",
+                "url": "https://api.github.com/repos/hydra-foundation/broadcast/zipball/d68aa2138b76054965bcf8970d075a77061b307d",
+                "reference": "d68aa2138b76054965bcf8970d075a77061b307d",
                 "shasum": ""
             },
             "require": {
-                "hydrakit/cache": "^0.33",
-                "hydrakit/console": "^0.33",
-                "hydrakit/core": "^0.33",
+                "hydrakit/cache": "^0.34",
+                "hydrakit/console": "^0.34",
+                "hydrakit/core": "^0.34",
                 "php": ">=8.4",
                 "psr/clock": "^1.0",
                 "psr/log": "^3.0"
             },
             "require-dev": {
-                "hydrakit/log": "^0.33",
+                "hydrakit/log": "^0.34",
                 "phpunit/phpunit": "^11.0"
             },
             "suggest": {
@@ -297,7 +297,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -319,27 +319,27 @@
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
                 "issues": "https://github.com/hydra-foundation/broadcast/issues",
-                "source": "https://github.com/hydra-foundation/broadcast/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/broadcast/tree/v0.34.0"
             },
-            "time": "2026-12-05T21:50:56+00:00",
-            "published-time": "2026-12-08T20:25:14+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:57:27+00:00"
         },
         {
             "name": "hydrakit/cache",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/cache.git",
-                "reference": "57f1c68d4ed0cec9a20f8c6282b726d5e0f8c268"
+                "reference": "9bbc922d9c8aaaea8356b73232f8e95ce21eab88"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/cache/zipball/57f1c68d4ed0cec9a20f8c6282b726d5e0f8c268",
-                "reference": "57f1c68d4ed0cec9a20f8c6282b726d5e0f8c268",
+                "url": "https://api.github.com/repos/hydra-foundation/cache/zipball/9bbc922d9c8aaaea8356b73232f8e95ce21eab88",
+                "reference": "9bbc922d9c8aaaea8356b73232f8e95ce21eab88",
                 "shasum": ""
             },
             "require": {
-                "hydrakit/core": "^0.33",
+                "hydrakit/core": "^0.34",
                 "php": ">=8.4",
                 "psr/clock": "^1.0"
             },
@@ -352,7 +352,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -373,28 +373,28 @@
             "description": "A small key/value store behind one contract, with the atomic counters rate limiting needs.",
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
-                "source": "https://github.com/hydra-foundation/cache/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/cache/tree/v0.34.0"
             },
-            "time": "2026-12-05T21:50:56+00:00",
-            "published-time": "2026-12-08T20:25:30+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:56:26+00:00"
         },
         {
             "name": "hydrakit/commonmark",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/commonmark.git",
-                "reference": "75b9f5435d15887ef6eba69b8e6923b4236c2eba"
+                "reference": "92cb00d5bc3e8cb53226af499a7616e3cc388eef"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/commonmark/zipball/75b9f5435d15887ef6eba69b8e6923b4236c2eba",
-                "reference": "75b9f5435d15887ef6eba69b8e6923b4236c2eba",
+                "url": "https://api.github.com/repos/hydra-foundation/commonmark/zipball/92cb00d5bc3e8cb53226af499a7616e3cc388eef",
+                "reference": "92cb00d5bc3e8cb53226af499a7616e3cc388eef",
                 "shasum": ""
             },
             "require": {
-                "hydrakit/core": "^0.33",
-                "hydrakit/view": "^0.33",
+                "hydrakit/core": "^0.34",
+                "hydrakit/view": "^0.34",
                 "league/commonmark": "^2.7",
                 "php": ">=8.4",
                 "symfony/yaml": "^7.0",
@@ -406,7 +406,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -428,23 +428,23 @@
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
                 "issues": "https://github.com/hydra-foundation/commonmark/issues",
-                "source": "https://github.com/hydra-foundation/commonmark/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/commonmark/tree/v0.34.0"
             },
-            "time": "2026-12-05T21:50:56+00:00",
-            "published-time": "2026-12-08T20:25:14+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:57:23+00:00"
         },
         {
             "name": "hydrakit/console",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/console.git",
-                "reference": "cdefc0eda4d5610bc6ca5cdd096aa344aaae2b53"
+                "reference": "243fce6923804955a9774924658827a45118a2fb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/console/zipball/cdefc0eda4d5610bc6ca5cdd096aa344aaae2b53",
-                "reference": "cdefc0eda4d5610bc6ca5cdd096aa344aaae2b53",
+                "url": "https://api.github.com/repos/hydra-foundation/console/zipball/243fce6923804955a9774924658827a45118a2fb",
+                "reference": "243fce6923804955a9774924658827a45118a2fb",
                 "shasum": ""
             },
             "require": {
@@ -453,13 +453,13 @@
             },
             "require-dev": {
                 "ext-pdo_sqlite": "*",
-                "hydrakit/core": "^0.33",
+                "hydrakit/core": "^0.34",
                 "phpunit/phpunit": "^11.0"
             },
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -480,23 +480,23 @@
             "description": "The generic console commands every Hydra app needs, and the contracts a command is written against.",
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
-                "source": "https://github.com/hydra-foundation/console/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/console/tree/v0.34.0"
             },
-            "time": "2026-12-05T21:50:56+00:00",
-            "published-time": "2026-12-08T20:25:14+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:57:24+00:00"
         },
         {
             "name": "hydrakit/core",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/core.git",
-                "reference": "ed838199b0bceb992a35e9b44222dcb24640fa55"
+                "reference": "b79ad77d189b21e41f328a05aaf5d122e69266e1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/core/zipball/ed838199b0bceb992a35e9b44222dcb24640fa55",
-                "reference": "ed838199b0bceb992a35e9b44222dcb24640fa55",
+                "url": "https://api.github.com/repos/hydra-foundation/core/zipball/b79ad77d189b21e41f328a05aaf5d122e69266e1",
+                "reference": "b79ad77d189b21e41f328a05aaf5d122e69266e1",
                 "shasum": ""
             },
             "require": {
@@ -512,7 +512,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -533,30 +533,30 @@
             "description": "Application object, container and service-provider contracts, and typed environment loading. Interfaces only.",
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
-                "source": "https://github.com/hydra-foundation/core/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/core/tree/v0.34.0"
             },
-            "time": "2026-12-05T21:50:56+00:00",
-            "published-time": "2026-12-08T20:25:15+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:57:22+00:00"
         },
         {
             "name": "hydrakit/csrf",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/csrf.git",
-                "reference": "fb5e9e2be76f74d507f5054779799924f07fce93"
+                "reference": "a3c27c1e575fa650b424dae8a0f7064676d3d18d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/csrf/zipball/fb5e9e2be76f74d507f5054779799924f07fce93",
-                "reference": "fb5e9e2be76f74d507f5054779799924f07fce93",
+                "url": "https://api.github.com/repos/hydra-foundation/csrf/zipball/a3c27c1e575fa650b424dae8a0f7064676d3d18d",
+                "reference": "a3c27c1e575fa650b424dae8a0f7064676d3d18d",
                 "shasum": ""
             },
             "require": {
-                "hydrakit/core": "^0.33",
-                "hydrakit/http": "^0.33",
-                "hydrakit/session": "^0.33",
-                "hydrakit/validation": "^0.33",
+                "hydrakit/core": "^0.34",
+                "hydrakit/http": "^0.34",
+                "hydrakit/session": "^0.34",
+                "hydrakit/validation": "^0.34",
                 "php": ">=8.4",
                 "psr/clock": "^1.0",
                 "psr/http-message": "^2.0",
@@ -570,7 +570,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -591,30 +591,30 @@
             "description": "Synchronizer-token CSRF protection as PSR-15 middleware.",
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
-                "source": "https://github.com/hydra-foundation/csrf/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/csrf/tree/v0.34.0"
             },
-            "time": "2026-12-05T21:50:56+00:00",
-            "published-time": "2026-12-08T20:25:15+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:57:35+00:00"
         },
         {
             "name": "hydrakit/database",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/database.git",
-                "reference": "8dc75ed9d3af9d74028c5ffe6309cc46ce6202df"
+                "reference": "1fed96ee2154698a0d418566953e1e0d223ccfa3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/database/zipball/8dc75ed9d3af9d74028c5ffe6309cc46ce6202df",
-                "reference": "8dc75ed9d3af9d74028c5ffe6309cc46ce6202df",
+                "url": "https://api.github.com/repos/hydra-foundation/database/zipball/1fed96ee2154698a0d418566953e1e0d223ccfa3",
+                "reference": "1fed96ee2154698a0d418566953e1e0d223ccfa3",
                 "shasum": ""
             },
             "require": {
                 "ext-pdo": "*",
-                "hydrakit/console": "^0.33",
-                "hydrakit/core": "^0.33",
-                "hydrakit/validation": "^0.33",
+                "hydrakit/console": "^0.34",
+                "hydrakit/core": "^0.34",
+                "hydrakit/validation": "^0.34",
                 "php": ">=8.4"
             },
             "require-dev": {
@@ -624,7 +624,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -645,27 +645,27 @@
             "description": "A thin PDO data-access seam and a raw-SQL migration runner.",
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
-                "source": "https://github.com/hydra-foundation/database/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/database/tree/v0.34.0"
             },
-            "time": "2026-12-06T18:54:11+00:00",
-            "published-time": "2026-12-08T20:25:14+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:57:24+00:00"
         },
         {
             "name": "hydrakit/event",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/event.git",
-                "reference": "a959ca19412453c4b640e99d0b02cdd08017b047"
+                "reference": "497bfaa663ab22a80c2ca83ee0fbaf816d918881"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/event/zipball/a959ca19412453c4b640e99d0b02cdd08017b047",
-                "reference": "a959ca19412453c4b640e99d0b02cdd08017b047",
+                "url": "https://api.github.com/repos/hydra-foundation/event/zipball/497bfaa663ab22a80c2ca83ee0fbaf816d918881",
+                "reference": "497bfaa663ab22a80c2ca83ee0fbaf816d918881",
                 "shasum": ""
             },
             "require": {
-                "hydrakit/core": "^0.33",
+                "hydrakit/core": "^0.34",
                 "php": ">=8.4",
                 "psr/event-dispatcher": "^1.0"
             },
@@ -675,7 +675,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -696,29 +696,29 @@
             "description": "A minimal PSR-14 event dispatcher and listener provider.",
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
-                "source": "https://github.com/hydra-foundation/event/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/event/tree/v0.34.0"
             },
-            "time": "2026-12-05T21:50:56+00:00",
-            "published-time": "2026-12-08T20:25:15+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:57:09+00:00"
         },
         {
             "name": "hydrakit/filesystem",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/filesystem.git",
-                "reference": "b505365f6bf4f02bfb5e6e855535cfbfdc918606"
+                "reference": "7c1cef99ba336720b6693393b274def07b9faba6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/filesystem/zipball/b505365f6bf4f02bfb5e6e855535cfbfdc918606",
-                "reference": "b505365f6bf4f02bfb5e6e855535cfbfdc918606",
+                "url": "https://api.github.com/repos/hydra-foundation/filesystem/zipball/7c1cef99ba336720b6693393b274def07b9faba6",
+                "reference": "7c1cef99ba336720b6693393b274def07b9faba6",
                 "shasum": ""
             },
             "require": {
                 "ext-fileinfo": "*",
-                "hydrakit/console": "^0.33",
-                "hydrakit/core": "^0.33",
+                "hydrakit/console": "^0.34",
+                "hydrakit/core": "^0.34",
                 "php": ">=8.4",
                 "psr/http-factory": "^1.0",
                 "psr/http-message": "^2.0"
@@ -730,7 +730,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -752,28 +752,28 @@
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
                 "issues": "https://github.com/hydra-foundation/filesystem/issues",
-                "source": "https://github.com/hydra-foundation/filesystem/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/filesystem/tree/v0.34.0"
             },
-            "time": "2026-12-05T21:50:56+00:00",
-            "published-time": "2026-12-08T20:25:15+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:57:30+00:00"
         },
         {
             "name": "hydrakit/http",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/http.git",
-                "reference": "c62f68a2c8d45e95f0101bde82c9fa0e63378b15"
+                "reference": "2b8efde4c5a608f7cc7bb7e0f25827778e4346d0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/http/zipball/c62f68a2c8d45e95f0101bde82c9fa0e63378b15",
-                "reference": "c62f68a2c8d45e95f0101bde82c9fa0e63378b15",
+                "url": "https://api.github.com/repos/hydra-foundation/http/zipball/2b8efde4c5a608f7cc7bb7e0f25827778e4346d0",
+                "reference": "2b8efde4c5a608f7cc7bb7e0f25827778e4346d0",
                 "shasum": ""
             },
             "require": {
-                "hydrakit/console": "^0.33",
-                "hydrakit/core": "^0.33",
+                "hydrakit/console": "^0.34",
+                "hydrakit/core": "^0.34",
                 "php": ">=8.4",
                 "psr/http-factory": "^1.0",
                 "psr/http-message": "^2.0",
@@ -782,14 +782,14 @@
                 "psr/log": "^3.0"
             },
             "require-dev": {
-                "hydrakit/log": "^0.33",
+                "hydrakit/log": "^0.34",
                 "nyholm/psr7": "^1.8",
                 "phpunit/phpunit": "^11.0"
             },
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -810,35 +810,35 @@
             "description": "PSR-7/PSR-15 HTTP layer: request lifecycle, routing, and middleware pipeline.",
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
-                "source": "https://github.com/hydra-foundation/http/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/http/tree/v0.34.0"
             },
-            "time": "2026-12-08T11:36:46+00:00",
-            "published-time": "2026-12-08T20:25:27+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:57:23+00:00"
         },
         {
             "name": "hydrakit/http-client",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/http-client.git",
-                "reference": "528046c2e06355d2a911e3f4aecbfb27c93e95e5"
+                "reference": "d0eaa601cb4643d28b116ae117bde5b25f2767a6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/http-client/zipball/528046c2e06355d2a911e3f4aecbfb27c93e95e5",
-                "reference": "528046c2e06355d2a911e3f4aecbfb27c93e95e5",
+                "url": "https://api.github.com/repos/hydra-foundation/http-client/zipball/d0eaa601cb4643d28b116ae117bde5b25f2767a6",
+                "reference": "d0eaa601cb4643d28b116ae117bde5b25f2767a6",
                 "shasum": ""
             },
             "require": {
                 "ext-curl": "*",
-                "hydrakit/core": "^0.33",
+                "hydrakit/core": "^0.34",
                 "php": ">=8.4",
                 "psr/http-client": "^1.0",
                 "psr/http-factory": "^1.0",
                 "psr/http-message": "^2.0"
             },
             "require-dev": {
-                "hydrakit/nyholm": "^0.33",
+                "hydrakit/nyholm": "^0.34",
                 "phpunit/phpunit": "^11.0"
             },
             "suggest": {
@@ -848,7 +848,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -870,32 +870,32 @@
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
                 "issues": "https://github.com/hydra-foundation/http-client/issues",
-                "source": "https://github.com/hydra-foundation/http-client/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/http-client/tree/v0.34.0"
             },
-            "time": "2026-12-05T21:50:56+00:00",
-            "published-time": "2026-12-08T20:25:25+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:57:13+00:00"
         },
         {
             "name": "hydrakit/image",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/image.git",
-                "reference": "83c64a7c2e9d9331b0ad927f973cfee6741dd972"
+                "reference": "7741251681d5649da6cb5211f325fd2dcd0c2ed0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/image/zipball/83c64a7c2e9d9331b0ad927f973cfee6741dd972",
-                "reference": "83c64a7c2e9d9331b0ad927f973cfee6741dd972",
+                "url": "https://api.github.com/repos/hydra-foundation/image/zipball/7741251681d5649da6cb5211f325fd2dcd0c2ed0",
+                "reference": "7741251681d5649da6cb5211f325fd2dcd0c2ed0",
                 "shasum": ""
             },
             "require": {
                 "ext-exif": "*",
                 "ext-gd": "*",
-                "hydrakit/console": "^0.33",
-                "hydrakit/core": "^0.33",
-                "hydrakit/filesystem": "^0.33",
-                "hydrakit/view": "^0.33",
+                "hydrakit/console": "^0.34",
+                "hydrakit/core": "^0.34",
+                "hydrakit/filesystem": "^0.34",
+                "hydrakit/view": "^0.34",
                 "php": ">=8.4",
                 "psr/log": "^3.0"
             },
@@ -905,7 +905,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -927,33 +927,33 @@
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
                 "issues": "https://github.com/hydra-foundation/image/issues",
-                "source": "https://github.com/hydra-foundation/image/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/image/tree/v0.34.0"
             },
-            "time": "2026-12-05T21:50:56+00:00",
-            "published-time": "2026-12-08T20:25:25+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:57:25+00:00"
         },
         {
             "name": "hydrakit/kernel",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/kernel.git",
-                "reference": "2931d2872deadbba5cd2587637da24276d4e0576"
+                "reference": "a6bfaf996282633f9fbe7b1a3aa0fae7a22bda5b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/kernel/zipball/2931d2872deadbba5cd2587637da24276d4e0576",
-                "reference": "2931d2872deadbba5cd2587637da24276d4e0576",
+                "url": "https://api.github.com/repos/hydra-foundation/kernel/zipball/a6bfaf996282633f9fbe7b1a3aa0fae7a22bda5b",
+                "reference": "a6bfaf996282633f9fbe7b1a3aa0fae7a22bda5b",
                 "shasum": ""
             },
             "require": {
-                "hydrakit/auth": "^0.33",
-                "hydrakit/authorization": "^0.33",
-                "hydrakit/core": "^0.33",
-                "hydrakit/event": "^0.33",
-                "hydrakit/http": "^0.33",
-                "hydrakit/session": "^0.33",
-                "hydrakit/view": "^0.33",
+                "hydrakit/auth": "^0.34",
+                "hydrakit/authorization": "^0.34",
+                "hydrakit/core": "^0.34",
+                "hydrakit/event": "^0.34",
+                "hydrakit/http": "^0.34",
+                "hydrakit/session": "^0.34",
+                "hydrakit/view": "^0.34",
                 "php": ">=8.4",
                 "psr/http-message": "^2.0",
                 "psr/http-server-handler": "^1.0",
@@ -966,7 +966,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -987,23 +987,23 @@
             "description": "Hydra's default composition root and HTTP plumbing, kept in one place instead of copied per app.",
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
-                "source": "https://github.com/hydra-foundation/kernel/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/kernel/tree/v0.34.0"
             },
-            "time": "2026-12-05T21:50:56+00:00",
-            "published-time": "2026-12-08T20:25:28+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:57:22+00:00"
         },
         {
             "name": "hydrakit/log",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/log.git",
-                "reference": "c64521fd0e0e172ff918d17db617f65665600c2c"
+                "reference": "973dfaafb5c3476f2d619faee5cd25f1545f6c19"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/log/zipball/c64521fd0e0e172ff918d17db617f65665600c2c",
-                "reference": "c64521fd0e0e172ff918d17db617f65665600c2c",
+                "url": "https://api.github.com/repos/hydra-foundation/log/zipball/973dfaafb5c3476f2d619faee5cd25f1545f6c19",
+                "reference": "973dfaafb5c3476f2d619faee5cd25f1545f6c19",
                 "shasum": ""
             },
             "require": {
@@ -1012,13 +1012,13 @@
                 "psr/log": "^3.0"
             },
             "require-dev": {
-                "hydrakit/core": "^0.33",
+                "hydrakit/core": "^0.34",
                 "phpunit/phpunit": "^11.0"
             },
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -1039,41 +1039,41 @@
             "description": "A minimal PSR-3 logger that writes one plain-text line per record to a stream.",
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
-                "source": "https://github.com/hydra-foundation/log/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/log/tree/v0.34.0"
             },
-            "time": "2026-12-05T21:50:56+00:00",
-            "published-time": "2026-12-08T20:25:15+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:56:27+00:00"
         },
         {
             "name": "hydrakit/mail",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/mail.git",
-                "reference": "7ef451956c639d5e51ab655d9b2bbaa925c53800"
+                "reference": "4f5a2533667606215db13fb6bac38f8cb6851402"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/mail/zipball/7ef451956c639d5e51ab655d9b2bbaa925c53800",
-                "reference": "7ef451956c639d5e51ab655d9b2bbaa925c53800",
+                "url": "https://api.github.com/repos/hydra-foundation/mail/zipball/4f5a2533667606215db13fb6bac38f8cb6851402",
+                "reference": "4f5a2533667606215db13fb6bac38f8cb6851402",
                 "shasum": ""
             },
             "require": {
-                "hydrakit/core": "^0.33",
+                "hydrakit/core": "^0.34",
                 "php": ">=8.4",
                 "psr/clock": "^1.0",
                 "psr/event-dispatcher": "^1.0",
                 "psr/log": "^3.0"
             },
             "require-dev": {
-                "hydrakit/event": "^0.33",
-                "hydrakit/log": "^0.33",
+                "hydrakit/event": "^0.34",
+                "hydrakit/log": "^0.34",
                 "phpunit/phpunit": "^11.0"
             },
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -1095,28 +1095,28 @@
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
                 "issues": "https://github.com/hydra-foundation/mail/issues",
-                "source": "https://github.com/hydra-foundation/mail/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/mail/tree/v0.34.0"
             },
-            "time": "2026-12-05T21:50:56+00:00",
-            "published-time": "2026-12-08T20:25:16+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:56:30+00:00"
         },
         {
             "name": "hydrakit/nyholm",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/nyholm.git",
-                "reference": "4ab4fbd4a86cc559dd20be635da9ada0206e683b"
+                "reference": "d1437b5efdf2437dccf1ae26bbad8d581aca819f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/nyholm/zipball/4ab4fbd4a86cc559dd20be635da9ada0206e683b",
-                "reference": "4ab4fbd4a86cc559dd20be635da9ada0206e683b",
+                "url": "https://api.github.com/repos/hydra-foundation/nyholm/zipball/d1437b5efdf2437dccf1ae26bbad8d581aca819f",
+                "reference": "d1437b5efdf2437dccf1ae26bbad8d581aca819f",
                 "shasum": ""
             },
             "require": {
-                "hydrakit/core": "^0.33",
-                "hydrakit/http": "^0.33",
+                "hydrakit/core": "^0.34",
+                "hydrakit/http": "^0.34",
                 "nyholm/psr7": "^1.8",
                 "nyholm/psr7-server": "^1.0",
                 "php": ">=8.4",
@@ -1128,7 +1128,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -1149,27 +1149,27 @@
             "description": "Nyholm PSR-7/PSR-17 adapter: the default message and factory implementation for Hydra.",
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
-                "source": "https://github.com/hydra-foundation/nyholm/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/nyholm/tree/v0.34.0"
             },
-            "time": "2026-12-05T21:50:56+00:00",
-            "published-time": "2026-12-08T20:25:27+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:57:10+00:00"
         },
         {
             "name": "hydrakit/php-di",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/php-di.git",
-                "reference": "e9d9759b81e789484bf98efe429147485b07c654"
+                "reference": "5ea29bf3043ced27785f98b4cb903ae7ef65c1cd"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/php-di/zipball/e9d9759b81e789484bf98efe429147485b07c654",
-                "reference": "e9d9759b81e789484bf98efe429147485b07c654",
+                "url": "https://api.github.com/repos/hydra-foundation/php-di/zipball/5ea29bf3043ced27785f98b4cb903ae7ef65c1cd",
+                "reference": "5ea29bf3043ced27785f98b4cb903ae7ef65c1cd",
                 "shasum": ""
             },
             "require": {
-                "hydrakit/core": "^0.33",
+                "hydrakit/core": "^0.34",
                 "php": ">=8.4",
                 "php-di/php-di": "^7.0"
             },
@@ -1179,7 +1179,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -1200,30 +1200,30 @@
             "description": "PHP-DI PSR-11 adapter: the default container for Hydra.",
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
-                "source": "https://github.com/hydra-foundation/php-di/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/php-di/tree/v0.34.0"
             },
-            "time": "2026-12-05T21:50:56+00:00",
-            "published-time": "2026-12-08T20:25:27+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:57:12+00:00"
         },
         {
             "name": "hydrakit/queue",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/queue.git",
-                "reference": "d3324b50b533065ccaa434c09b9fb6a3c667343a"
+                "reference": "a226d3f492e39d844bb22ed319752afa16dcb831"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/queue/zipball/d3324b50b533065ccaa434c09b9fb6a3c667343a",
-                "reference": "d3324b50b533065ccaa434c09b9fb6a3c667343a",
+                "url": "https://api.github.com/repos/hydra-foundation/queue/zipball/a226d3f492e39d844bb22ed319752afa16dcb831",
+                "reference": "a226d3f492e39d844bb22ed319752afa16dcb831",
                 "shasum": ""
             },
             "require": {
-                "hydrakit/console": "^0.33",
-                "hydrakit/core": "^0.33",
-                "hydrakit/database": "^0.33",
-                "hydrakit/scheduler": "^0.33",
+                "hydrakit/console": "^0.34",
+                "hydrakit/core": "^0.34",
+                "hydrakit/database": "^0.34",
+                "hydrakit/scheduler": "^0.34",
                 "php": ">=8.4",
                 "psr/clock": "^1.0",
                 "psr/container": "^2.0",
@@ -1232,14 +1232,14 @@
             },
             "require-dev": {
                 "ext-pdo_sqlite": "*",
-                "hydrakit/event": "^0.33",
-                "hydrakit/log": "^0.33",
+                "hydrakit/event": "^0.34",
+                "hydrakit/log": "^0.34",
                 "phpunit/phpunit": "^11.0"
             },
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -1261,29 +1261,29 @@
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
                 "issues": "https://github.com/hydra-foundation/queue/issues",
-                "source": "https://github.com/hydra-foundation/queue/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/queue/tree/v0.34.0"
             },
-            "time": "2026-12-05T21:50:56+00:00",
-            "published-time": "2026-12-08T20:25:15+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:57:35+00:00"
         },
         {
             "name": "hydrakit/scheduler",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/scheduler.git",
-                "reference": "69685e047f5942da935cb1cfaee834f1409b5f93"
+                "reference": "4a0659f7bda7a15b005fd454043dd807267d0e3b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/scheduler/zipball/69685e047f5942da935cb1cfaee834f1409b5f93",
-                "reference": "69685e047f5942da935cb1cfaee834f1409b5f93",
+                "url": "https://api.github.com/repos/hydra-foundation/scheduler/zipball/4a0659f7bda7a15b005fd454043dd807267d0e3b",
+                "reference": "4a0659f7bda7a15b005fd454043dd807267d0e3b",
                 "shasum": ""
             },
             "require": {
-                "hydrakit/console": "^0.33",
-                "hydrakit/core": "^0.33",
-                "hydrakit/database": "^0.33",
+                "hydrakit/console": "^0.34",
+                "hydrakit/core": "^0.34",
+                "hydrakit/database": "^0.34",
                 "php": ">=8.4",
                 "psr/clock": "^1.0",
                 "psr/container": "^2.0",
@@ -1291,13 +1291,13 @@
             },
             "require-dev": {
                 "ext-pdo_sqlite": "*",
-                "hydrakit/log": "^0.33",
+                "hydrakit/log": "^0.34",
                 "phpunit/phpunit": "^11.0"
             },
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -1319,27 +1319,27 @@
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
                 "issues": "https://github.com/hydra-foundation/scheduler/issues",
-                "source": "https://github.com/hydra-foundation/scheduler/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/scheduler/tree/v0.34.0"
             },
-            "time": "2026-12-05T21:50:56+00:00",
-            "published-time": "2026-12-08T20:25:22+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:57:12+00:00"
         },
         {
             "name": "hydrakit/seo",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/seo.git",
-                "reference": "34328f9947c32d00f11f6b72cf67cc9b8c567a00"
+                "reference": "27c9a8dcd9d3a3ef0b4964d938ae4ed6c5798f5b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/seo/zipball/34328f9947c32d00f11f6b72cf67cc9b8c567a00",
-                "reference": "34328f9947c32d00f11f6b72cf67cc9b8c567a00",
+                "url": "https://api.github.com/repos/hydra-foundation/seo/zipball/27c9a8dcd9d3a3ef0b4964d938ae4ed6c5798f5b",
+                "reference": "27c9a8dcd9d3a3ef0b4964d938ae4ed6c5798f5b",
                 "shasum": ""
             },
             "require": {
-                "hydrakit/view": "^0.33",
+                "hydrakit/view": "^0.34",
                 "php": ">=8.4",
                 "psr/clock": "^1.0"
             },
@@ -1349,7 +1349,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -1371,27 +1371,27 @@
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
                 "issues": "https://github.com/hydra-foundation/seo/issues",
-                "source": "https://github.com/hydra-foundation/seo/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/seo/tree/v0.34.0"
             },
-            "time": "2026-12-05T21:50:56+00:00",
-            "published-time": "2026-12-08T20:25:25+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:56:40+00:00"
         },
         {
             "name": "hydrakit/session",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/session.git",
-                "reference": "f968e83d7c0e29a84b5338b4140daeb848a84b41"
+                "reference": "5b490a4c0ab8ec25de21111f29c432b9408f9c4a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/session/zipball/f968e83d7c0e29a84b5338b4140daeb848a84b41",
-                "reference": "f968e83d7c0e29a84b5338b4140daeb848a84b41",
+                "url": "https://api.github.com/repos/hydra-foundation/session/zipball/5b490a4c0ab8ec25de21111f29c432b9408f9c4a",
+                "reference": "5b490a4c0ab8ec25de21111f29c432b9408f9c4a",
                 "shasum": ""
             },
             "require": {
-                "hydrakit/core": "^0.33",
+                "hydrakit/core": "^0.34",
                 "php": ">=8.4",
                 "psr/http-message": "^2.0",
                 "psr/http-server-handler": "^1.0",
@@ -1403,7 +1403,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -1424,27 +1424,27 @@
             "description": "Session handling as PSR-15 middleware, behind split data and lifecycle interfaces.",
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
-                "source": "https://github.com/hydra-foundation/session/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/session/tree/v0.34.0"
             },
-            "time": "2026-12-05T21:50:56+00:00",
-            "published-time": "2026-12-08T20:25:15+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:57:07+00:00"
         },
         {
             "name": "hydrakit/symfony-console",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/symfony-console.git",
-                "reference": "2b2039b0e56b21bca60fc882070be6c9dde5620a"
+                "reference": "6977902bdc32e1e687b2eda5b553dc09c8dbdeff"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/symfony-console/zipball/2b2039b0e56b21bca60fc882070be6c9dde5620a",
-                "reference": "2b2039b0e56b21bca60fc882070be6c9dde5620a",
+                "url": "https://api.github.com/repos/hydra-foundation/symfony-console/zipball/6977902bdc32e1e687b2eda5b553dc09c8dbdeff",
+                "reference": "6977902bdc32e1e687b2eda5b553dc09c8dbdeff",
                 "shasum": ""
             },
             "require": {
-                "hydrakit/console": "^0.33",
+                "hydrakit/console": "^0.34",
                 "php": ">=8.4",
                 "symfony/console": "^7.0"
             },
@@ -1454,7 +1454,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -1476,29 +1476,29 @@
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
                 "issues": "https://github.com/hydra-foundation/symfony-console/issues",
-                "source": "https://github.com/hydra-foundation/symfony-console/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/symfony-console/tree/v0.34.0"
             },
-            "time": "2026-12-05T21:50:56+00:00",
-            "published-time": "2026-12-08T20:25:14+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:56:31+00:00"
         },
         {
             "name": "hydrakit/throttle",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/throttle.git",
-                "reference": "acaa873a59695bfd178529e3efae520d6faf3b15"
+                "reference": "35ceebeca35dc0b5fc6dd633027e32a5854db05b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/throttle/zipball/acaa873a59695bfd178529e3efae520d6faf3b15",
-                "reference": "acaa873a59695bfd178529e3efae520d6faf3b15",
+                "url": "https://api.github.com/repos/hydra-foundation/throttle/zipball/35ceebeca35dc0b5fc6dd633027e32a5854db05b",
+                "reference": "35ceebeca35dc0b5fc6dd633027e32a5854db05b",
                 "shasum": ""
             },
             "require": {
-                "hydrakit/cache": "^0.33",
-                "hydrakit/core": "^0.33",
-                "hydrakit/http": "^0.33",
+                "hydrakit/cache": "^0.34",
+                "hydrakit/core": "^0.34",
+                "hydrakit/http": "^0.34",
                 "php": ">=8.4",
                 "psr/clock": "^1.0",
                 "psr/http-message": "^2.0",
@@ -1513,7 +1513,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -1535,23 +1535,23 @@
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
                 "issues": "https://github.com/hydra-foundation/throttle/issues",
-                "source": "https://github.com/hydra-foundation/throttle/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/throttle/tree/v0.34.0"
             },
-            "time": "2026-12-05T21:50:56+00:00",
-            "published-time": "2026-12-08T20:25:17+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:57:11+00:00"
         },
         {
             "name": "hydrakit/validation",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/validation.git",
-                "reference": "884cb19b445eda97313ec1d95b352b3168a1a4fe"
+                "reference": "8e9688d3fdefbe912122d8ec50e2a2957b44ed02"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/validation/zipball/884cb19b445eda97313ec1d95b352b3168a1a4fe",
-                "reference": "884cb19b445eda97313ec1d95b352b3168a1a4fe",
+                "url": "https://api.github.com/repos/hydra-foundation/validation/zipball/8e9688d3fdefbe912122d8ec50e2a2957b44ed02",
+                "reference": "8e9688d3fdefbe912122d8ec50e2a2957b44ed02",
                 "shasum": ""
             },
             "require": {
@@ -1566,7 +1566,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -1587,38 +1587,38 @@
             "description": "Zero-dependency input validation: per-field rules, stateless, shareable.",
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
-                "source": "https://github.com/hydra-foundation/validation/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/validation/tree/v0.34.0"
             },
-            "time": "2026-12-05T21:50:56+00:00",
-            "published-time": "2026-12-08T20:25:27+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:57:12+00:00"
         },
         {
             "name": "hydrakit/view",
-            "version": "v0.33.3",
+            "version": "v0.34.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hydra-foundation/view.git",
-                "reference": "aa039863042dec015d2bda34baf7bc9c22d4d943"
+                "reference": "deefeae31b302b933fa1a9e5eebf2051eaf8fec0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hydra-foundation/view/zipball/aa039863042dec015d2bda34baf7bc9c22d4d943",
-                "reference": "aa039863042dec015d2bda34baf7bc9c22d4d943",
+                "url": "https://api.github.com/repos/hydra-foundation/view/zipball/deefeae31b302b933fa1a9e5eebf2051eaf8fec0",
+                "reference": "deefeae31b302b933fa1a9e5eebf2051eaf8fec0",
                 "shasum": ""
             },
             "require": {
-                "hydrakit/csrf": "^0.33",
-                "hydrakit/http": "^0.33",
+                "hydrakit/csrf": "^0.34",
+                "hydrakit/http": "^0.34",
                 "php": ">=8.4"
             },
             "require-dev": {
-                "hydrakit/session": "^0.33",
+                "hydrakit/session": "^0.34",
                 "phpunit/phpunit": "^11.0"
             },
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.33.x-dev"
+                    "dev-main": "0.34.x-dev"
                 }
             },
             "autoload": {
@@ -1639,10 +1639,10 @@
             "description": "Native PHP templating with template inheritance and escape-by-convention safety. No compile step.",
             "homepage": "https://hydra.williamhleucka.com",
             "support": {
-                "source": "https://github.com/hydra-foundation/view/tree/v0.33.3"
+                "source": "https://github.com/hydra-foundation/view/tree/v0.34.0"
             },
-            "time": "2026-12-05T21:50:56+00:00",
-            "published-time": "2026-12-08T20:25:26+00:00"
+            "time": "2026-12-09T16:55:37+00:00",
+            "published-time": "2026-12-09T16:57:26+00:00"
         },
         {
             "name": "james-heinrich/getid3",
