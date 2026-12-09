@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
-use Hydra\Database\Placeholders;
 use App\Entities\Activity;
 use Hydra\Database\Contracts\ConnectionInterface;
+use Hydra\Database\Placeholders;
 
 /**
  * The write side of the activity log. Values are clipped to the column widths

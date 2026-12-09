@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Controllers\Api;
 
 use App\Health\SchedulerHealthCheck;
+use Hydra\Auth\AuthenticateMiddleware;
 use Hydra\Broadcast\Hub\HubHealthCheck;
 use Hydra\Cache\CacheHealthCheck;
 use Hydra\Cache\Contracts\StoreInterface;
 use Hydra\Core\Contracts\HealthCheckInterface;
 use Hydra\Database\Contracts\ConnectionInterface;
 use Hydra\Database\DatabaseHealthCheck;
-use Hydra\Auth\AuthenticateMiddleware;
 use Hydra\Http\Attributes\Route;
 use Hydra\Http\Attributes\RouteGroup;
 use Hydra\Http\Responder;

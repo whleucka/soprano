@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Mixes;
 
-use Hydra\Database\Placeholders;
 use Hydra\Cache\Contracts\StoreInterface;
 use Hydra\Database\Contracts\ConnectionInterface;
+use Hydra\Database\Placeholders;
 
 /**
  * Mood and activity stations built from audio features (track_features,

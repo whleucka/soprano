@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
-use Hydra\Database\Placeholders;
 use App\Entities\Playlist;
 use Hydra\Database\Contracts\ConnectionInterface;
+use Hydra\Database\Placeholders;
 
 /**
  * Playlists, their tracks and their members.

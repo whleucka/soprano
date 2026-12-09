@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration;
 
-use App\Player\ClientLog;
 use App\Controllers\PlayerController;
+use App\Player\ClientLog;
 use App\Repositories\PodcastProgressRepository;
 use App\Tests\Support\TestApp;
 use PHPUnit\Framework\Attributes\CoversClass;

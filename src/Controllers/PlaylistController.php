@@ -6,9 +6,9 @@ namespace App\Controllers;
 
 use App\Auth\CurrentUser;
 use App\Auth\Intended;
-use App\Config\AppConfig;
 use App\Authorization\EditPlaylistTracks;
 use App\Authorization\ManagePlaylist;
+use App\Config\AppConfig;
 use App\Entities\Playlist;
 use App\Library\Identity;
 use App\Mixes\RandomPlaylist;
@@ -482,6 +482,5 @@ final class PlaylistController extends Controller
     {
         return Identity::isHash($hash) ? $this->tracks->findByHash($hash)?->id : null;
     }
-
 
 }

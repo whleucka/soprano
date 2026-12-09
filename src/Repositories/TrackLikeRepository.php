@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
-use Hydra\Database\Placeholders;
 use Hydra\Database\Contracts\ConnectionInterface;
+use Hydra\Database\Placeholders;
 
 /**
  * The track_likes table: a listener's hearts. An album or an artist is not

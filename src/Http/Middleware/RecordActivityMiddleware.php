@@ -7,6 +7,10 @@ namespace App\Http\Middleware;
 use App\Entities\Activity;
 use App\Entities\User;
 use App\Repositories\ActivityRepository;
+
+use function fnmatch;
+use function hrtime;
+
 use Hydra\Auth\ApiTokens;
 use Hydra\Auth\Contracts\GuardInterface;
 use Hydra\Http\ClientIpResolver;
@@ -16,11 +20,9 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+
 use Psr\Log\LoggerInterface;
 use Throwable;
-
-use function fnmatch;
-use function hrtime;
 
 /**
  * Writes one row per request: who, what, from where, how it ended and how long

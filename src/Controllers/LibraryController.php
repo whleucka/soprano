@@ -126,7 +126,6 @@ final class LibraryController extends Controller
         return $this->answerLike($request, $liked, "/track/{$track->hash}");
     }
 
-
     private function albumOrFail(string $hash): Album
     {
         $album = Identity::isHash($hash) ? $this->albums->findByHash($hash) : null;

@@ -25,7 +25,6 @@ use Hydra\Broadcast\Testing\FakeHubStatus;
 use Hydra\Cache\ArrayStore;
 use Hydra\Cache\Testing\ArrayCacheServiceProvider;
 use Hydra\CommonMark\CommonMarkServiceProvider;
-use Hydra\Image\ImageServiceProvider;
 use Hydra\Core\Application;
 use Hydra\Core\Clock\ClockServiceProvider;
 use Hydra\Core\Contracts\ContainerInterface;
@@ -39,6 +38,7 @@ use Hydra\Filesystem\FilesystemServiceProvider;
 use Hydra\Http\Maintenance;
 use Hydra\Http\Testing\Client;
 use Hydra\Http\Testing\TestResponse;
+use Hydra\Image\ImageServiceProvider;
 use Hydra\Kernel\HttpServiceProvider;
 use Hydra\Log\Testing\CapturingLogger;
 use Hydra\Mail\MailServiceProvider;
@@ -48,13 +48,13 @@ use Hydra\Nyholm\NyholmServiceProvider;
 use Hydra\PhpDi\Container;
 use Hydra\Queue\Worker;
 use Hydra\Scheduler\SchedulerServiceProvider;
+use Hydra\Seo\SiteMeta;
 use Hydra\Session\Contracts\SessionInterface;
 use Hydra\Session\Testing\ArraySessionServiceProvider;
 use Hydra\Throttle\ThrottleServiceProvider;
 use PDO;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
-use Hydra\Seo\SiteMeta;
 
 /**
  * The application as {@see \App\Bootstrap} composes it, booted for a flow test.

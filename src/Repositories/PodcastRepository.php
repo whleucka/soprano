@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
-use Hydra\Database\Placeholders;
 use Hydra\Database\Contracts\ConnectionInterface;
+use Hydra\Database\Placeholders;
 
 /**
  * Liked podcasts. A show lives at ListenNotes; liking it keeps a snapshot

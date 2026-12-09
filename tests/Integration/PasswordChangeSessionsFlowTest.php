@@ -11,10 +11,10 @@ use Hydra\Auth\Contracts\ApiTokenStoreInterface;
 use Hydra\Auth\Contracts\HasherInterface;
 use Hydra\Auth\Contracts\SignInStoreInterface;
 use Hydra\Auth\Contracts\UserProviderInterface;
-use RuntimeException;
 use Hydra\Http\Testing\Client;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 /**
  * A password change ends every session the account had, except the one that

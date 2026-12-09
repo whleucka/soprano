@@ -6,9 +6,9 @@ namespace App\Repositories;
 
 use App\Entities\Role;
 use App\Entities\User;
+use Hydra\Admin\Live\ModuleChanges;
 use Hydra\Auth\Contracts\EmailUserProviderInterface;
 use Hydra\Auth\Contracts\UserProviderInterface;
-use Hydra\Admin\Live\ModuleChanges;
 use Hydra\Database\Contracts\ConnectionInterface;
 
 /**

@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Auth\CurrentUser;
-use App\Library\Identity;
 use App\Entities\Track;
+use App\Library\Identity;
 use App\Player\Playback;
 use App\Player\Stream;
 use App\Repositories\TrackRepository;
 use Hydra\Auth\AuthenticateMiddleware;
 use Hydra\Http\Attributes\Route;
-use Hydra\Http\Query;
 use Hydra\Http\Attributes\RouteGroup;
 use Hydra\Http\Exceptions\NotFoundException;
+use Hydra\Http\Query;
 use Hydra\Http\Responder;
 use Hydra\View\Contracts\ViewInterface;
 use Psr\Http\Message\ResponseInterface as Response;

@@ -8,8 +8,8 @@ use App\Jobs\AnalyzeTrack;
 use App\Jobs\EncodeTrack;
 use App\Jobs\FindArtistImage;
 use App\Jobs\LookUpLyrics;
-use App\Library\TracksAdded;
 use App\Library\Essentia;
+use App\Library\TracksAdded;
 use App\Repositories\ArtistRepository;
 use Hydra\Queue\Contracts\QueueInterface;
 

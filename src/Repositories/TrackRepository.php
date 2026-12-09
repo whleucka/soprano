@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
-use Hydra\Database\Placeholders;
-use App\Library\SearchText;
 use App\Entities\Track;
+use App\Library\SearchText;
 use Hydra\Database\Contracts\ConnectionInterface;
+use Hydra\Database\Placeholders;
 
 /**
  * The application's side of the tracks table.

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit;
 
+use App\Console\Commands\MakeAbilityCommand;
+use App\Console\Commands\MakeControllerCommand;
 use App\Tests\Support\CommandRun;
 use App\Tests\Support\Console;
 use Hydra\Console\ExitCode;
-use App\Console\Commands\MakeAbilityCommand;
-use App\Console\Commands\MakeControllerCommand;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 

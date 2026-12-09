@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Auth\CurrentUser;
+use App\Entities\Track;
 use App\Library\Identity;
 use App\Player\ClientLog;
-use App\Player\Outgoing;
 use App\Player\Listings;
+use App\Player\Outgoing;
 use App\Player\Player;
 use App\Podcasts\Podcasts;
 use App\Podcasts\Unavailable;
@@ -21,10 +22,10 @@ use App\Repositories\TrackRepository;
 use App\View\Media;
 use Hydra\Auth\AuthenticateMiddleware;
 use Hydra\Http\Attributes\Route;
-use Hydra\Http\ParsedBody;
 use Hydra\Http\Attributes\RouteGroup;
 use Hydra\Http\Exceptions\NotFoundException;
 use Hydra\Http\Exceptions\ServiceUnavailableException;
+use Hydra\Http\ParsedBody;
 use Hydra\Http\Responder;
 use Hydra\View\Contracts\ViewInterface;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -238,9 +239,10 @@ final class PlayerController extends Controller
     #[Route('/queue/add', methods: ['POST'])]
     public function add(Request $request): Response
     {
-        $track = $this->trackOrFail(ParsedBody::fromRequest($request)->string('track'));
+        $input = ParsedBody::fromRequest($request);
+        $track = $this->trackOrFail($input->string('track'));
 
-        return $this->respond->json($this->player->add($this->currentUser->id(), (int) $track->id, ParsedBody::fromRequest($request)->bool('next', false)));
+        return $this->respond->json($this->player->add($this->currentUser->id(), (int) $track->id, $input->bool('next', false)));
     }
 
     /** Everything but the track playing goes. */
@@ -340,7 +342,7 @@ final class PlayerController extends Controller
         return $this->respond->noContent();
     }
 
-    private function trackOrFail(string $hash): \App\Entities\Track
+    private function trackOrFail(string $hash): Track
     {
         $track = Identity::isHash($hash) ? $this->tracks->findByHash($hash) : null;
 

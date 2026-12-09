@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Admin\Modules;
 
 use App\Authorization\AccessAdmin;
-use Hydra\Admin\Widgets\Readable;
 use Hydra\Admin\Contracts\ModuleInterface;
 use Hydra\Admin\Definition;
 use Hydra\Admin\Field;
@@ -15,6 +14,7 @@ use Hydra\Admin\Screens\ActionScreen;
 use Hydra\Admin\Screens\DeleteScreen;
 use Hydra\Admin\Screens\ShowScreen;
 use Hydra\Admin\Surface;
+use Hydra\Admin\Widgets\Readable;
 use Hydra\View\HtmlView;
 
 /**

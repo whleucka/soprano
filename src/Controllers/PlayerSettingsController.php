@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Auth\CurrentUser;
 use App\Admin\Presenters\PlayerSettingsPresenter;
+use App\Auth\CurrentUser;
 use App\Player\PlayerSession;
 use App\Player\PlayerSettings;
 use Hydra\Admin\Chrome;

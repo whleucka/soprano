@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit;
 
+use App\Console\Commands\MakeUserCommand;
+use App\Repositories\UserRepository;
 use App\Tests\Support\CommandRun;
 use App\Tests\Support\Console;
-use Hydra\Console\ExitCode;
-use App\Console\Commands\MakeUserCommand;
-use Hydra\Database\PdoConnection;
-use App\Repositories\UserRepository;
+use App\Tests\Support\TestSchema;
 use Hydra\Auth\AuthConfig;
 use Hydra\Auth\NativeHasher;
+use Hydra\Console\ExitCode;
+use Hydra\Database\PdoConnection;
 use PDO;
-use App\Tests\Support\TestSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Admin\Sources;
 
+use DateTimeImmutable;
 use Hydra\Admin\Contracts\DescribesColumnsInterface;
 use Hydra\Admin\Contracts\RowSourceInterface;
 use Hydra\Admin\Contracts\SourceInterface;
@@ -16,7 +17,6 @@ use Hydra\Scheduler\Schedule;
 use Hydra\Scheduler\ScheduledTask;
 use Hydra\Scheduler\SchedulerConfig;
 use Hydra\Scheduler\TaskRun;
-use DateTimeImmutable;
 use Psr\Clock\ClockInterface;
 
 /**

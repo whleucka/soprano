@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Admin\Presenters;
 
 use App\View\TimezoneResolver;
-use DateTimeZone;
 use App\View\Timezones;
+use DateTimeZone;
 use Hydra\Admin\Contracts\PresenterInterface;
 use Psr\Clock\ClockInterface;
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Mixes;
 
-use Hydra\Database\Placeholders;
 use Hydra\Database\Contracts\ConnectionInterface;
+use Hydra\Database\Placeholders;
 
 /**
  * Artist radio: from one artist, a queue that starts with their tracks and

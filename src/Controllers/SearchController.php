@@ -9,9 +9,9 @@ use App\Repositories\SearchRepository;
 use App\Repositories\TrackRepository;
 use Hydra\Auth\AuthenticateMiddleware;
 use Hydra\Http\Attributes\Route;
-use Hydra\Http\Query;
 use Hydra\Http\Attributes\RouteGroup;
 use Hydra\Http\Exceptions\NotFoundException;
+use Hydra\Http\Query;
 use Hydra\Http\Responder;
 use Hydra\View\Contracts\ViewInterface;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -109,6 +109,5 @@ final class SearchController extends Controller
             'capped' => count($ids) >= self::BROWSE,
         ]);
     }
-
 
 }

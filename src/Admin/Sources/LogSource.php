@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Admin\Sources;
 
-use DateTimeImmutable;
 use App\Config\LogConfig;
-use Hydra\Admin\Widgets\Readable;
+use DateTimeImmutable;
 use Hydra\Admin\Contracts\DescribesColumnsInterface;
 use Hydra\Admin\Contracts\RowSourceInterface;
 use Hydra\Admin\Contracts\SourceInterface;
 use Hydra\Admin\Criteria;
 use Hydra\Admin\Page;
 use Hydra\Admin\SourceDescription;
+use Hydra\Admin\Widgets\Readable;
 use Hydra\Log\LogReader;
 use Hydra\Log\LogRecord;
 

@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit;
 
-use App\Tests\Support\CommandRun;
-use App\Tests\Support\Console;
-use Hydra\Console\ExitCode;
 use App\Console\Commands\MakeAdminCommand;
 use App\Console\Commands\MakeEntityCommand;
 use App\Console\Commands\MakeModuleCommand;
 use App\Console\Commands\MakeRepositoryCommand;
 use App\Console\Commands\MakeSourceCommand;
 use App\Console\Commands\MakeSourceTestCommand;
+use App\Tests\Support\CommandRun;
+use App\Tests\Support\Console;
+use Hydra\Console\ExitCode;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 

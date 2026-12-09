@@ -18,9 +18,9 @@ use Hydra\Mail\Exceptions\TransportException;
 use Hydra\Mail\Mailer;
 use Hydra\Mail\Message;
 use Hydra\Mail\Transports\ArrayTransport;
-use Psr\EventDispatcher\EventDispatcherInterface;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
+use Psr\EventDispatcher\EventDispatcherInterface;
 
 /**
  * What went out, what it said, and whether the transport works: the answer to

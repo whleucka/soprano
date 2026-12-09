@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit;
 
-use App\Tests\Support\Console;
-use Hydra\Console\Command;
-use Hydra\Console\ExitCode;
 use App\Console\Commands\MakeEntityCommand;
 use App\Console\Commands\MakeFromTableCommand;
 use App\Console\Commands\MakeListenerCommand;
@@ -16,6 +13,9 @@ use App\Console\Commands\MakeSourceCommand;
 use App\Console\Commands\MakeSourceTestCommand;
 use App\Console\Support\Column;
 use App\Console\Support\TableColumns;
+use App\Tests\Support\Console;
+use Hydra\Console\Command;
+use Hydra\Console\ExitCode;
 use Hydra\Database\PdoConnection;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
