@@ -8,8 +8,8 @@ use App\Repositories\PreferenceRepository;
 use Hydra\Session\Contracts\SessionInterface;
 
 /**
- * Where a browser's queue is kept between requests: the session, as Echo
- * kept it. A first queue takes the listener's saved shuffle and repeat
+ * Where a browser's queue is kept between requests: the session. A first
+ * queue takes the listener's saved shuffle and repeat
  * defaults (the `default_shuffle` and `default_repeat` preferences).
  *
  * It also remembers the last "now playing" answer, and which play the last
@@ -39,8 +39,7 @@ final class PlayerSession
     }
 
     /**
-     * New defaults reach the queue this browser is playing too, as Echo's
-     * did: a listener who turns shuffle on expects it on now. Shuffle is
+     * New defaults reach the queue this browser is playing too: a listener who turns shuffle on expects it on now. Shuffle is
      * only redealt when it changes, so saving the form keeps the order.
      */
     public function applyDefaults(bool $shuffle, string $repeat): void

@@ -79,7 +79,7 @@ final class TrackTranscodeRepository
      * Tracks whose encode is missing or stale: never looked at, a source
      * changed since, or (for those that are encoded) a gain that differs from
      * the one baked in, typically Essentia's loudness arriving after the
-     * encode. Echo needed a separate nightly "regain" job for that case.
+     * encode.
      *
      * @return list<int>
      */

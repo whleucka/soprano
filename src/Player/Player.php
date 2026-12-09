@@ -122,11 +122,10 @@ final class Player
      * next or prev. $auto is a natural end of track: the repeat mode decides,
      * and the end of a play is counted once however often it is reported.
      * A player that slept through the answer, or a crossfade that recovered
-     * late, asks again; Echo moved the queue twice and skipped a track. Here
-     * the retry, naming the same outgoing play, gets the answer the first
-     * one got. Echo told retries apart with an eight-second window on the
-     * track's hash, which a short track on repeat-one could fall foul of; a
-     * play id is never reused.
+     * late, asks again; the retry, naming the same outgoing play, gets the
+     * answer the first one got instead of moving the queue twice. A play id
+     * is never reused, so a short track on repeat-one is not taken for a
+     * retry.
      *
      * @return State
      */
@@ -168,7 +167,7 @@ final class Player
 
     /**
      * A radio station or a podcast episode: one stream from another site,
-     * with nothing before or after it. As in Echo, the queue is let go, so
+     * with nothing before or after it. The queue is let go, so
      * next and previous have nothing to move to; the play that was going
      * is counted as left.
      *
@@ -230,8 +229,8 @@ final class Player
 
     /**
      * Starts the queue's current track. A track whose file has gone since it
-     * was queued plays nothing, and is logged: in Echo the same case stopped
-     * playback without a word.
+     * was queued plays nothing, and is logged, so the silence has a reason
+     * on record.
      *
      * @return State
      */

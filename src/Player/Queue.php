@@ -9,11 +9,8 @@ use Random\Randomizer;
 /**
  * One browser's play queue: track ids, the position, the shuffle walk and the
  * repeat mode. Immutable: every change returns a new queue, which
- * PlayerSession keeps in the session.
- *
- * Ported from Echo's PlaylistService with its rules intact. Echo kept whole
- * track rows in the session; this keeps ids, and the player looks up what to
- * show.
+ * PlayerSession keeps in the session. It keeps ids, and the player looks up
+ * what to show.
  *
  * With shuffle on, $order is a walk over every position, dealt with the
  * current track first. next/prev follow it, so prev is real history and

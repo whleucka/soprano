@@ -193,8 +193,8 @@ final class TrackRepository
     }
 
     /**
-     * An album's tracks in playing order. Echo ordered by track number
-     * alone, which interleaved the discs of a double album.
+     * An album's tracks in playing order: disc, then number, so the discs of
+     * a double album do not interleave.
      *
      * @return list<int>
      */
@@ -211,8 +211,7 @@ final class TrackRepository
 
     /**
      * Everything by an artist, as performer or album artist: album by album,
-     * oldest first, each in playing order. Echo ordered the albums by hash,
-     * which is to say at random.
+     * oldest first, each in playing order.
      *
      * @return list<int>
      */
@@ -314,9 +313,9 @@ final class TrackRepository
     }
 
     /**
-     * The tracks an artist performs, the set their heart likes. Echo's heart
-     * took the same set: an album they are only the album artist of, such as
-     * a compilation they curated, is not theirs to like wholesale.
+     * The tracks an artist performs, the set their heart likes. An album they
+     * are only the album artist of, such as a compilation they curated, is not
+     * theirs to like wholesale.
      *
      * @return list<int>
      */

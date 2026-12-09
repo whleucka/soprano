@@ -71,7 +71,7 @@ final class SearchRepository
 
     /**
      * Tracks whose title matches, or whose artist or album does: searching a
-     * band's name finds their songs, as in Echo. A title match ranks first.
+     * band's name finds their songs. A title match ranks first.
      *
      * @return list<int>
      */
@@ -145,9 +145,9 @@ final class SearchRepository
     }
 
     /**
-     * The tracks of albums from a decade, oldest first. Echo also took any
-     * album with "90s" in its title; a compilation that wants to be in a
-     * decade can be tagged with its year.
+     * The tracks of albums from a decade, oldest first, by year alone and not
+     * by "90s" in a title: a compilation that wants to be in a decade can be
+     * tagged with its year.
      *
      * @return list<int>
      */

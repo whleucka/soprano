@@ -12,8 +12,8 @@ use Hydra\Database\Contracts\ConnectionInterface;
  * TrackRepository::rows() for what to print, so every list looks the same.
  *
  * The play counts group track_plays on its own first and only then meet the
- * other tables, as Echo learned to: joining first carries every play of the
- * history through the joins to keep fifty.
+ * other tables: joining first carries every play of the history through the
+ * joins to keep fifty.
  *
  * Times are compared as 'Y-m-d H:i:s' strings in UTC, the shape
  * CURRENT_TIMESTAMP writes.

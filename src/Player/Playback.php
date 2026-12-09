@@ -18,10 +18,10 @@ use App\Repositories\TrackTranscodeRepository;
  * The stream and the player's "now playing" both ask here, so they cannot
  * disagree and apply a gain twice, or not at all.
  *
- * Unlike Echo, a stream never waits for ffmpeg: a track whose encode is not
- * made yet plays from its source, at the full gain on the player's side, and
- * the encode is queued by whoever asked. Echo encoded during the
- * request, and a long FLAC outlasted nginx's 30-second FastCGI timeout.
+ * A stream never waits for ffmpeg: a track whose encode is not made yet
+ * plays from its source, at the full gain on the player's side, and the
+ * encode is queued by whoever asked. Encoding during the request, a long
+ * FLAC would outlast nginx's 30-second FastCGI timeout.
  */
 final class Playback
 {
@@ -31,8 +31,8 @@ final class Playback
     /**
      * Data saver, "1" to have big lossy files shrunk too: a 320k MP3 is about
      * 2.5 times the bytes of its 128k Opus, and on a weak mobile link that
-     * decides whether a track starts at all. Echo measured one phone starting
-     * every Opus track within 4 seconds and stalling up to 52 on the MP3s.
+     * decides whether a track starts at all: on one phone every Opus track
+     * started within 4 seconds, and the MP3s stalled for up to 52.
      */
     public const DATA_SAVER = 'data_saver';
 

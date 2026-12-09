@@ -189,7 +189,7 @@ final readonly class Podcasts
     }
 
     /**
-     * Echo's "just listen": an episode ListenNotes picks at random.
+     * "Just listen": an episode ListenNotes picks at random.
      *
      * @return array{episode: array{id: string, podcast_hash: string, podcast_title: string, title: string, image: ?string, duration_sec: ?int, audio: string}, resume_ms: int}|null
      *

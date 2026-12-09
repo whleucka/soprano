@@ -10,9 +10,9 @@ use Hydra\Database\Contracts\ConnectionInterface;
  * The track_plays table: one row per play, opened when it starts and closed
  * with how far it got.
  *
- * Echo closed "the latest play of this track by this listener", which picked
- * the wrong row when the same track was playing in two tabs. Here the player
- * is handed the play's id when it starts and closes that one.
+ * The player is handed the play's id when it starts and closes that one:
+ * "the latest play of this track by this listener" is the wrong row when the
+ * same track is playing in two tabs.
  */
 final class TrackPlayRepository
 {
