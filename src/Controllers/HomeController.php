@@ -39,30 +39,24 @@ final class HomeController extends Controller
     /** Rows per section on the home page, and on a section's own page. */
     public const ON_HOME = 10;
 
-    /**
-     * The sections that keep themselves current while home is open, and
-     * what has them ask for themselves again (an hx-trigger): the player's
-     * announcement, or a while gone by.
-     */
-    public const LIVE = [
-        'recently-liked' => 'soprano:liked from:body',
-        'recently-played' => 'soprano:played from:body',
-        // Nobody else's player speaks to this page: it looks again now and
-        // then instead, which is soon enough to see what the house is on.
-        'others-played' => 'every 300s',
-    ];
-
     public const IN_FULL = 200;
 
-    /** @var array<string, string> slug => heading, in page order */
+    /**
+     * Home's track sections, in page order. `live` is what has a section ask
+     * for itself again while home is open (an hx-trigger): the player's
+     * announcement, or a while gone by. Nobody else's player speaks to this
+     * page, so "Others are playing" looks again every few minutes instead.
+     *
+     * @var array<string, array{heading: string, icon: string, live: ?string}>
+     */
     public const SECTIONS = [
-        'recently-added' => 'Recently added',
-        'recently-played' => 'Recently played',
-        'top-played-month' => 'Top this month',
-        'recently-liked' => 'Recently liked',
-        'top-played' => 'Top played',
-        'rediscover' => 'Rediscover',
-        'others-played' => 'Others are playing',
+        'recently-added' => ['heading' => 'Recently added', 'icon' => 'bi-plus-circle', 'live' => null],
+        'recently-played' => ['heading' => 'Recently played', 'icon' => 'bi-clock-history', 'live' => 'soprano:played from:body'],
+        'top-played-month' => ['heading' => 'Top this month', 'icon' => 'bi-calendar3', 'live' => null],
+        'recently-liked' => ['heading' => 'Recently liked', 'icon' => 'bi-heart-fill', 'live' => 'soprano:liked from:body'],
+        'top-played' => ['heading' => 'Top played', 'icon' => 'bi-trophy', 'live' => null],
+        'rediscover' => ['heading' => 'Rediscover', 'icon' => 'bi-arrow-repeat', 'live' => null],
+        'others-played' => ['heading' => 'Others are playing', 'icon' => 'bi-people', 'live' => 'every 300s'],
     ];
 
     public function __construct(
@@ -113,6 +107,7 @@ final class HomeController extends Controller
 
         return $this->render('listening/home', [
             'sections' => $sections,
+            'about' => self::SECTIONS,
             'stations' => $this->stations->available($hour),
             // As mixes/cards draws them.
             'mixes' => array_map(static fn (array $mix): array => [
@@ -156,6 +151,7 @@ final class HomeController extends Controller
 
         return $this->render('listening/home-section', [
             'slug' => $section,
+            'about' => self::SECTIONS[$section],
             'section' => $this->section($section, self::ON_HOME),
         ], layout: false);
     }
@@ -169,7 +165,7 @@ final class HomeController extends Controller
 
         return $this->render('listening/section', [
             'slug' => $section,
-            'heading' => self::SECTIONS[$section],
+            'heading' => self::SECTIONS[$section]['heading'],
             'section' => $this->section($section, self::IN_FULL),
         ]);
     }
@@ -198,33 +194,33 @@ final class HomeController extends Controller
         $now = $this->clock->now()->setTimezone(new \DateTimeZone('UTC'));
         $ago = static fn (string $modify): string => $now->modify($modify)->format('Y-m-d H:i:s');
 
-        if ($slug === 'recently-added') {
-            return ['albums' => $this->listening->recentlyAdded($limit)];
-        }
+        $rows = fn (array $ids): array => $this->tracks->rows($ids, $user);
+        $counted = fn (array $plays): array => ['tracks' => $rows(array_keys($plays)), 'plays' => $plays];
 
-        if ($slug === 'recently-played') {
-            return ['tracks' => $this->tracks->rows($this->listening->recentlyPlayed($user, $ago('-1 week'), $limit), $user)];
-        }
-
-        if ($slug === 'others-played') {
-            $played = $this->listening->othersPlayed($user, $ago('-1 week'), $limit);
-
-            return [
-                'tracks' => $this->tracks->rows(array_column($played, 'track_id'), $user),
-                'who' => array_column($played, 'username', 'track_id'),
-            ];
-        }
-
-        if ($slug === 'recently-liked') {
-            return ['tracks' => $this->tracks->rows($this->listening->recentlyLiked($user, $limit), $user)];
-        }
-
-        $plays = match ($slug) {
-            'top-played' => $this->listening->topPlayed($user, null, $limit),
-            'top-played-month' => $this->listening->topPlayed($user, $ago('-1 month'), $limit),
-            default => $this->listening->rediscover($user, $ago('-30 days'), $limit),
+        return match ($slug) {
+            'recently-added' => ['albums' => $this->listening->recentlyAdded($limit)],
+            'recently-played' => ['tracks' => $rows($this->listening->recentlyPlayed($user, $ago('-1 week'), $limit))],
+            'recently-liked' => ['tracks' => $rows($this->listening->recentlyLiked($user, $limit))],
+            'top-played' => $counted($this->listening->topPlayed($user, null, $limit)),
+            'top-played-month' => $counted($this->listening->topPlayed($user, $ago('-1 month'), $limit)),
+            'rediscover' => $counted($this->listening->rediscover($user, $ago('-30 days'), $limit)),
+            'others-played' => $this->othersPlayed($user, $ago('-1 week'), $limit),
+            default => throw new \LogicException("SECTIONS names {$slug}, which section() has no rows for."),
         };
+    }
 
-        return ['tracks' => $this->tracks->rows(array_keys($plays), $user), 'plays' => $plays];
+    /**
+     * What everyone else played lately, and `who` played each.
+     *
+     * @return array{tracks: list<array<string, mixed>>, who: array<int, ?string>}
+     */
+    private function othersPlayed(int $user, string $since, int $limit): array
+    {
+        $played = $this->listening->othersPlayed($user, $since, $limit);
+
+        return [
+            'tracks' => $this->tracks->rows(array_column($played, 'track_id'), $user),
+            'who' => array_column($played, 'username', 'track_id'),
+        ];
     }
 }

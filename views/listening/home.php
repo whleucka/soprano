@@ -1,5 +1,6 @@
 <?php /** @var \App\View\Template $this */ ?>
 <?php /** @var array<string, array<string, mixed>> $sections slug => rows, in page order */ ?>
+<?php /** @var array<string, array{heading: string, icon: string, live: ?string}> $about each section's heading, icon and live trigger (HomeController::SECTIONS) */ ?>
 <?php /** @var array<string, array{name: string, icon: string, blurb: string, now: bool}> $stations the right-now pick first */ ?>
 <?php /** @var list<array{href: string, title: string, meta: string, cover: ?string, icon: string, play?: array{url: string, track: string, label: string}}> $mixes made-for-you mixes, as mixes/cards draws them */ ?>
 <?php /** @var list<array{href: string, title: string, meta: string, cover: ?string, icon: string, play?: array{url: string, track: string, label: string}}> $seeds artists for artist radio, as cards */ ?>
@@ -50,11 +51,11 @@
 
 <?php foreach ($sections as $slug => $section): ?>
 <?php $empty = ($section['albums'] ?? $section['tracks'] ?? []) === [] ?>
-<?php if ($empty && !isset(\App\Controllers\HomeController::LIVE[$slug])): ?>
+<?php if ($empty && $about[$slug]['live'] === null): ?>
 <?php continue ?>
 <?php endif ?>
 <?php $any = $any || !$empty ?>
-<?= $this->partial('listening/home-section', ['slug' => $slug, 'section' => $section]) ?>
+<?= $this->partial('listening/home-section', ['slug' => $slug, 'about' => $about[$slug], 'section' => $section]) ?>
 <?php endforeach ?>
 
 <?php if ($seeds !== []): ?>
