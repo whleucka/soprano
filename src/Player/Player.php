@@ -87,7 +87,7 @@ final class Player
      */
     public function tracks(int $userId): array
     {
-        return $this->tracks->cards($this->session->queue($userId)->tracks);
+        return $this->tracks->rows($this->session->queue($userId)->tracks, $userId);
     }
 
     /**

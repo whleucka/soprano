@@ -19,6 +19,8 @@ use Hydra\Database\Placeholders;
  * No upsert: MariaDB spells it ON DUPLICATE KEY and SQLite ON CONFLICT, and
  * the delete-and-insert the skeleton uses for preferences would cascade
  * away everything that points at the row. A caller finds by hash first.
+ *
+ * @phpstan-type TrackRow array{id: int, hash: string, title: string, disc: ?int, number: ?int, length_ms: ?int, artist: string, artist_hash: string, album: string, album_hash: string, cover: ?string, liked: bool}
  */
 final class TrackRepository
 {
@@ -191,91 +193,6 @@ final class TrackRepository
     }
 
     /**
-     * What the player shows for a track: its own names and hashes, its
-     * album's, and the album cover.
-     *
-     * @return array{hash: string, title: string, length_ms: ?int, artist: string, artist_hash: string, album: string, album_hash: string, album_artist: string, cover: ?string, color: ?string}|null
-     */
-    public function card(int $id): ?array
-    {
-        $row = $this->db->selectOne(
-            'SELECT t.hash, t.title, t.length_ms, ar.name AS artist, ar.hash AS artist_hash,
-                    al.title AS album, al.hash AS album_hash, aa.name AS album_artist,
-                    al.cover, al.dominant_color
-             FROM tracks t
-             JOIN artists ar ON ar.id = t.artist_id
-             JOIN albums al ON al.id = t.album_id
-             JOIN artists aa ON aa.id = al.artist_id
-             WHERE t.id = ?',
-            [$id],
-        );
-
-        return $row === null ? null : [
-            'hash' => (string) $row['hash'],
-            'title' => (string) $row['title'],
-            'length_ms' => $row['length_ms'] === null ? null : (int) $row['length_ms'],
-            'artist' => (string) $row['artist'],
-            'artist_hash' => (string) $row['artist_hash'],
-            'album' => (string) $row['album'],
-            'album_hash' => (string) $row['album_hash'],
-            'album_artist' => (string) $row['album_artist'],
-            'cover' => $row['cover'] === null ? null : (string) $row['cover'],
-            'color' => $row['dominant_color'] === null ? null : (string) $row['dominant_color'],
-        ];
-    }
-
-    /**
-     * Cards for many tracks at once, in the order asked for. Ids with no
-     * track (deleted since they were queued) are left out.
-     *
-     * @param list<int> $ids
-     * @return list<array<string, mixed>>
-     */
-    public function cards(array $ids): array
-    {
-        $found = $this->cardsById($ids);
-
-        return array_values(array_filter(array_map(static fn (int $id): ?array => $found[$id] ?? null, $ids)));
-    }
-
-    /**
-     * The same cards, by track id; a track no longer in the library is absent.
-     *
-     * @param list<int> $ids
-     * @return array<int, array{hash: string, title: string, length_ms: ?int, artist: string, artist_hash: string, album: string, album_hash: string, cover: ?string}>
-     */
-    public function cardsById(array $ids): array
-    {
-        $found = [];
-
-        foreach (Placeholders::chunks($ids) as $chunk) {
-            $in = Placeholders::list($chunk);
-            $rows = $this->db->select(
-                "SELECT t.id, t.hash, t.title, t.length_ms, ar.name AS artist, ar.hash AS artist_hash,
-                        al.title AS album, al.hash AS album_hash, al.cover
-                 FROM tracks t JOIN artists ar ON ar.id = t.artist_id JOIN albums al ON al.id = t.album_id
-                 WHERE t.id IN ({$in})",
-                $chunk,
-            );
-
-            foreach ($rows as $row) {
-                $found[(int) $row['id']] = [
-                    'hash' => (string) $row['hash'],
-                    'title' => (string) $row['title'],
-                    'length_ms' => $row['length_ms'] === null ? null : (int) $row['length_ms'],
-                    'artist' => (string) $row['artist'],
-                    'artist_hash' => (string) $row['artist_hash'],
-                    'album' => (string) $row['album'],
-                    'album_hash' => (string) $row['album_hash'],
-                    'cover' => $row['cover'] === null ? null : (string) $row['cover'],
-                ];
-            }
-        }
-
-        return $found;
-    }
-
-    /**
      * An album's tracks in playing order. Echo ordered by track number
      * alone, which interleaved the discs of a double album.
      *
@@ -314,17 +231,31 @@ final class TrackRepository
 
     /**
      * What a track list on a page shows, for these tracks in this order: the
-     * disc and number, the length, who performs it, its album and cover, and whether
-     * the listener likes it. Ids with no track are left out.
+     * disc and number, the length, who performs it, its album and cover, and
+     * whether the listener likes it. Ids with no track are left out; an id
+     * asked for twice is listed twice.
      *
      * @param list<int> $ids
-     * @return list<array{id: int, hash: string, title: string, disc: ?int, number: ?int, length_ms: ?int, artist: string, artist_hash: string, album: string, album_hash: string, cover: ?string, liked: bool}>
+     * @return list<TrackRow>
      */
     public function rows(array $ids, int $userId): array
     {
+        $found = $this->rowsById($ids, $userId);
+
+        return array_values(array_filter(array_map(static fn (int $id): ?array => $found[$id] ?? null, $ids)));
+    }
+
+    /**
+     * The same rows by track id, for a caller that places them itself.
+     *
+     * @param list<int> $ids
+     * @return array<int, TrackRow>
+     */
+    public function rowsById(array $ids, int $userId): array
+    {
         $found = [];
 
-        foreach (Placeholders::chunks($ids) as $chunk) {
+        foreach (Placeholders::chunks(array_values(array_unique($ids))) as $chunk) {
             $in = Placeholders::list($chunk);
             $rows = $this->db->select(
                 "SELECT t.id, t.hash, t.title, t.disc_number, t.track_number, t.length_ms,
@@ -353,7 +284,7 @@ final class TrackRepository
             }
         }
 
-        return array_values(array_filter(array_map(static fn (int $id): ?array => $found[$id] ?? null, $ids)));
+        return $found;
     }
 
     /**

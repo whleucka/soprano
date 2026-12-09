@@ -39,7 +39,7 @@ final class NowPlaying
     public function start(Track $track, int $userId, ?string $source): ?array
     {
         $stream = $track->id === null ? null : $this->playback->choose($track, $userId);
-        $card = $track->id === null ? null : $this->tracks->card($track->id);
+        $card = $track->id === null ? null : ($this->tracks->rows([$track->id], $userId)[0] ?? null);
 
         if ($stream === null || $card === null || $track->id === null) {
             return null;

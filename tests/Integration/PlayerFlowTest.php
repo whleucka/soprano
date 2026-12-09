@@ -53,7 +53,6 @@ final class PlayerFlowTest extends TestCase
         $this->assertSame('Second', $now['track']['title']);
         $this->assertSame('Artist One', $now['track']['artist']);
         $this->assertSame('b1', $now['track']['album_hash']);
-        $this->assertSame('#bf2e20', $now['track']['color']);
         $this->assertStringEndsWith('covers/x.jpg', (string) $now['track']['cover']);
         $this->assertSame(['src' => '/player/stream/' . md5(self::MP3) . '?v=source', 'variant' => 'source', 'gain' => -3.25], $now['stream']);
 

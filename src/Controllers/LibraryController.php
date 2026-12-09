@@ -88,12 +88,13 @@ final class LibraryController extends Controller
     {
         $track = $this->trackOrFail($hash);
         $id = (int) $track->id;
+        $row = $this->tracks->rows([$id], $this->currentUser->id())[0] ?? throw new NotFoundException('There is no such track.');
 
         return $this->render('library/track', [
             'track' => $track,
-            'card' => $this->tracks->card($id),
+            'card' => $row,
             'lyrics' => $this->lyrics->find($id),
-            'liked' => $this->likes->allLiked($this->currentUser->id(), [$id]),
+            'liked' => $row['liked'],
         ]);
     }
 

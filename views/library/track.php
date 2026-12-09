@@ -1,7 +1,7 @@
 <?php /** @var \App\View\Template $this */ ?>
 <?php /** @var \App\View\Media $media */ ?>
 <?php /** @var \App\Entities\Track $track */ ?>
-<?php /** @var array{hash: string, title: string, length_ms: ?int, artist: string, artist_hash: string, album: string, album_hash: string, album_artist: string, cover: ?string, color: ?string} $card */ ?>
+<?php /** @var array{id: int, hash: string, title: string, disc: ?int, number: ?int, length_ms: ?int, artist: string, artist_hash: string, album: string, album_hash: string, cover: ?string, liked: bool} $card */ ?>
 <?php /** @var array{plain: ?string, synced: ?string}|null $lyrics null: not looked for yet */ ?>
 <?php /** @var bool $liked */ ?>
 <?php $this->extends('layouts/app') ?>

@@ -76,7 +76,7 @@ final class QueueController extends Controller
         $upcoming = array_slice($around['upcoming'], 0, self::UPCOMING);
         $earlier = array_reverse(array_slice($around['earlier'], -self::EARLIER));
         $current = $queue->current() === null ? [] : [$queue->index];
-        $cards = $this->tracks->cardsById(array_map(static fn (int $at): int => $queue->tracks[$at], [...$current, ...$upcoming, ...$earlier]));
+        $cards = $this->tracks->rowsById(array_map(static fn (int $at): int => $queue->tracks[$at], [...$current, ...$upcoming, ...$earlier]), $this->currentUser->id());
         $rows = static fn (array $positions): array => array_values(array_filter(array_map(
             static fn (int $at): ?array => isset($cards[$queue->tracks[$at]]) ? ['index' => $at] + $cards[$queue->tracks[$at]] : null,
             $positions,
