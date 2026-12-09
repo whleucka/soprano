@@ -12,7 +12,7 @@
 <?php else: ?>
 <div class="pod-tools">
     <?= $this->partial('podcasts/search-form', ['query' => '']) ?>
-    <?php /* Echo's "just listen": an episode ListenNotes picks at random. */ ?>
+    <?php /* "Just listen": an episode ListenNotes picks at random. */ ?>
     <button class="btn btn-outline-secondary" type="button" data-play="/player/just-listen"><i class="bi bi-shuffle" aria-hidden="true"></i> Just listen</button>
 </div>
 <section class="lib-section" aria-labelledby="discover">

@@ -7,7 +7,7 @@
 <?php /** @var \App\View\Media $media */ ?>
 <?php $who ??= [] ?>
 <?php $plays ??= [] ?>
-<?php /* Tracks as cards in one sideways row, as Echo's home shows them: the
+<?php /* Tracks as cards in one sideways row, as home shows them: the
    cover plays the row from that card, and the full list, with each track's
    heart and menu, is the section's own page. */ ?>
 <?php $playUrl = $tracks === [] ? null : '/player/play/list/' . $listings->remember($source, array_column($tracks, 'id')) ?>

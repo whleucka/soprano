@@ -1,15 +1,14 @@
 /* The music player, outside the part htmx swaps (views/layouts/app.php),
-   driven by the JSON the /player routes answer. Echo rebuilt the player
-   with every track and hung its state on window to survive; here nothing is
-   rebuilt, so the state is this module's.
+   driven by the JSON the /player routes answer. Nothing here is rebuilt
+   with a track, so the state is this module's.
 
    Two <audio> elements take turns (decks). The one playing is `audio`; the
    other buffers the next track near the end, and is the one moved to, so
    the next track starts from its buffer. A crossfade plays both, each
    through its own gain node.
 
-   What it must never do is stop by itself. Echo's player did, on phones,
-   in ways no console showed, and the guards below (Advance, the stall
+   What it must never do is stop by itself. On phones a player can, in
+   ways no console shows, and the guards below (Advance, the stall
    retry, the watchdog, the handoff's fallback, the diagnostics log) each
    answer one of those. The decisions are in logic.js, where node tests
    them. */
@@ -189,7 +188,7 @@ function start(bar, decks, remote) {
     /**
      * `deck` names the element the line is about. During a fade the
      * outgoing one pauses and ends by design, and reading the state off the
-     * other made every fade look like a track dying (Echo), so its lines
+     * other made every fade look like a track dying, so its lines
      * say "offscreen-el" and are counted apart.
      */
     function plog(event, note = null, deck = audio) {
@@ -334,8 +333,8 @@ function start(bar, decks, remote) {
         }
 
         // Started here and not on loadedmetadata: a hidden tab can put off
-        // loading the source for as long as it stays hidden, and Echo's
-        // player made no sound until the phone was picked up. play() starts
+        // loading the source for as long as it stays hidden, and the
+        // player would make no sound until the phone was picked up. play() starts
         // the load itself.
         playNow();
         const play = now.play;
@@ -1280,7 +1279,7 @@ function start(bar, decks, remote) {
 
     /*
      * A touch screen has no hover to show that the cover plays, so a tap
-     * anywhere on a track row plays it, as Echo's rows did: the row's own
+     * anywhere on a track row plays it: the row's own
      * play button is pressed for it. The artist and album lines go quiet
      * (app.css); the row's menu still goes to them. The row's other
      * controls, the heart, the menu and the cross, keep their own taps.
@@ -1505,7 +1504,7 @@ function start(bar, decks, remote) {
     });
 
     // A page the phone froze can come back without a visibility change
-    // (Echo: 27 silent minutes), so every way back asks.
+    // (27 silent minutes, once), so every way back asks.
     const recover = (reason) => now && advance.recover(now.play, reason);
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {

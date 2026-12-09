@@ -16,7 +16,7 @@
         <?php foreach ($list as $tile): ?>
         <?php $href = isset($tile['genre']) ? '/search/genre?' . http_build_query(['genre' => $tile['genre']]) : "/search/decade?decade={$tile['decade']}" ?>
         <?php $name = isset($tile['genre']) ? $tile['genre'] : "{$tile['decade']}s" ?>
-        <?php /* Echo's coloured tiles. A genre keeps its colour from visit to
+        <?php /* Coloured tiles. A genre keeps its colour from visit to
            visit, so the hue is drawn from its name; the CSP allows no inline
            style, so it is one of twelve classes the player theme colours. */ ?>
         <li>

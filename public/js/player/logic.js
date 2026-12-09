@@ -63,7 +63,7 @@ export function previousAction(currentTime) {
  * The move to the next track at a natural end, which must happen once and
  * must happen. On a phone asleep in a pocket, the 'ended' event or the
  * request can go missing, and the player sat on a finished track until
- * someone looked (Echo, 27 silent minutes). So a request that has not
+ * someone looked (27 silent minutes, once). So a request that has not
  * brought a new play within RETRY_MS is sent again, up to MAX_TRIES. The
  * server answers a repeat naming the same outgoing play with the answer the
  * first got (Player::move), so a retry can never skip a track.
@@ -165,8 +165,8 @@ export class Advance {
 
 /**
  * A stream that went quiet without an error: on a weak mobile link the
- * request can die and the element waits on it for ever (Echo: a track that
- * made no sound until the page was reloaded). If it should be playing and
+ * request can die and the element waits on it for ever: a track makes no
+ * sound until the page is reloaded. If it should be playing and
  * has neither moved nor buffered in STALL_MS, it is loaded again, up to
  * MAX_TRIES per stall.
  */
@@ -378,7 +378,7 @@ export function levels(volume, factor, graphed) {
  * the idle one loads the next track, so the move to it does not wait on a
  * cold load: on a phone with slow round trips a load could outlast the
  * whole crossfade, the outgoing track ran out, and Android froze the silent
- * page (Echo). Hence PRELOAD_SEC, well clear of the fade.
+ * page. Hence PRELOAD_SEC, well clear of the fade.
  */
 export const PRELOAD_SEC = 45;
 
@@ -445,7 +445,7 @@ export function fadeLength(remainingSec) {
  * One half of an equal-power fade, as points [share of the fade, gain].
  * sin and cos keep in² + out² at 1 throughout, so the level holds steady
  * across the handoff; two straight ramps dip by about 6 dB in the middle,
- * which is heard as one track stopping and another starting (Echo).
+ * which is heard as one track stopping and another starting.
  * Never quite zero: an exponential ramp, or a browser, may refuse it.
  */
 export const FLOOR = 0.0001;

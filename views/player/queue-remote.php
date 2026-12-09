@@ -1,7 +1,7 @@
 <?php /** @var \App\View\Template $this */ ?>
 <?php /** @var array<string, mixed> $remote what plays in place of a queue: a station or an episode, as the player shows it */ ?>
 <?php /* A station or an episode plays on its own, with no queue around it
-   (Player::playRemote): this shows it, Echo's way, in the queue panel, the
+   (Player::playRemote): this shows it in the queue panel, the
    phone's open view and the queue page. */ ?>
 <?php
 $isRadio = ($remote['type'] ?? '') === 'radio';
