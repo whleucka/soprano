@@ -357,9 +357,7 @@ final class TrackRepository
     }
 
     /**
-     * An artist's most played tracks, by everyone's plays, with the count. A
-     * play counts once it was closed and was not a skip; one still open, or
-     * left with no position, does not.
+     * An artist's most played tracks, by everyone's plays, with the count.
      *
      * @return array<int, int> track id => plays, most played first
      */
@@ -368,7 +366,7 @@ final class TrackRepository
         $rows = $this->db->select(
             'SELECT t.id, COUNT(*) AS plays
              FROM track_plays tp JOIN tracks t ON t.id = tp.track_id
-             WHERE t.artist_id = ? AND (tp.skipped = 0 OR (tp.skipped IS NULL AND tp.ms_played IS NOT NULL))
+             WHERE t.artist_id = ? AND ' . TrackPlayRepository::COUNTS . '
              GROUP BY t.id, t.title
              ORDER BY plays DESC, t.title, t.id
              LIMIT ?',

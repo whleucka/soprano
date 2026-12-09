@@ -20,9 +20,6 @@ use Hydra\Database\Contracts\ConnectionInterface;
  */
 final class ListeningRepository
 {
-    /** A play that counts: closed, and not a skip. One still open, or left with no position, does not. */
-    private const COUNTS = '(skipped = 0 OR (skipped IS NULL AND ms_played IS NOT NULL))';
-
     public function __construct(private readonly ConnectionInterface $db) {}
 
     /**
@@ -104,8 +101,8 @@ final class ListeningRepository
     {
         $rows = $this->db->select(
             'SELECT track_id, COUNT(*) AS plays, MAX(id) AS last_play
-             FROM track_plays
-             WHERE user_id = ? AND ' . self::COUNTS . ($since === null ? '' : ' AND created_at > ?') . '
+             FROM track_plays tp
+             WHERE user_id = ? AND ' . TrackPlayRepository::COUNTS . ($since === null ? '' : ' AND created_at > ?') . '
              GROUP BY track_id
              ORDER BY plays DESC, last_play DESC
              LIMIT ?',
@@ -125,11 +122,11 @@ final class ListeningRepository
     public function rediscover(int $userId, string $before, int $limit): array
     {
         $rows = $this->db->select(
-            'SELECT track_id, SUM(CASE WHEN ' . self::COUNTS . ' THEN 1 ELSE 0 END) AS plays, MAX(id) AS last_play
-             FROM track_plays
+            'SELECT track_id, SUM(CASE WHEN ' . TrackPlayRepository::COUNTS . ' THEN 1 ELSE 0 END) AS plays, MAX(id) AS last_play
+             FROM track_plays tp
              WHERE user_id = ?
              GROUP BY track_id
-             HAVING SUM(CASE WHEN ' . self::COUNTS . ' THEN 1 ELSE 0 END) >= 3 AND MAX(created_at) < ?
+             HAVING SUM(CASE WHEN ' . TrackPlayRepository::COUNTS . ' THEN 1 ELSE 0 END) >= 3 AND MAX(created_at) < ?
              ORDER BY plays DESC, last_play DESC
              LIMIT ?',
             [$userId, $before, $limit],

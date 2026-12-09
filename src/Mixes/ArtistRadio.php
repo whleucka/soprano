@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mixes;
 
+use App\Repositories\TrackPlayRepository;
 use Hydra\Database\Contracts\ConnectionInterface;
 use Hydra\Database\Placeholders;
 
@@ -107,7 +108,7 @@ final readonly class ArtistRadio
         $rows = $this->db->select(
             'SELECT ar.hash, ar.name, ar.image, MAX(tp.created_at) AS last_played
              FROM track_plays tp JOIN tracks t ON t.id = tp.track_id JOIN artists ar ON ar.id = t.artist_id
-             WHERE tp.user_id = ? AND ' . Mixes::COUNTS . '
+             WHERE tp.user_id = ? AND ' . TrackPlayRepository::COUNTS . '
              GROUP BY ar.id, ar.hash, ar.name, ar.image
              ORDER BY last_played DESC, ar.name
              LIMIT ' . max(1, $limit),
@@ -215,7 +216,7 @@ final readonly class ArtistRadio
     {
         $rows = $this->db->select(
             'SELECT t.artist_id, COUNT(*) AS plays FROM track_plays tp JOIN tracks t ON t.id = tp.track_id
-             WHERE tp.user_id = ? AND t.artist_id <> ? AND ' . Mixes::COUNTS . '
+             WHERE tp.user_id = ? AND t.artist_id <> ? AND ' . TrackPlayRepository::COUNTS . '
              GROUP BY t.artist_id ORDER BY plays DESC, t.artist_id LIMIT ' . max(1, $limit),
             [$userId, $seedId],
         );

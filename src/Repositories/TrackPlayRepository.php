@@ -19,6 +19,19 @@ final class TrackPlayRepository
     /** Below this share of the track, a play the listener moved on from is a skip. */
     public const SKIP_BELOW = 0.8;
 
+    /**
+     * A play that counts, over `track_plays tp`: closed and not a skip. One
+     * still open, or left with no position, does not. Home's tops and an
+     * artist's most played count this way.
+     */
+    public const COUNTS = '(tp.skipped = 0 OR (tp.skipped IS NULL AND tp.ms_played IS NOT NULL))';
+
+    /**
+     * Not a confirmed skip, over `track_plays tp`: looser than COUNTS, since
+     * an open play is let in. What the mixes and Wrapped count.
+     */
+    public const NOT_SKIPPED = '(tp.skipped IS NULL OR tp.skipped = 0)';
+
     /** A position past a day is a client clock gone wrong, not a play. */
     private const MAX_MS = 86_400_000;
 

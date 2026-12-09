@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Listening;
 
-use App\Mixes\Mixes;
+use App\Repositories\TrackPlayRepository;
 use DateTimeImmutable;
 use DateTimeZone;
 use Hydra\Cache\Contracts\StoreInterface;
@@ -401,7 +401,7 @@ final readonly class Wrapped
     {
         $rows = $this->db->select(
             'SELECT tp.created_at, t.artist_id FROM track_plays tp JOIN tracks t ON t.id = tp.track_id
-             WHERE tp.user_id = ? AND tp.created_at >= ? AND tp.created_at < ? AND ' . Mixes::NOT_SKIPPED,
+             WHERE tp.user_id = ? AND tp.created_at >= ? AND tp.created_at < ? AND ' . TrackPlayRepository::NOT_SKIPPED,
             [$userId, $from, $to],
         );
 
@@ -418,7 +418,7 @@ final readonly class Wrapped
         $rows = $this->db->select(
             'SELECT COALESCE(NULLIF(t.year, 0), NULLIF(al.year, 0)) AS released, COUNT(*) AS plays
              FROM track_plays tp JOIN tracks t ON t.id = tp.track_id JOIN albums al ON al.id = t.album_id
-             WHERE tp.user_id = ? AND tp.created_at >= ? AND tp.created_at < ? AND ' . Mixes::NOT_SKIPPED . '
+             WHERE tp.user_id = ? AND tp.created_at >= ? AND tp.created_at < ? AND ' . TrackPlayRepository::NOT_SKIPPED . '
              GROUP BY COALESCE(NULLIF(t.year, 0), NULLIF(al.year, 0))',
             [$userId, $from, $to],
         );
@@ -466,7 +466,7 @@ final readonly class Wrapped
     private function totals(int $userId, ?string $from, ?string $to): array
     {
         $w = self::window($userId, $from, $to);
-        $ns = Mixes::NOT_SKIPPED;
+        $ns = TrackPlayRepository::NOT_SKIPPED;
         $row = $this->db->selectOne(
             "SELECT SUM(CASE WHEN {$ns} THEN 1 ELSE 0 END) AS plays,
                     COALESCE(SUM(COALESCE(tp.ms_played, t.length_ms)), 0) AS listened_ms,
@@ -499,7 +499,7 @@ final readonly class Wrapped
         $rows = $this->db->select(
             'SELECT t.id, t.hash, t.title, ar.name AS artist, ar.hash AS artist_hash, al.cover, COUNT(*) AS plays
              FROM track_plays tp JOIN tracks t ON t.id = tp.track_id JOIN artists ar ON ar.id = t.artist_id JOIN albums al ON al.id = t.album_id
-             WHERE ' . $w['where'] . ' AND ' . Mixes::NOT_SKIPPED . '
+             WHERE ' . $w['where'] . ' AND ' . TrackPlayRepository::NOT_SKIPPED . '
              GROUP BY t.id, t.hash, t.title, ar.name, ar.hash, al.cover
              ORDER BY plays DESC, MAX(tp.id) DESC LIMIT ' . $limit,
             $w['params'],
@@ -523,7 +523,7 @@ final readonly class Wrapped
         $rows = $this->db->select(
             'SELECT ar.hash, ar.name, ar.image, COUNT(*) AS plays
              FROM track_plays tp JOIN tracks t ON t.id = tp.track_id JOIN artists ar ON ar.id = t.artist_id
-             WHERE ' . $w['where'] . ' AND ' . Mixes::NOT_SKIPPED . '
+             WHERE ' . $w['where'] . ' AND ' . TrackPlayRepository::NOT_SKIPPED . '
              GROUP BY ar.id, ar.hash, ar.name, ar.image
              ORDER BY plays DESC, MAX(tp.id) DESC LIMIT ' . $limit,
             $w['params'],
@@ -544,7 +544,7 @@ final readonly class Wrapped
         $rows = $this->db->select(
             'SELECT al.hash, al.title, ar.name AS artist, al.cover, COUNT(*) AS plays
              FROM track_plays tp JOIN tracks t ON t.id = tp.track_id JOIN albums al ON al.id = t.album_id JOIN artists ar ON ar.id = al.artist_id
-             WHERE ' . $w['where'] . ' AND ' . Mixes::NOT_SKIPPED . '
+             WHERE ' . $w['where'] . ' AND ' . TrackPlayRepository::NOT_SKIPPED . '
              GROUP BY al.id, al.hash, al.title, ar.name, al.cover
              ORDER BY plays DESC, MAX(tp.id) DESC LIMIT ' . $limit,
             $w['params'],
@@ -566,7 +566,7 @@ final readonly class Wrapped
         $rows = $this->db->select(
             "SELECT al.genre, COUNT(*) AS plays
              FROM track_plays tp JOIN tracks t ON t.id = tp.track_id JOIN albums al ON al.id = t.album_id
-             WHERE {$w['where']} AND " . Mixes::NOT_SKIPPED . " AND al.genre IS NOT NULL AND al.genre <> '' AND al.genre <> 'Unknown'
+             WHERE {$w['where']} AND " . TrackPlayRepository::NOT_SKIPPED . " AND al.genre IS NOT NULL AND al.genre <> '' AND al.genre <> 'Unknown'
              GROUP BY al.genre
              ORDER BY plays DESC, MAX(tp.id) DESC LIMIT {$limit}",
             $w['params'],

@@ -6,6 +6,7 @@ namespace App\Mixes;
 
 use App\Repositories\PlaylistRepository;
 use App\Repositories\PreferenceRepository;
+use App\Repositories\TrackPlayRepository;
 use App\View\Timezones;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -113,7 +114,7 @@ final readonly class AutoPlaylists
     {
         return $this->ids($this->db->select(
             'SELECT t.id FROM track_plays tp JOIN tracks t ON t.id = tp.track_id
-             WHERE tp.user_id = ? AND tp.created_at > ? AND ' . Mixes::NOT_SKIPPED . ' AND ' . Mixes::LONG_ENOUGH . '
+             WHERE tp.user_id = ? AND tp.created_at > ? AND ' . TrackPlayRepository::NOT_SKIPPED . ' AND ' . Mixes::LONG_ENOUGH . '
              GROUP BY t.id ORDER BY COUNT(*) DESC, MAX(tp.id) DESC LIMIT ' . self::SIZE,
             [$userId, $this->ago('-30 days'), Mixes::MIN_LENGTH_MS],
         ));
