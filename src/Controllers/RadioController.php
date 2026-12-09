@@ -22,6 +22,8 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 #[RouteGroup(middleware: [AuthenticateMiddleware::class])]
 final class RadioController extends Controller
 {
+    use AnswersLikes;
+
     public function __construct(
         Responder $respond,
         ViewInterface $view,

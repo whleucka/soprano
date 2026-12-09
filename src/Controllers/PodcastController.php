@@ -33,6 +33,8 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 #[RouteGroup(middleware: [AuthenticateMiddleware::class])]
 final class PodcastController extends Controller
 {
+    use AnswersLikes;
+
     public const MAX_QUERY = 200;
 
     public function __construct(

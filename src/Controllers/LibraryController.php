@@ -31,6 +31,8 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 #[RouteGroup(middleware: [AuthenticateMiddleware::class])]
 final class LibraryController extends Controller
 {
+    use AnswersLikes;
+
     /** How many of an artist's tracks the "most played" list shows. */
     public const TOP_TRACKS = 10;
 
