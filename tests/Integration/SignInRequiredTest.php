@@ -30,6 +30,11 @@ final class SignInRequiredTest extends TestCase
         yield 'profile' => ['/profile'];
         yield 'player' => ['/player'];
         yield 'search' => ['/search'];
+        yield 'playlists' => ['/playlists'];
+        yield 'a playlist' => ['/playlists/' . md5('x')];
+        yield 'liked' => ['/playlists/liked'];
+        yield 'random' => ['/playlists/random'];
+        yield 'add to a playlist' => ['/playlists/add?src=track&ref=' . md5('x')];
     }
 
     #[DataProvider('pages')]

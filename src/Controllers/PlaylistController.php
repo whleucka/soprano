@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Auth\CurrentUser;
-use App\Auth\Intended;
 use App\Authorization\EditPlaylistTracks;
 use App\Authorization\ManagePlaylist;
 use App\Config\AppConfig;
@@ -21,6 +20,7 @@ use App\Repositories\TrackRepository;
 use Hydra\Auth\AuthenticateMiddleware;
 use Hydra\Authorization\Contracts\GateInterface;
 use Hydra\Http\Attributes\Route;
+use Hydra\Http\Attributes\RouteGroup;
 use Hydra\Http\Exceptions\NotFoundException;
 use Hydra\Http\ParsedBody;
 use Hydra\Http\Query;
@@ -45,6 +45,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
  * Echo did this in modals that htmx fetched, and changed things with GETs.
  * Here each is a page or a POST that goes back where it came from.
  */
+#[RouteGroup(middleware: [AuthenticateMiddleware::class])]
 final class PlaylistController extends Controller
 {
     public const MAX_NAME = 255;
@@ -76,7 +77,6 @@ final class PlaylistController extends Controller
         private readonly CurrentUser $currentUser,
         private readonly GateInterface $gate,
         private readonly Validator $validator,
-        private readonly Intended $intended,
         private readonly AppConfig $app,
         private readonly RandomPlaylist $random,
         private readonly Listings $listings,
@@ -84,14 +84,14 @@ final class PlaylistController extends Controller
         parent::__construct($respond, $view);
     }
 
-    #[Route('/playlists', middleware: [AuthenticateMiddleware::class])]
+    #[Route('/playlists')]
     public function index(): Response
     {
         return $this->renderIndex();
     }
 
     /** A new playlist; with a selection (`src`, `ref`), it starts with those tracks. */
-    #[Route('/playlists', methods: ['POST'], middleware: [AuthenticateMiddleware::class])]
+    #[Route('/playlists', methods: ['POST'])]
     public function create(Request $request): Response
     {
         $input = ParsedBody::fromRequest($request);
@@ -119,7 +119,7 @@ final class PlaylistController extends Controller
      * playlist the listener can add to, saying whether it holds them already.
      * Echo's picker modal.
      */
-    #[Route('/playlists/add', middleware: [AuthenticateMiddleware::class])]
+    #[Route('/playlists/add')]
     public function add(Request $request): Response
     {
         $query = Query::fromRequest($request);
@@ -134,7 +134,7 @@ final class PlaylistController extends Controller
      * The library shuffled. Without a seed, a fresh one is picked and the
      * address takes it, so a reload, or "Shuffle again", is a choice.
      */
-    #[Route('/playlists/random', middleware: [AuthenticateMiddleware::class])]
+    #[Route('/playlists/random')]
     public function random(Request $request): Response
     {
         $seed = Query::fromRequest($request)->int('seed');
@@ -149,7 +149,7 @@ final class PlaylistController extends Controller
         ]);
     }
 
-    #[Route('/playlists/{hash}', middleware: [AuthenticateMiddleware::class])]
+    #[Route('/playlists/{hash}')]
     public function show(string $hash): Response
     {
         if ($hash === self::LIKED) {
@@ -166,7 +166,7 @@ final class PlaylistController extends Controller
      * from. Who may see the playlist is asked again: a member taken off it
      * stops getting rows.
      */
-    #[Route('/playlists/{hash}/more/{token}', middleware: [AuthenticateMiddleware::class])]
+    #[Route('/playlists/{hash}/more/{token}')]
     public function more(Request $request, string $hash, string $token): Response
     {
         $playlist = $hash === self::LIKED ? null : $this->visibleOrFail($hash);
@@ -186,7 +186,7 @@ final class PlaylistController extends Controller
         ] + $this->batch($hash, $listing['tracks'], $token, $from), layout: false);
     }
 
-    #[Route('/playlists/{hash}/rename', methods: ['POST'], middleware: [AuthenticateMiddleware::class])]
+    #[Route('/playlists/{hash}/rename', methods: ['POST'])]
     public function rename(Request $request, string $hash): Response
     {
         $playlist = $this->managed($hash);
@@ -202,7 +202,7 @@ final class PlaylistController extends Controller
         return $this->respond->redirect("/playlists/{$playlist->hash}");
     }
 
-    #[Route('/playlists/{hash}/delete', methods: ['POST'], middleware: [AuthenticateMiddleware::class])]
+    #[Route('/playlists/{hash}/delete', methods: ['POST'])]
     public function delete(string $hash): Response
     {
         $this->playlists->delete($this->managed($hash)->id);
@@ -211,7 +211,7 @@ final class PlaylistController extends Controller
     }
 
     /** The picker's click: puts the selection on the playlist, or takes it off when it is all there. */
-    #[Route('/playlists/{hash}/tracks', methods: ['POST'], middleware: [AuthenticateMiddleware::class])]
+    #[Route('/playlists/{hash}/tracks', methods: ['POST'])]
     public function toggle(Request $request, string $hash): Response
     {
         $playlist = $this->editable($hash);
@@ -223,7 +223,7 @@ final class PlaylistController extends Controller
         return $this->respond->back($request, "/playlists/{$playlist->hash}");
     }
 
-    #[Route('/playlists/{hash}/remove', methods: ['POST'], middleware: [AuthenticateMiddleware::class])]
+    #[Route('/playlists/{hash}/remove', methods: ['POST'])]
     public function remove(Request $request, string $hash): Response
     {
         $playlist = $this->editable($hash);
@@ -235,7 +235,7 @@ final class PlaylistController extends Controller
     }
 
     /** A new invite link; the one before it stops working. */
-    #[Route('/playlists/{hash}/invite', methods: ['POST'], middleware: [AuthenticateMiddleware::class])]
+    #[Route('/playlists/{hash}/invite', methods: ['POST'])]
     public function invite(string $hash): Response
     {
         $playlist = $this->managed($hash);
@@ -245,7 +245,7 @@ final class PlaylistController extends Controller
     }
 
     /** No invite link. Who has joined stays. */
-    #[Route('/playlists/{hash}/invite/off', methods: ['POST'], middleware: [AuthenticateMiddleware::class])]
+    #[Route('/playlists/{hash}/invite/off', methods: ['POST'])]
     public function inviteOff(string $hash): Response
     {
         $playlist = $this->managed($hash);
@@ -254,7 +254,7 @@ final class PlaylistController extends Controller
         return $this->respond->redirect("/playlists/{$playlist->hash}#sharing");
     }
 
-    #[Route('/playlists/{hash}/members/remove', methods: ['POST'], middleware: [AuthenticateMiddleware::class])]
+    #[Route('/playlists/{hash}/members/remove', methods: ['POST'])]
     public function removeMember(Request $request, string $hash): Response
     {
         $playlist = $this->managed($hash);
@@ -268,7 +268,7 @@ final class PlaylistController extends Controller
     }
 
     /** A member leaves. The owner cannot: they delete it instead. */
-    #[Route('/playlists/{hash}/leave', methods: ['POST'], middleware: [AuthenticateMiddleware::class])]
+    #[Route('/playlists/{hash}/leave', methods: ['POST'])]
     public function leave(string $hash): Response
     {
         $playlist = $this->visibleOrFail($hash);
@@ -280,55 +280,6 @@ final class PlaylistController extends Controller
         $this->playlists->removeMember($playlist->id, $this->currentUser->id());
 
         return $this->respond->redirect('/playlists');
-    }
-
-    /**
-     * Not behind AuthenticateMiddleware: a guest is sent to sign in as it
-     * would send them, with this link kept to come back to (Intended).
-     */
-    #[Route('/invite/{token}')]
-    public function invitation(string $token): Response
-    {
-        if (!$this->currentUser->check()) {
-            $this->intended->remember("/invite/{$token}");
-
-            return $this->respond->redirect('/login');
-        }
-
-        $playlist = Identity::isHash($token) ? $this->playlists->findByInvite($token) : null;
-
-        if ($playlist === null) {
-            return $this->render('playlists/invite', ['playlist' => null], Status::NotFound);
-        }
-
-        // Already in (the owner opening their own link, or a second click):
-        // nothing to accept, so straight there.
-        if ($this->playlists->findVisible($playlist->hash, $this->currentUser->id()) !== null) {
-            return $this->respond->redirect("/playlists/{$playlist->hash}");
-        }
-
-        return $this->render('playlists/invite', [
-            'playlist' => $playlist,
-            'owner' => $this->playlists->ownerName($playlist),
-            'tracks' => count($this->playlists->trackIds($playlist->id)),
-        ]);
-    }
-
-    #[Route('/invite/{token}', methods: ['POST'], middleware: [AuthenticateMiddleware::class])]
-    public function accept(string $token): Response
-    {
-        $playlist = Identity::isHash($token) ? $this->playlists->findByInvite($token) : null;
-
-        if ($playlist === null) {
-            // Turned off between opening the page and pressing Join.
-            return $this->render('playlists/invite', ['playlist' => null], Status::NotFound);
-        }
-
-        if ($playlist->userId !== $this->currentUser->id()) {
-            $this->playlists->join($playlist->id, $this->currentUser->id());
-        }
-
-        return $this->respond->redirect("/playlists/{$playlist->hash}");
     }
 
     private function renderLiked(): Response
