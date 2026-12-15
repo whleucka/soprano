@@ -96,7 +96,8 @@ final class ProfileFlowTest extends TestCase
         $this->app->http()->post('/user/listener/follow', ['follow' => '1']);
 
         $this->assertSame(['followers' => 0, 'following' => 0], $this->app->get(FollowRepository::class)->counts($this->me));
-        $this->app->http()->get('/user/listener')->assertDontSee('Follow<span')->assertSee('What others see');
+        $this->app->http()->get('/user/listener')->assertDontSee('Follow<span')->assertSee('What others see')->assertSee('href="/wrapped"');
+        $this->app->http()->get('/user/kara_b')->assertDontSee('href="/wrapped"');
     }
 
     public function test_hidden_listening_is_hidden_from_others_on_the_profile_and_home(): void

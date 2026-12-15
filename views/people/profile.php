@@ -26,6 +26,8 @@
         </p>
         <div class="lib-actions">
             <?php if ($me): ?>
+            <?php /* Wrapped is the owner's alone: no link to it from anyone else's profile. */ ?>
+            <a class="btn btn-sm btn-outline-secondary" href="/wrapped"><i class="bi bi-stars" aria-hidden="true"></i> <span class="lib-label">Your year in review</span></a>
             <a class="btn btn-sm btn-outline-secondary" href="/admin/settings/player" hx-boost="false" hx-nonce="<?= $this->e($this->cspNonce()) ?>"><i class="bi bi-gear" aria-hidden="true"></i> <span class="lib-label">What others see</span></a>
             <?php else: ?>
             <?= $this->partial('people/follow', ['username' => $user->username, 'followed' => $following, 'back' => $base]) ?>
