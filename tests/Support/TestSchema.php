@@ -357,6 +357,7 @@ final class TestSchema
                 cover TEXT NULL,
                 image TEXT NULL,
                 image_checked_at TEXT NULL,
+                image_failures INTEGER NOT NULL DEFAULT 0,
                 country TEXT NULL,
                 province TEXT NULL,
                 city TEXT NULL,

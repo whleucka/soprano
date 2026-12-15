@@ -17,6 +17,7 @@ use Nyholm\Psr7\Factory\Psr17Factory;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Client\ClientExceptionInterface;
 
 #[CoversClass(FetchStationCover::class)]
 #[CoversClass(QueueMissingStationCovers::class)]
@@ -86,6 +87,43 @@ final class FetchStationCoverTest extends TestCase
         }
 
         $this->assertFalse($this->radio->coverOf(1)['checked'] ?? true, 'not recorded, so it is tried again');
+    }
+
+    public function test_a_site_that_never_answers_is_a_miss_once_its_tries_are_spent(): void
+    {
+        $this->station(1, 'https://station.example/logo.png');
+        $script = array_fill(0, FetchStationCover::TRIES, null);
+        $script[0] = [503, ''];
+        $http = FakeHttp::script($script);
+        $thrown = 0;
+
+        for ($try = 1; $try <= FetchStationCover::TRIES; $try++) {
+            try {
+                $this->job($http)->handle(['station' => 1]);
+            } catch (\Throwable) {
+                $thrown++;
+            }
+        }
+
+        $this->assertSame(FetchStationCover::TRIES - 1, $thrown, 'the last try returns, so the job never lands in failed_jobs');
+        $this->assertSame(['cover' => 'https://station.example/logo.png', 'image' => null, 'checked' => true], $this->radio->coverOf(1));
+        $this->assertSame([], $this->radio->withoutImage(10), 'and the nightly task does not queue it again');
+    }
+
+    public function test_a_failure_before_an_answer_still_lets_the_cover_be_copied(): void
+    {
+        $this->station(1, 'https://station.example/logo.png');
+        $http = FakeHttp::script([null, [200, self::png()]]);
+
+        try {
+            $this->job($http)->handle(['station' => 1]);
+            $this->fail('a failed connection should throw');
+        } catch (ClientExceptionInterface) {
+        }
+
+        $this->job($http)->handle(['station' => 1]);
+
+        $this->assertNotNull($this->radio->coverOf(1)['image'] ?? null);
     }
 
     public function test_an_address_that_is_not_http_is_a_miss_without_a_request(): void

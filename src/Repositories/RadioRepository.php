@@ -107,6 +107,15 @@ final class RadioRepository
         $this->db->execute('UPDATE radio_stations SET image = ?, image_checked_at = CURRENT_TIMESTAMP WHERE id = ?', [$image, $id]);
     }
 
+    /** A cover fetch got no usable answer; returns how many times that has happened now. */
+    public function recordCoverFailure(int $id): int
+    {
+        $this->db->execute('UPDATE radio_stations SET image_failures = image_failures + 1 WHERE id = ?', [$id]);
+        $row = $this->db->selectOne('SELECT image_failures FROM radio_stations WHERE id = ?', [$id]);
+
+        return $row === null ? 0 : (int) $row['image_failures'];
+    }
+
     /** Likes it, or stops liking it; returns whether it is liked now. */
     public function toggleLike(int $userId, int $stationId): bool
     {
