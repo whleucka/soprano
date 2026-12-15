@@ -80,7 +80,7 @@
             <?php endif ?>
         </div>
         <?php if (($who[$track['id']] ?? null) !== null): ?>
-        <span class="lib-track-who" title="Played last by"><i class="bi bi-person" aria-hidden="true"></i> <?= $this->e($who[$track['id']]) ?></span>
+        <a class="lib-track-who" href="/user/<?= $this->e($who[$track['id']]) ?>" title="Played last by"><i class="bi bi-person" aria-hidden="true"></i> <?= $this->e($who[$track['id']]) ?></a>
         <?php endif ?>
         <?php if (isset($plays[$track['id']])): ?>
         <span class="lib-track-plays" title="<?= $this->e($plays[$track['id']]) ?> <?= $plays[$track['id']] === 1 ? 'play' : 'plays' ?>"><i class="bi bi-play-fill" aria-hidden="true"></i> <?= $this->e($plays[$track['id']]) ?><span class="visually-hidden"> <?= $plays[$track['id']] === 1 ? 'play' : 'plays' ?></span></span>

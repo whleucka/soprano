@@ -9,7 +9,7 @@ use Hydra\Database\Contracts\ConnectionInterface;
 /**
  * Deleting an account, by its owner. Everything that is theirs goes: likes,
  * playlists (and their tracks and members), memberships, podcast progress,
- * preferences, tokens, sign-ins, notifications. Their plays stay, with no
+ * preferences, tokens, sign-ins, notifications, and follows either way. Their plays stay, with no
  * one's name on them, so the library's play counts do not drop; and the
  * request log and the audit keep their rows without the account.
  *
@@ -46,6 +46,9 @@ final readonly class AccountDeletion
             $this->db->execute('DELETE FROM playlist_tracks WHERE playlist_id IN (SELECT id FROM playlists WHERE user_id = ?)', [$userId]);
             $this->db->execute('DELETE FROM playlist_members WHERE playlist_id IN (SELECT id FROM playlists WHERE user_id = ?)', [$userId]);
             $this->db->execute('DELETE FROM playlists WHERE user_id = ?', [$userId]);
+
+            // Keyed on two columns, not user_id: whom they followed, and who followed them.
+            $this->db->execute('DELETE FROM follows WHERE follower_id = ? OR followed_id = ?', [$userId, $userId]);
 
             foreach (self::DELETED as $table) {
                 $this->db->execute("DELETE FROM {$table} WHERE user_id = ?", [$userId]);

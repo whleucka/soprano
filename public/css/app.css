@@ -1009,3 +1009,19 @@
 [data-play].is-failed { border-color: var(--muted); color: var(--muted); }
 
 .lib-grid > li { position: relative; }
+
+/* People: profiles, and the lists of them (specs/people.md) ---------------- */
+
+/* A person's picture is round, a record's square: the two never read as each other. */
+.ppl-avatar .lib-cover { border-radius: 50%; }
+.ppl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.ppl-item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.ppl-card { display: flex; align-items: center; gap: .75rem; min-width: 0; color: inherit; text-decoration: none; }
+.ppl-card:hover .ppl-name { text-decoration: underline; }
+.ppl-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ppl-you { color: var(--muted); font-size: var(--t-small); }
+.ppl-follow { margin: 0; }
+.ppl-note { color: var(--muted); }
+/* Who played a row last is a way to their profile, drawn as the words it was. */
+a.lib-track-who { color: inherit; text-decoration: none; }
+a.lib-track-who:hover { text-decoration: underline; }

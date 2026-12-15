@@ -168,6 +168,25 @@ final readonly class Wrapped
         return $this->remember($key, self::TTL_OPEN, fn (): array => $this->computeAllTime($userId, $zone));
     }
 
+    /**
+     * What a profile shows of someone's listening (specs/people.md): all
+     * time's totals, and their top artists and albums. Cached and keyed as
+     * allTime() is, so a profile opened often costs a lookup.
+     *
+     * @return array{totals: array<string, mixed>, artists: list<array{hash: string, name: string, image: ?string, plays: int}>, albums: list<array{hash: string, title: string, artist: string, cover: ?string, plays: int}>}
+     */
+    public function profile(int $userId, DateTimeZone $zone): array
+    {
+        $key = $this->key('profile', $userId, $zone->getName(), $this->fingerprint($userId));
+
+        /** @var array{totals: array<string, mixed>, artists: list<array{hash: string, name: string, image: ?string, plays: int}>, albums: list<array{hash: string, title: string, artist: string, cover: ?string, plays: int}>} */
+        return $this->remember($key, self::TTL_OPEN, fn (): array => [
+            'totals' => $this->allTime($userId, $zone),
+            'artists' => $this->topArtists($userId, null, null, 6),
+            'albums' => $this->topAlbums($userId, null, null, 6),
+        ]);
+    }
+
     /** @return array<string, mixed> */
     private function computeAllTime(int $userId, DateTimeZone $zone): array
     {

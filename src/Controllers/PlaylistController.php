@@ -36,8 +36,9 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 /**
  * Playlists: the ones someone made, the ones they joined, and "Liked".
  *
- * Someone sees a playlist they own or joined; to anyone else it is a 404,
- * so a hash says nothing about whether it exists. A member may add
+ * Someone sees a playlist they own or joined, or one its owner shows on
+ * their profile (read-only: they may play it, not change it); to anyone
+ * else it is a 404, so a hash says nothing about whether it exists. A member may add
  * and take out tracks (EditPlaylistTracks); renaming, deleting, sharing and
  * saying who is in are the owner's (ManagePlaylist), and a refusal there is a
  * 403, since they can see it. A change is a POST that goes back where it
@@ -241,6 +242,16 @@ final class PlaylistController extends Controller
         return $this->respond->redirect("/playlists/{$playlist->hash}#sharing");
     }
 
+    /** Shown on the owner's profile, or not: `public` is "1" or "0". */
+    #[Route('/playlists/{hash:[0-9a-f]{32}}/public', methods: ['POST'])]
+    public function publish(Request $request, string $hash): Response
+    {
+        $playlist = $this->managed($hash);
+        $this->playlists->setPublic($playlist->id, ParsedBody::fromRequest($request)->string('public') === '1');
+
+        return $this->respond->redirect("/playlists/{$playlist->hash}#sharing");
+    }
+
     /** No invite link. Who has joined stays. */
     #[Route('/playlists/{hash:[0-9a-f]{32}}/invite/off', methods: ['POST'])]
     public function inviteOff(string $hash): Response
@@ -360,6 +371,8 @@ final class PlaylistController extends Controller
             'owned' => $playlist->userId === $this->currentUser->id(),
             'owner' => $this->playlists->ownerName($playlist),
             'manage' => $manage,
+            // Owner or joined: a stranger opening a public playlist may play it, not change it.
+            'member' => $this->gate->allows(EditPlaylistTracks::class, $playlist),
             'count' => count($ids),
             'length' => $this->playlists->runtime($playlist->id),
             'members' => $manage ? $this->playlists->members($playlist->id) : [],
@@ -405,7 +418,7 @@ final class PlaylistController extends Controller
 
     private function visibleOrFail(string $hash): Playlist
     {
-        $playlist = $this->playlists->findVisible($hash, $this->currentUser->id());
+        $playlist = $this->playlists->findViewable($hash, $this->currentUser->id());
 
         return $playlist ?? throw new NotFoundException('There is no such playlist.');
     }

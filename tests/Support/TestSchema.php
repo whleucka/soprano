@@ -317,6 +317,15 @@ final class TestSchema
         );
 
         $pdo->exec(
+            'CREATE TABLE follows (
+                follower_id INTEGER NOT NULL,
+                followed_id INTEGER NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (follower_id, followed_id)
+            )'
+        );
+
+        $pdo->exec(
             'CREATE TABLE playlists (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 hash TEXT NOT NULL UNIQUE,
@@ -324,6 +333,7 @@ final class TestSchema
                 name TEXT NOT NULL,
                 slot TEXT NULL,
                 invite_token TEXT NULL UNIQUE,
+                public INTEGER NOT NULL DEFAULT 0,
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 UNIQUE (user_id, slot)

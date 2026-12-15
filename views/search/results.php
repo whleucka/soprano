@@ -1,5 +1,6 @@
 <?php /** @var \App\View\Template $this */ ?>
 <?php /** @var string $query */ ?>
+<?php /** @var list<array{username: string, avatar: ?string, followed: bool, me: bool}> $people */ ?>
 <?php /** @var list<array{hash: string, name: string, image: ?string}> $artists */ ?>
 <?php /** @var list<array{hash: string, title: string, year: ?int, cover: ?string, artist: string}> $albums */ ?>
 <?php /** @var list<array<string, mixed>> $tracks */ ?>
@@ -10,8 +11,15 @@
 <h1 class="visually-hidden">Search results for <?= $this->e($query) ?></h1>
 <?= $this->partial('search/form', ['query' => $query]) ?>
 
-<?php if ($artists === [] && $albums === [] && $tracks === []): ?>
+<?php if ($people === [] && $artists === [] && $albums === [] && $tracks === []): ?>
 <p class="lib-empty lib-section">Nothing matches &ldquo;<?= $this->e($query) ?>&rdquo;.</p>
+<?php endif ?>
+
+<?php if ($people !== []): ?>
+<section class="lib-section" aria-labelledby="people">
+    <h2 class="lib-h2" id="people">People</h2>
+    <?= $this->partial('people/cards', ['people' => $people, 'back' => $back]) ?>
+</section>
 <?php endif ?>
 
 <?php if ($artists !== []): ?>

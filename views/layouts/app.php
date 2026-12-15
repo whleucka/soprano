@@ -87,6 +87,7 @@
         </button>
         <ul class="dropdown-menu dropdown-menu-end">
             <li><h6 class="dropdown-header"><?= $this->e($user->username) ?></h6></li>
+            <li><a class="dropdown-item" href="/user/<?= $this->e($user->username) ?>">Your profile</a></li>
             <li><a class="dropdown-item" href="/wrapped">Your listening</a></li>
             <?php /* The admin is another layout, with no #view to swap. It is
                the way in for an admin too: the backend shows each person

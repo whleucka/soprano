@@ -42,6 +42,8 @@ final class AccountDeletionFlowTest extends TestCase
         $pdo->exec("INSERT INTO playlists (id, hash, user_id, name) VALUES (1, 'a1', {$this->listener}, 'Mine'), (2, 'b2', {$this->friend}, 'Theirs')");
         $pdo->exec('INSERT INTO playlist_tracks (playlist_id, track_id) VALUES (1, 1), (2, 1)');
         $pdo->exec("INSERT INTO playlist_members (playlist_id, user_id) VALUES (1, {$this->friend}), (2, {$this->listener})");
+        // They follow each other, and the friend follows the admin.
+        $pdo->exec("INSERT INTO follows (follower_id, followed_id) VALUES ({$this->listener}, {$this->friend}), ({$this->friend}, {$this->listener}), ({$this->friend}, 1)");
         $pdo->exec("INSERT INTO user_preferences (user_id, name, value) VALUES ({$this->listener}, 'default_shuffle', '1')");
         $pdo->exec("INSERT INTO activity (user_id, username, method, path, status, duration_ms) VALUES ({$this->listener}, 'listener', 'GET', '/home', 200, 5)");
     }
@@ -83,6 +85,9 @@ final class AccountDeletionFlowTest extends TestCase
         $this->assertSame(0, $this->rowsOf('playlist_tracks', 'playlist_id', 1));
         $this->assertSame(0, $this->rowsOf('playlist_members', 'user_id', $this->listener));
         $this->assertSame(0, $this->rowsOf('activity', 'user_id', $this->listener));
+        $this->assertSame(0, $this->rowsOf('follows', 'follower_id', $this->listener));
+        $this->assertSame(0, $this->rowsOf('follows', 'followed_id', $this->listener));
+        $this->assertSame(1, $this->rowsOf('follows', 'follower_id', $this->friend), 'the friend still follows the admin');
         $this->assertSame(1, (int) $this->app->db()->selectOne('SELECT COUNT(*) AS n FROM track_plays WHERE user_id IS NULL')['n'], 'their play stays, with no name');
         // The request log keeps its rows, with the name taken off.
         $this->assertSame(0, (int) $this->app->db()->selectOne("SELECT COUNT(*) AS n FROM activity WHERE username = 'listener'")['n']);

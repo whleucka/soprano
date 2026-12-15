@@ -1,5 +1,5 @@
 <?php /** @var \Hydra\View\Template $this */ ?>
-<?php /** @var array{shuffle: bool, repeat: string, crossfade: bool, data_saver: bool, transcode: bool} $settings */ ?>
+<?php /** @var array{shuffle: bool, repeat: string, crossfade: bool, data_saver: bool, transcode: bool, share_listening: bool} $settings */ ?>
 <?= $this->partial('admin/settings/nav', ['current' => 'player']) ?>
 
 <form id="player-form"
@@ -45,6 +45,16 @@
             <label class="form-check-label" for="player-data-saver">Data saver</label>
         </div>
         <p class="form-text">Shrinks big MP3s and other lossy files to Opus too, for mobile data.</p>
+    </fieldset>
+
+    <fieldset class="mb-4">
+        <legend class="form-label">Profile</legend>
+        <div class="form-check form-switch">
+            <input type="hidden" name="share_listening" value="0">
+            <input class="form-check-input" type="checkbox" role="switch" id="player-share-listening" name="share_listening" value="1"<?= $settings['share_listening'] ? ' checked' : '' ?>>
+            <label class="form-check-label" for="player-share-listening">Show my listening on my profile</label>
+        </div>
+        <p class="form-text">What you played lately, your top artists and albums, and your totals, for anyone signed in here; and your plays in other people's &ldquo;Others played&rdquo;. Off, your profile shows only your name, who you follow, and the playlists you chose to show.</p>
     </fieldset>
 
     <div class="admin-form-actions">

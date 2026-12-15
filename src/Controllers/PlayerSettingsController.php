@@ -55,6 +55,7 @@ final class PlayerSettingsController
 
         // Not audited, like the theme: nobody needs to ask who chose their own shuffle.
         $this->settings->save($id, $shuffle, $repeat, $input->string('crossfade') === '1', $input->string('data_saver') === '1', $input->string('transcode') === '1');
+        $this->settings->shareListening($id, $input->string('share_listening') !== '0');
         $this->session->applyDefaults($shuffle, $this->settings->of($id)['repeat']);
 
         $blueprint = $this->registry->find('settings') ?? throw new NotFoundException;

@@ -21,7 +21,7 @@ use Hydra\Database\Placeholders;
  */
 final class PlaylistRepository
 {
-    private const COLUMNS = 'p.id, p.hash, p.user_id, p.name, p.slot, p.invite_token';
+    private const COLUMNS = 'p.id, p.hash, p.user_id, p.name, p.slot, p.invite_token, p.public';
 
     public function __construct(private readonly ConnectionInterface $db) {}
 
@@ -35,6 +35,54 @@ final class PlaylistRepository
         );
 
         return $row === null ? null : Playlist::fromRow($row);
+    }
+
+    /**
+     * The playlist, when $userId may open it: they own it or joined it, or
+     * its owner shows it on their profile. Opening is not editing:
+     * EditPlaylistTracks still asks findVisible()'s question.
+     */
+    public function findViewable(string $hash, int $userId): ?Playlist
+    {
+        $row = $this->db->selectOne(
+            'SELECT ' . self::COLUMNS . ' FROM playlists p
+             WHERE p.hash = ? AND ((p.public = 1 AND p.slot IS NULL) OR p.user_id = ? OR EXISTS (SELECT 1 FROM playlist_members m WHERE m.playlist_id = p.id AND m.user_id = ?))',
+            [$hash, $userId, $userId],
+        );
+
+        return $row === null ? null : Playlist::fromRow($row);
+    }
+
+    /**
+     * The playlists $userId shows on their profile, the most recently
+     * changed first.
+     *
+     * @return list<array{hash: string, name: string, tracks: int, cover: ?string}>
+     */
+    public function publicOf(int $userId): array
+    {
+        $rows = $this->db->select(
+            'SELECT p.hash, p.name,
+                    (SELECT COUNT(*) FROM playlist_tracks pt WHERE pt.playlist_id = p.id) AS tracks,
+                    (SELECT al.cover FROM playlist_tracks pt JOIN tracks t ON t.id = pt.track_id JOIN albums al ON al.id = t.album_id
+                     WHERE pt.playlist_id = p.id ORDER BY pt.id LIMIT 1) AS cover
+             FROM playlists p
+             WHERE p.user_id = ? AND p.public = 1 AND p.slot IS NULL
+             ORDER BY p.updated_at DESC, p.id DESC',
+            [$userId],
+        );
+
+        return array_map(static fn (array $r): array => [
+            'hash' => (string) $r['hash'],
+            'name' => (string) $r['name'],
+            'tracks' => (int) $r['tracks'],
+            'cover' => $r['cover'] === null ? null : (string) $r['cover'],
+        ], $rows);
+    }
+
+    public function setPublic(int $id, bool $public): void
+    {
+        $this->db->execute('UPDATE playlists SET public = ? WHERE id = ?', [$public ? 1 : 0, $id]);
     }
 
     public function findByInvite(string $token): ?Playlist

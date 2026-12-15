@@ -10,6 +10,7 @@ use App\Repositories\PreferenceRepository;
  * A listener's player defaults, kept as preferences: how a first queue
  * starts (shuffle, repeat), whether tracks crossfade, and what the stream
  * sends (data saver, encodes at all). PlayerSession and Playback read them.
+ * Whether others see what they play is set on the same screen.
  */
 final readonly class PlayerSettings
 {
@@ -23,9 +24,11 @@ final readonly class PlayerSettings
 
     public const TRANSCODE = Playback::PREFERENCE;
 
+    public const SHARE_LISTENING = PreferenceRepository::SHARE_LISTENING;
+
     public function __construct(private PreferenceRepository $preferences) {}
 
-    /** @return array{shuffle: bool, repeat: string, crossfade: bool, data_saver: bool, transcode: bool} */
+    /** @return array{shuffle: bool, repeat: string, crossfade: bool, data_saver: bool, transcode: bool, share_listening: bool} */
     public function of(int $userId): array
     {
         $all = $this->preferences->all($userId);
@@ -39,7 +42,19 @@ final readonly class PlayerSettings
             // On unless turned off, as Playback reads it: without an encode a
             // lossless track stalls on a weak connection.
             'transcode' => ($all[self::TRANSCODE] ?? '1') !== '0',
+            'share_listening' => ($all[self::SHARE_LISTENING] ?? '1') !== '0',
         ];
+    }
+
+    public function sharesListening(int $userId): bool
+    {
+        return $this->preferences->get($userId, self::SHARE_LISTENING, '1') !== '0';
+    }
+
+    /** Apart from save(): the import sets the player's defaults and has no say in this. */
+    public function shareListening(int $userId, bool $share): void
+    {
+        $this->preferences->set($userId, self::SHARE_LISTENING, $share ? '1' : '0');
     }
 
     /** A repeat mode this does not know is saved as off. */

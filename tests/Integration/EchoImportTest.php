@@ -89,7 +89,7 @@ final class EchoImportTest extends TestCase
         $this->assertTrue(password_verify('player secret', (string) $users[0]['password_hash']));
 
         $kara = new PlayerSettings(new PreferenceRepository(new PdoConnection($this->pdo)));
-        $this->assertSame(['shuffle' => true, 'repeat' => 'all', 'crossfade' => false, 'data_saver' => true, 'transcode' => false], $kara->of((int) $users[1]['id']));
+        $this->assertSame(['shuffle' => true, 'repeat' => 'all', 'crossfade' => false, 'data_saver' => true, 'transcode' => false, 'share_listening' => true], $kara->of((int) $users[1]['id']));
     }
 
     public function test_what_they_made_is_joined_to_the_library_by_path(): void

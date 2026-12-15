@@ -167,7 +167,7 @@ final class PlaylistFlowTest extends TestCase
         $this->app->login('member');
         $road = '/playlists/' . self::ROAD;
 
-        $this->app->http()->get($road)->assertOk()->assertSee('By owner')->assertSee('Leave')->assertDontSee('Rename')->assertDontSee(self::TOKEN);
+        $this->app->http()->get($road)->assertOk()->assertSee('By <a href="/user/owner">owner</a>')->assertSee('Leave')->assertDontSee('Rename')->assertDontSee(self::TOKEN);
         $this->app->http()->post("{$road}/rename", ['title' => 'Taken'])->assertStatus(403);
         $this->app->http()->post("{$road}/delete")->assertStatus(403);
         $this->app->http()->post("{$road}/invite")->assertStatus(403);

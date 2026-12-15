@@ -7,6 +7,8 @@ namespace App\Controllers;
 use App\Auth\CurrentUser;
 use App\Repositories\SearchRepository;
 use App\Repositories\TrackRepository;
+use App\Repositories\UserRepository;
+use App\View\People;
 use Hydra\Auth\AuthenticateMiddleware;
 use Hydra\Http\Attributes\Route;
 use Hydra\Http\Attributes\RouteGroup;
@@ -22,11 +24,13 @@ use Psr\Http\Message\ServerRequestInterface as Request;
  * for.
  *
  * The query is in the URL, so a search can be bookmarked, shared and gone back to. Results come in
- * three groups (artists, albums, tracks), each capped.
+ * four groups (people, artists, albums, tracks), each capped.
  */
 #[RouteGroup(prefix: '/search', middleware: [AuthenticateMiddleware::class])]
 final class SearchController extends Controller
 {
+    public const PEOPLE = 12;
+
     public const ARTISTS = 12;
 
     public const ALBUMS = 12;
@@ -45,6 +49,8 @@ final class SearchController extends Controller
         private readonly SearchRepository $search,
         private readonly TrackRepository $tracks,
         private readonly CurrentUser $currentUser,
+        private readonly UserRepository $users,
+        private readonly People $people,
     ) {
         parent::__construct($respond, $view);
     }
@@ -64,6 +70,7 @@ final class SearchController extends Controller
 
         return $this->render('search/results', [
             'query' => $query,
+            'people' => $this->people->cards($this->users->search($query, self::PEOPLE), $this->currentUser->id()),
             'artists' => $this->search->artists($query, self::ARTISTS),
             'albums' => $this->search->albums($query, self::ALBUMS),
             'tracks' => $this->tracks->rows($this->search->tracks($query, self::TRACKS), $this->currentUser->id()),

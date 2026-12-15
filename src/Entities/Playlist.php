@@ -7,7 +7,8 @@ namespace App\Entities;
 /**
  * A playlist row. `hash` is its public handle (random, not derived from
  * anything); `slot` names a generated mix and is null for one someone made;
- * `inviteToken` is the live collaborator link, null when sharing is off.
+ * `inviteToken` is the live collaborator link, null when sharing is off;
+ * `public` shows it on its owner's profile, for anyone to open and play.
  */
 final readonly class Playlist
 {
@@ -18,6 +19,7 @@ final readonly class Playlist
         public string $name,
         public ?string $slot,
         public ?string $inviteToken,
+        public bool $public = false,
     ) {}
 
     /** @param array<string, mixed> $row */
@@ -30,6 +32,7 @@ final readonly class Playlist
             (string) $row['name'],
             $row['slot'] === null ? null : (string) $row['slot'],
             $row['invite_token'] === null ? null : (string) $row['invite_token'],
+            (bool) ($row['public'] ?? false),
         );
     }
 

@@ -68,7 +68,8 @@ final class ListeningRepository
      * Everyone else's listening since $since, newest first, one row per track
      * with its latest play and who played it: the household, as one listener
      * sees it. A play whose account was deleted is somebody else's, with no
-     * name. Skips count, as in recentlyPlayed().
+     * name; a listener who keeps their listening to themselves is left out.
+     * Skips count, as in recentlyPlayed().
      *
      * @return list<array{track_id: int, username: ?string, played_at: string}>
      */
@@ -77,7 +78,7 @@ final class ListeningRepository
         $rows = $this->db->select(
             'SELECT g.track_id, u.username, lp.created_at
              FROM (SELECT track_id, MAX(id) AS last_play
-                   FROM track_plays WHERE created_at > ? AND (user_id IS NULL OR user_id <> ?)
+                   FROM track_plays tp WHERE tp.created_at > ? AND (tp.user_id IS NULL OR (tp.user_id <> ? AND ' . PreferenceRepository::sharesListening('tp') . '))
                    GROUP BY track_id ORDER BY last_play DESC LIMIT ?) g
              JOIN track_plays lp ON lp.id = g.last_play
              LEFT JOIN users u ON u.id = lp.user_id

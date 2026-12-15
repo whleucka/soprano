@@ -10,6 +10,7 @@ use Hydra\Admin\Live\ModuleChanges;
 use Hydra\Auth\Contracts\EmailUserProviderInterface;
 use Hydra\Auth\Contracts\UserProviderInterface;
 use Hydra\Database\Contracts\ConnectionInterface;
+use Hydra\Database\Placeholders;
 
 /**
  * Every query against the users table, and the app's answer to the auth
@@ -50,6 +51,48 @@ final class UserRepository implements UserProviderInterface, EmailUserProviderIn
         );
 
         return $row === null ? null : User::fromRow($row);
+    }
+
+    /**
+     * People whose username has $query in it: the name itself first, then
+     * names that start with it, then the rest, alphabetically within each.
+     * `_` is a LIKE wildcard and a character usernames have, so it and `%`
+     * are matched as themselves.
+     *
+     * @return list<User>
+     */
+    public function search(string $query, int $limit): array
+    {
+        $escaped = strtr($query, ['!' => '!!', '%' => '!%', '_' => '!_']);
+        $rows = $this->db->select(
+            'SELECT ' . self::COLUMNS . " FROM users WHERE LOWER(username) LIKE LOWER(?) ESCAPE '!'
+             ORDER BY CASE WHEN LOWER(username) = LOWER(?) THEN 0 WHEN LOWER(username) LIKE LOWER(?) ESCAPE '!' THEN 1 ELSE 2 END, username
+             LIMIT " . max(1, $limit),
+            ["%{$escaped}%", $query, "{$escaped}%"],
+        );
+
+        return array_map(User::fromRow(...), $rows);
+    }
+
+    /**
+     * Accounts by id, in the order asked; an id with no account is left out.
+     *
+     * @param list<int> $ids
+     * @return list<User>
+     */
+    public function byIds(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        $found = [];
+
+        foreach ($this->db->select('SELECT ' . self::COLUMNS . ' FROM users WHERE id IN (' . Placeholders::list($ids) . ')', $ids) as $row) {
+            $found[(int) $row['id']] = User::fromRow($row);
+        }
+
+        return array_values(array_filter(array_map(static fn (int $id): ?User => $found[$id] ?? null, $ids)));
     }
 
     /** Case-insensitive under the column's collation, the same as the unique key. */

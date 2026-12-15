@@ -17,6 +17,7 @@ use App\Controllers\PlayerSettingsController;
 use App\Controllers\PlaylistController;
 use App\Controllers\PlaylistInviteController;
 use App\Controllers\PodcastController;
+use App\Controllers\ProfileController;
 use App\Controllers\QueueController;
 use App\Controllers\RadioController;
 use App\Controllers\SearchController;
@@ -166,6 +167,7 @@ final class AppServiceProvider extends ServiceProvider
         PodcastController::class,
         PlayerSettingsController::class,
         WrappedController::class,
+        ProfileController::class,
         StatusController::class,
     ];
 
