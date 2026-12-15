@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Auth\CurrentUser;
+use App\Podcasts\Podcasts;
+use App\Repositories\PlaylistRepository;
+use App\Repositories\RadioRepository;
 use App\Repositories\SearchRepository;
 use App\Repositories\TrackRepository;
 use App\Repositories\UserRepository;
@@ -24,7 +27,9 @@ use Psr\Http\Message\ServerRequestInterface as Request;
  * for.
  *
  * The query is in the URL, so a search can be bookmarked, shared and gone back to. Results come in
- * four groups (people, artists, albums, tracks), each capped.
+ * groups, each capped: people, artists, albums, playlists, stations,
+ * podcasts and tracks. Podcasts are the shows kept here: ListenNotes is
+ * asked only from the "all podcasts" link, since its plan counts requests.
  */
 #[RouteGroup(prefix: '/search', middleware: [AuthenticateMiddleware::class])]
 final class SearchController extends Controller
@@ -32,6 +37,12 @@ final class SearchController extends Controller
     public const PEOPLE = 12;
 
     public const ARTISTS = 12;
+
+    public const PLAYLISTS = 12;
+
+    public const STATIONS = 12;
+
+    public const PODCASTS = 12;
 
     public const ALBUMS = 12;
 
@@ -51,6 +62,9 @@ final class SearchController extends Controller
         private readonly CurrentUser $currentUser,
         private readonly UserRepository $users,
         private readonly People $people,
+        private readonly PlaylistRepository $playlists,
+        private readonly RadioRepository $radio,
+        private readonly Podcasts $podcasts,
     ) {
         parent::__construct($respond, $view);
     }
@@ -68,8 +82,14 @@ final class SearchController extends Controller
             ]);
         }
 
+        $me = $this->currentUser->id();
+
         return $this->render('search/results', [
             'query' => $query,
+            'playlists' => $this->playlists->search($me, $query, self::PLAYLISTS),
+            'stations' => $this->radio->search($me, $query, self::STATIONS),
+            'podcasts' => $this->podcasts->known($me, $query, self::PODCASTS),
+            'allPodcasts' => $this->podcasts->enabled() ? '/podcasts/search?' . http_build_query(['q' => $query]) : null,
             'people' => $this->people->cards($this->users->search($query, self::PEOPLE), $this->currentUser->id()),
             'artists' => $this->search->artists($query, self::ARTISTS),
             'albums' => $this->search->albums($query, self::ALBUMS),

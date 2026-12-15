@@ -121,6 +121,42 @@
         markCurrent();
     }
 
+    /* The top bar's search box is the only one (views/layouts/app.php). It
+       is drawn once and kept across page swaps, so it is told the page:
+       results show their query in it, to change in place; Search with
+       nothing searched (the sidebar's link, the phone's tab) puts the cursor
+       in it; any other page empties it. Only when the address changes, and
+       never under someone typing. */
+    let searched = null;
+
+    function syncSearch() {
+        const box = document.querySelector('.ls-search input[name="q"]');
+        const url = new URL(window.location.href);
+
+        if (box === null || url.href === searched || document.activeElement === box) {
+            return;
+        }
+
+        searched = url.href;
+        const onSearch = url.pathname.replace(/\/+$/, '') === '/search';
+        box.value = onSearch ? (url.searchParams.get('q') ?? '') : '';
+
+        if (onSearch && box.value === '') {
+            box.focus();
+        }
+    }
+
+    ['htmx:after:history:push', 'htmx:after:history:replace', 'htmx:after:history:update', 'htmx:after:settle'].forEach(function (name) {
+        document.addEventListener(name, syncSearch);
+    });
+    window.addEventListener('popstate', function () { setTimeout(syncSearch, 0); });
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', syncSearch);
+    } else {
+        syncSearch();
+    }
+
     /* The queue panel beside the page (views/layouts/app.php), on a screen
        wide enough for it. The sidebar's Queue link opens and closes it there;
        anywhere narrower the link goes to the queue page, as it always did.
@@ -213,5 +249,5 @@
         setTimeout(placePanel, 0);
     }
 
-    window.SopranoShell = { intoView, leaveFor, markCurrent, placePanel };
+    window.SopranoShell = { intoView, leaveFor, markCurrent, placePanel, syncSearch };
 })();

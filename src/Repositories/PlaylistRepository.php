@@ -80,6 +80,40 @@ final class PlaylistRepository
         ], $rows);
     }
 
+    /**
+     * Playlists whose name has $query in it, of the ones search offers
+     * $userId: their own, the ones they joined, and the ones people they
+     * follow show on their profiles. Their own first, then by name.
+     *
+     * @return list<array{hash: string, name: string, owner: string, owned: bool, tracks: int, cover: ?string}>
+     */
+    public function search(int $userId, string $query, int $limit): array
+    {
+        $rows = $this->db->select(
+            'SELECT p.hash, p.name, u.username AS owner, CASE WHEN p.user_id = ? THEN 1 ELSE 0 END AS owned,
+                    (SELECT COUNT(*) FROM playlist_tracks pt WHERE pt.playlist_id = p.id) AS tracks,
+                    (SELECT al.cover FROM playlist_tracks pt JOIN tracks t ON t.id = pt.track_id JOIN albums al ON al.id = t.album_id
+                     WHERE pt.playlist_id = p.id ORDER BY pt.id LIMIT 1) AS cover
+             FROM playlists p JOIN users u ON u.id = p.user_id
+             WHERE p.slot IS NULL AND ' . Like::condition('p.name') . '
+               AND (p.user_id = ?
+                    OR EXISTS (SELECT 1 FROM playlist_members m WHERE m.playlist_id = p.id AND m.user_id = ?)
+                    OR (p.public = 1 AND EXISTS (SELECT 1 FROM follows f WHERE f.follower_id = ? AND f.followed_id = p.user_id)))
+             ORDER BY owned DESC, ' . Like::rank('p.name') . ', p.name
+             LIMIT ' . max(1, $limit),
+            [$userId, Like::contains($query), $userId, $userId, $userId, ...Like::rankParams($query)],
+        );
+
+        return array_map(static fn (array $r): array => [
+            'hash' => (string) $r['hash'],
+            'name' => (string) $r['name'],
+            'owner' => (string) $r['owner'],
+            'owned' => (bool) $r['owned'],
+            'tracks' => (int) $r['tracks'],
+            'cover' => $r['cover'] === null ? null : (string) $r['cover'],
+        ], $rows);
+    }
+
     public function setPublic(int $id, bool $public): void
     {
         $this->db->execute('UPDATE playlists SET public = ? WHERE id = ?', [$public ? 1 : 0, $id]);

@@ -9,7 +9,6 @@
 
 <p class="lib-kind"><a href="/podcasts">Podcasts</a></p>
 <h1 class="lib-title"><?= $this->e($heading) ?></h1>
-<?= $this->partial('podcasts/search-form', ['query' => $query]) ?>
 <div class="lib-section">
 <?php if ($shows === []): ?>
 <p class="lib-empty"><?= $this->e($empty) ?></p>

@@ -16,6 +16,26 @@ final class RadioRepository
     public function __construct(private readonly ConnectionInterface $db) {}
 
     /**
+     * Stations whose name, city or province has $query in it, for search: a
+     * name match before a place match, then by name.
+     *
+     * @return list<array{id: int, hash: string, name: string, cover: ?string, country: ?string, location: string, liked: bool}>
+     */
+    public function search(int $userId, string $query, int $limit): array
+    {
+        $like = Like::contains($query);
+
+        return $this->map($this->db->select(
+            'SELECT ' . self::COLUMNS . ', CASE WHEN l.user_id IS NULL THEN 0 ELSE 1 END AS liked
+             FROM radio_stations rs LEFT JOIN radio_station_likes l ON l.radio_station_id = rs.id AND l.user_id = ?
+             WHERE ' . Like::condition('rs.name') . ' OR ' . Like::condition('rs.city') . ' OR ' . Like::condition('rs.province') . '
+             ORDER BY ' . Like::rank('rs.name') . ', CASE WHEN ' . Like::condition('rs.name') . ' THEN 0 ELSE 1 END, rs.name, rs.city
+             LIMIT ' . max(1, $limit),
+            [$userId, $like, $like, $like, ...Like::rankParams($query), $like],
+        ));
+    }
+
+    /**
      * Every station, by country, then province, city and name; those with
      * no country last.
      *

@@ -5,8 +5,8 @@
 <?php $this->extends('layouts/app') ?>
 <?php $this->start('title') ?>Search · Soprano<?php $this->stop() ?>
 
-<h1 class="lib-title">Search</h1>
-<?= $this->partial('search/form', ['query' => $query]) ?>
+<?php /* The search box is the top bar's: this page puts the cursor in it (public/js/shell.js). */ ?>
+<h1 class="lib-title">Browse</h1>
 
 <?php foreach ([['genres', 'Genres', $genres], ['decades', 'Decades', $decades]] as [$id, $heading, $list]): ?>
 <?php if ($list !== []): ?>

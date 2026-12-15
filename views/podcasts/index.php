@@ -11,7 +11,6 @@
 <div class="alert alert-secondary" role="status"><?= $this->e($problem) ?></div>
 <?php else: ?>
 <div class="pod-tools">
-    <?= $this->partial('podcasts/search-form', ['query' => '']) ?>
     <?php /* "Just listen": an episode ListenNotes picks at random. */ ?>
     <button class="btn btn-outline-secondary" type="button" data-play="/player/just-listen"><i class="bi bi-shuffle" aria-hidden="true"></i> Just listen</button>
 </div>

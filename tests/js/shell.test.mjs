@@ -42,6 +42,8 @@ let bodyListeners;
 let isWide;
 let appError;
 let main;
+let box;
+let doc;
 
 /** The sidebar's Queue link, which toggles the panel on a wide screen. */
 class FakeToggle {
@@ -67,6 +69,7 @@ function load(keepStorage = false) {
     main = new FakeElement('main');
     main.scrollTop = 0;
     main.classList = { contains: (name) => name === 'ls-main' };
+    box = { value: '', focused: 0, focus() { this.focused++; doc.activeElement = this; } };
     toggles = [];
     stored = keepStorage ? stored : {};
     bodyListeners = {};
@@ -78,11 +81,12 @@ function load(keepStorage = false) {
         matchMedia: () => ({ get matches() { return isWide; }, addEventListener: () => {} }),
         localStorage: { getItem: (k) => stored[k] ?? null, setItem: (k, v) => { stored[k] = String(v); } },
     };
-    const document = {
+    const document = doc = {
         readyState: 'complete',
+        activeElement: null,
         addEventListener: (name, handler) => (listeners[name] ??= []).push(handler),
         querySelectorAll: (selector) => (selector.includes('data-queue-toggle') ? toggles : links),
-        querySelector: (selector) => (selector === '.ls-main' ? main : null),
+        querySelector: (selector) => ({ '.ls-main': main, '.ls-search input[name="q"]': box })[selector] ?? null,
         getElementById: (id) => ({ 'queue-panel': panel, 'app-error': appError })[id] ?? null,
         body: { addEventListener: (name, handler) => (bodyListeners[name] ??= []).push(handler) },
     };
@@ -307,5 +311,48 @@ describe('the queue panel beside the page', () => {
         win.location.pathname = '/queue';
         shell.placePanel();
         assert.equal(panel.hidden, true);
+    });
+});
+
+describe('the top bar\'s search box', () => {
+    beforeEach(load);
+
+    /** The address changes to $path, as a boosted link or back and forward leave it. */
+    function goTo(path) {
+        doc.activeElement = null;
+        win.location.href = 'http://soprano.test' + path;
+        win.location.pathname = new URL(win.location.href).pathname;
+        (listeners['htmx:after:history:push'] ?? []).forEach((handler) => handler({}));
+    }
+
+    it('shows the query on its results, to change in place', () => {
+        goTo('/search?q=road+trip');
+
+        assert.equal(box.value, 'road trip');
+        assert.equal(box.focused, 0, 'results do not pull the keyboard up');
+    });
+
+    it('takes the cursor on Search with nothing searched, and is emptied elsewhere', () => {
+        goTo('/search?q=halifax');
+        goTo('/search');
+
+        assert.equal(box.value, '');
+        assert.equal(box.focused, 1);
+
+        box.value = 'typed, then left';
+        goTo('/album/abc');
+        assert.equal(box.value, '');
+    });
+
+    it('leaves alone what someone is typing, and a page settling again', () => {
+        goTo('/search?q=first');
+        box.value = 'firs';
+        doc.activeElement = box;
+        (listeners['htmx:after:settle'] ?? []).forEach((handler) => handler({}));
+        assert.equal(box.value, 'firs');
+
+        doc.activeElement = null;
+        shell.syncSearch();
+        assert.equal(box.value, 'firs', 'the same address is not drawn again');
     });
 });

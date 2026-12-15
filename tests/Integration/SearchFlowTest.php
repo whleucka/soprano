@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration;
 
+use App\Config\PodcastConfig;
 use App\Library\SearchIndex;
+use App\Tests\Support\FakeHttp;
 use App\Tests\Support\LibraryRows;
 use App\Tests\Support\TestApp;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Client\ClientInterface;
 
 /** Search, browse by genre and decade, and the search text behind them. */
 #[CoversNothing]
@@ -53,7 +56,8 @@ final class SearchFlowTest extends TestCase
     {
         $this->app->http()->get('/search?q=back')
             ->assertOk()
-            ->assertSee('value="back"')
+            ->assertSee('Results for &ldquo;back&rdquo;')
+            ->assertDontSee('<input class="form-control" type="search"')
             ->assertSeeInOrder(['Artists', 'The Back Row', 'Albums', 'Back in Black', 'Tracks']);
     }
 
@@ -178,5 +182,68 @@ final class SearchFlowTest extends TestCase
         ));
 
         $this->assertSame('creme brulee', $this->app->db()->selectOne('SELECT search_title FROM tracks')['search_title'] ?? null);
+    }
+
+    public function test_browse_has_no_box_of_its_own(): void
+    {
+        $this->app->http()->get('/search')->assertOk()
+            ->assertSee('<h1 class="lib-title">Browse</h1>')
+            ->assertDontSee('id="search-q"');
+    }
+
+    public function test_stations_match_by_name_or_place(): void
+    {
+        $pdo = $this->app->pdo();
+        $pdo->exec("INSERT INTO radio_stations (hash, name, city, province, src) VALUES
+            ('" . md5('s1') . "', 'Back Porch Radio', 'Moncton', 'NB', 'https://s/1'),
+            ('" . md5('s2') . "', 'CBC Music', 'Halifax', 'NS', 'https://s/2'),
+            ('" . md5('s3') . "', 'Jazz FM', 'Toronto', 'ON', 'https://s/3')");
+
+        $this->app->http()->get('/search?q=back')
+            ->assertSeeInOrder(['Stations', 'Back Porch Radio', 'Tracks'])
+            ->assertSee('data-play="/player/play/radio/' . md5('s1') . '"');
+        $this->app->http()->get('/search?q=halifax')->assertSee('CBC Music')->assertDontSee('Jazz FM');
+    }
+
+    public function test_podcasts_are_the_shows_kept_here_and_a_link_to_all_of_them(): void
+    {
+        // ListenNotes on, with nothing scripted: a request to it would fail the test.
+        $http = FakeHttp::script([]);
+        $this->app->container()->instance(PodcastConfig::class, new PodcastConfig('key'));
+        $this->app->container()->instance(ClientInterface::class, $http);
+        $this->app->pdo()->exec("INSERT INTO podcasts (hash, title, publisher) VALUES ('" . md5('p1') . "', 'Back to Work', 'Relay')");
+
+        $this->app->http()->get('/search?q=relay')
+            ->assertSeeInOrder(['Podcasts', 'Back to Work', 'Search all podcasts for &ldquo;relay&rdquo;'])
+            ->assertSee('href="/podcasts/search?q=relay"');
+        $this->assertSame([], $http->sent(), 'answered without asking ListenNotes');
+    }
+
+    public function test_with_podcasts_off_there_is_no_link_to_search_them(): void
+    {
+        $this->app->http()->get('/search?q=back')->assertDontSee('Search all podcasts');
+    }
+
+    public function test_playlists_are_mine_joined_or_shown_by_people_i_follow(): void
+    {
+        $me = (int) $this->app->db()->selectOne("SELECT id FROM users WHERE username = 'listener'")['id'];
+        $followed = $this->app->seed('followed');
+        $stranger = $this->app->seed('stranger');
+        $pdo = $this->app->pdo();
+        $pdo->exec("INSERT INTO follows (follower_id, followed_id) VALUES ({$me}, {$followed})");
+        $pdo->exec("INSERT INTO playlists (hash, user_id, name, public, slot) VALUES
+            ('" . md5('l1') . "', {$me}, 'Road Mine', 0, NULL),
+            ('" . md5('l2') . "', {$followed}, 'Road Followed Shown', 1, NULL),
+            ('" . md5('l3') . "', {$followed}, 'Road Followed Private', 0, NULL),
+            ('" . md5('l4') . "', {$stranger}, 'Road Stranger Shown', 1, NULL),
+            ('" . md5('l5') . "', {$stranger}, 'Road Joined', 0, NULL),
+            ('" . md5('l6') . "', {$me}, 'Road Daily Mix', 0, 'daily-1')");
+        $pdo->exec("INSERT INTO playlist_members (playlist_id, user_id) SELECT id, {$me} FROM playlists WHERE name = 'Road Joined'");
+
+        $this->app->http()->get('/search?q=road')
+            ->assertSeeInOrder(['Playlists', 'Road Mine', 'Road Followed Shown', 'followed ·', 'Road Joined'])
+            ->assertDontSee('Road Followed Private')
+            ->assertDontSee('Road Stranger Shown')
+            ->assertDontSee('Road Daily Mix');
     }
 }

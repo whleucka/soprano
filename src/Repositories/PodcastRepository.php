@@ -34,6 +34,27 @@ final class PodcastRepository
     }
 
     /**
+     * Shows kept here (someone liked them) whose title or publisher has
+     * $query in it: search's answer that never asks ListenNotes.
+     *
+     * @return list<array{hash: string, title: string, publisher: string, image: ?string, total_episodes: int}>
+     */
+    public function search(string $query, int $limit): array
+    {
+        $like = Like::contains($query);
+        $rows = $this->db->select(
+            'SELECT p.hash, p.title, p.publisher, p.image, p.thumbnail, p.total_episodes
+             FROM podcasts p
+             WHERE ' . Like::condition('p.title') . ' OR ' . Like::condition('p.publisher') . '
+             ORDER BY ' . Like::rank('p.title') . ', p.title
+             LIMIT ' . max(1, $limit),
+            [$like, $like, ...Like::rankParams($query)],
+        );
+
+        return array_map(self::map(...), $rows);
+    }
+
+    /**
      * The snapshot of one show, liked by anyone; null when nobody has.
      *
      * @return array{hash: string, title: string, publisher: string, image: ?string, total_episodes: int}|null

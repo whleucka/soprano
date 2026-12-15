@@ -55,20 +55,18 @@ final class UserRepository implements UserProviderInterface, EmailUserProviderIn
 
     /**
      * People whose username has $query in it: the name itself first, then
-     * names that start with it, then the rest, alphabetically within each.
-     * `_` is a LIKE wildcard and a character usernames have, so it and `%`
-     * are matched as themselves.
+     * names that start with it, then the rest, alphabetically within each
+     * (Like matches `_`, which usernames have, as itself).
      *
      * @return list<User>
      */
     public function search(string $query, int $limit): array
     {
-        $escaped = strtr($query, ['!' => '!!', '%' => '!%', '_' => '!_']);
         $rows = $this->db->select(
-            'SELECT ' . self::COLUMNS . " FROM users WHERE LOWER(username) LIKE LOWER(?) ESCAPE '!'
-             ORDER BY CASE WHEN LOWER(username) = LOWER(?) THEN 0 WHEN LOWER(username) LIKE LOWER(?) ESCAPE '!' THEN 1 ELSE 2 END, username
-             LIMIT " . max(1, $limit),
-            ["%{$escaped}%", $query, "{$escaped}%"],
+            'SELECT ' . self::COLUMNS . ' FROM users WHERE ' . Like::condition('username') . '
+             ORDER BY ' . Like::rank('username') . ', username
+             LIMIT ' . max(1, $limit),
+            [Like::contains($query), ...Like::rankParams($query)],
         );
 
         return array_map(User::fromRow(...), $rows);

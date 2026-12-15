@@ -644,11 +644,6 @@
 
 /* Search and browse ---------------------------------------------------------- */
 
-.search-form {
-    max-width: 36rem;
-    margin: var(--s-3) 0 var(--s-5);
-}
-
 .browse-tiles {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
@@ -779,7 +774,7 @@
 
 /* Podcasts ------------------------------------------------------------------- */
 
-/* Search and "just listen" side by side, wrapping to two lines on a phone. */
+/* "Just listen", under the heading. */
 .pod-tools {
     display: flex;
     flex-wrap: wrap;
@@ -787,7 +782,6 @@
     align-items: center;
 }
 
-.pod-tools > form { flex: 1 1 18rem; }
 
 .pod-genres {
     display: flex;

@@ -162,6 +162,23 @@ final readonly class Podcasts
     }
 
     /**
+     * Shows kept here that match $query, as cards: search's podcasts,
+     * which cost no ListenNotes request.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function known(int $userId, string $query, int $limit): array
+    {
+        $shows = $this->likes->search($query, $limit);
+        $liked = $shows === [] ? [] : $this->likes->likedAmong($userId, array_column($shows, 'hash'));
+
+        return array_map(fn (array $show): array => $show + [
+            'art' => $this->artwork->url($show['image']),
+            'liked' => isset($liked[$show['hash']]),
+        ], $shows);
+    }
+
+    /**
      * Episodes the listener is partway through, the latest first.
      *
      * @return list<array<string, mixed>>
