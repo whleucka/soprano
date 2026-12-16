@@ -44,6 +44,7 @@ let appError;
 let main;
 let box;
 let doc;
+let toTop;
 
 /** The sidebar's Queue link, which toggles the panel on a wide screen. */
 class FakeToggle {
@@ -69,6 +70,16 @@ function load(keepStorage = false) {
     main = new FakeElement('main');
     main.scrollTop = 0;
     main.classList = { contains: (name) => name === 'ls-main' };
+    main.attributes = {};
+    main.focused = 0;
+    main.scrollTo = (options) => { main.scrolledTo = options; };
+    main.setAttribute = (name, value) => { main.attributes[name] = value; };
+    main.focus = () => { main.focused++; };
+    toTop = {
+        shown: false,
+        classList: { toggle: (name, on) => { if (name === 'is-shown') toTop.shown = on; } },
+        closest: (selector) => (selector === '[data-to-top]' ? toTop : null),
+    };
     box = { value: '', focused: 0, focus() { this.focused++; doc.activeElement = this; } };
     toggles = [];
     stored = keepStorage ? stored : {};
@@ -76,7 +87,10 @@ function load(keepStorage = false) {
     panel = { hidden: true, drawn: 0, dispatchEvent(event) { if (event.type === 'soprano:panel') this.drawn++; } };
     win = {
         location: { assign: (url) => assigned.push(url), pathname: '/home', href: 'http://soprano.test/home' },
-        scrollTo: () => scrolled++,
+        scrollTo: (options) => { scrolled++; win.scrolledTo = options; },
+        scrollY: 0,
+        innerHeight: 800,
+        requestAnimationFrame: (fn) => fn(),
         addEventListener: () => {},
         matchMedia: () => ({ get matches() { return isWide; }, addEventListener: () => {} }),
         localStorage: { getItem: (k) => stored[k] ?? null, setItem: (k, v) => { stored[k] = String(v); } },
@@ -86,7 +100,7 @@ function load(keepStorage = false) {
         activeElement: null,
         addEventListener: (name, handler) => (listeners[name] ??= []).push(handler),
         querySelectorAll: (selector) => (selector.includes('data-queue-toggle') ? toggles : links),
-        querySelector: (selector) => ({ '.ls-main': main, '.ls-search input[name="q"]': box })[selector] ?? null,
+        querySelector: (selector) => ({ '.ls-main': main, '.ls-search input[name="q"]': box, '[data-to-top]': toTop })[selector] ?? null,
         getElementById: (id) => ({ 'queue-panel': panel, 'app-error': appError })[id] ?? null,
         body: { addEventListener: (name, handler) => (bodyListeners[name] ??= []).push(handler) },
     };
@@ -354,5 +368,49 @@ describe('the top bar\'s search box', () => {
         doc.activeElement = null;
         shell.syncSearch();
         assert.equal(box.value, 'firs', 'the same address is not drawn again');
+    });
+});
+
+describe('shell.js back to top', () => {
+    beforeEach(() => load());
+
+    function scroll(target) {
+        (listeners.scroll ?? []).forEach((handler) => handler({ target }));
+    }
+
+    it('shows once the panel has scrolled past a screen, and hides back near the top', () => {
+        main.scrollTop = 400;
+        scroll(main);
+        assert.equal(toTop.shown, false);
+
+        main.scrollTop = 1200;
+        scroll(main);
+        assert.equal(toTop.shown, true);
+
+        main.scrollTop = 100;
+        scroll(main);
+        assert.equal(toTop.shown, false);
+    });
+
+    it('shows when the window scrolls, as a phone does', () => {
+        win.scrollY = 1600;
+        scroll(doc);
+        assert.equal(toTop.shown, true);
+    });
+
+    it('takes the panel and the window to the top, and the keyboard to the page', () => {
+        (listeners.click ?? []).forEach((handler) => handler({ target: toTop, preventDefault() {}, stopPropagation() {} }));
+
+        assert.equal(main.scrolledTo.top, 0);
+        assert.equal(win.scrolledTo.top, 0);
+        assert.equal(main.attributes.tabindex, '-1');
+        assert.equal(main.focused, 1);
+    });
+
+    it('leaves other clicks alone', () => {
+        (listeners.click ?? []).forEach((handler) => handler({ target: { closest: () => null } }));
+
+        assert.equal(main.scrolledTo, undefined);
+        assert.equal(main.focused, 0);
     });
 });

@@ -90,6 +90,63 @@
         }
     }, true);
 
+    /* Back to the top of a long page (views/layouts/app.php), shown once the
+       page has scrolled past a screen of itself. Whichever scrolls, the
+       window on a phone or the panel past one, goes back. Each swap brings a
+       new button, hidden, as a new page starts at its top. */
+    function scrolledBy() {
+        const main = document.querySelector('.ls-main');
+
+        return Math.max(window.scrollY || 0, main ? main.scrollTop : 0);
+    }
+
+    function placeToTop() {
+        const button = document.querySelector('[data-to-top]');
+
+        if (button) {
+            button.classList.toggle('is-shown', scrolledBy() > (window.innerHeight || 0));
+        }
+    }
+
+    /* Once a frame at most: scroll fires far more often than that. */
+    let toTopQueued = false;
+    const nextFrame = window.requestAnimationFrame
+        ? window.requestAnimationFrame.bind(window)
+        : function (fn) { setTimeout(fn, 16); };
+
+    document.addEventListener('scroll', function () {
+        if (!toTopQueued) {
+            toTopQueued = true;
+            nextFrame(function () {
+                toTopQueued = false;
+                placeToTop();
+            });
+        }
+    }, true);
+
+    document.addEventListener('click', function (event) {
+        const button = event.target.closest ? event.target.closest('[data-to-top]') : null;
+
+        if (!button) {
+            return;
+        }
+
+        const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const behavior = still ? 'auto' : 'smooth';
+        const main = document.querySelector('.ls-main');
+
+        main?.scrollTo({ top: 0, behavior });
+        window.scrollTo({ top: 0, behavior });
+
+        /* The button hides as the page reaches its top, and focus would fall
+           to the body: it goes to the page instead, so the keyboard carries
+           on from its start. */
+        if (main) {
+            main.setAttribute('tabindex', '-1');
+            main.focus({ preventScroll: true });
+        }
+    });
+
     /* The page's own link in the sidebar and the tab bar. The navigation is
        drawn with each page, but a template does not know its address, so it
        is marked here, on load and whenever the address changes. A tab stands
@@ -249,5 +306,5 @@
         setTimeout(placePanel, 0);
     }
 
-    window.SopranoShell = { intoView, leaveFor, markCurrent, placePanel, syncSearch };
+    window.SopranoShell = { intoView, leaveFor, markCurrent, placePanel, placeToTop, syncSearch };
 })();

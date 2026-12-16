@@ -261,10 +261,57 @@ body:has(.ls) {
     background: var(--player-panel);
 }
 
+/* Focused only by Back to top, as where the keyboard carries on from: the
+   whole panel outlined would say nothing. */
+.ls-main:focus { outline: none; }
+
 /* The panel's padding is the room at its top: what comes first, past a
    heading kept for screen readers alone, adds none of its own. */
 .ls-main > :first-child,
 .ls-main > .visually-hidden:first-child + * { margin-top: 0; }
+
+/* Back to the top (views/layouts/app.php): a strip of no height at the
+   panel's foot, sticky there, with the button rising out of it. Its room
+   never pushes the page; shell.js shows it with .is-shown. */
+.ls-to-top {
+    position: sticky;
+    bottom: var(--s-3);
+    z-index: 2;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-end;
+    height: 0;
+    pointer-events: none;
+}
+
+.ls-to-top-btn {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--player-line);
+    border-radius: 50%;
+    background: var(--player-raised);
+    color: var(--player-ink-strong);
+    font-size: 1.2rem;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 150ms ease-out, visibility 150ms;
+}
+
+.ls-to-top-btn.is-shown {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.ls-to-top-btn:hover { color: var(--player-accent); }
+.ls-to-top-btn:focus-visible { outline: 2px solid var(--player-accent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .ls-to-top-btn { transition: none; }
+}
 
 /* Search's genre tiles, coloured as Echo's were. The page gives each tile
    one of twelve hues from its name; the theme says how strong. */
@@ -678,6 +725,9 @@ body:has(.ls) {
 
     .ls-side { display: none; }
     .ls-main { padding: var(--s-3); }
+
+    /* The window scrolls here: clear of the tabs, and the bar when it shows. */
+    .ls-to-top { bottom: calc(var(--ls-bar-height) + var(--s-3)); }
 
     /* Tabs at the very foot, the bar just over them. */
     .ls-tabs {

@@ -106,6 +106,13 @@
 </header>
 <main class="ls-main">
     <?= $this->section('content') ?>
+    <?php /* Back to the top of a long page. Last in the panel and sticky to
+       its foot, so it stays in sight over the page as it scrolls: in the
+       panel past a phone, over the tabs and the bar on one (player.css).
+       shell.js shows it once the page has scrolled a screen. */ ?>
+    <div class="ls-to-top">
+        <button class="ls-to-top-btn" type="button" data-to-top title="Back to top"><i class="bi bi-arrow-up" aria-hidden="true"></i><span class="visually-hidden">Back to top</span></button>
+    </div>
 </main>
 <?php /* A phone's navigation: the sidebar does not fit. */ ?>
 <nav class="ls-tabs-nav" aria-label="Sections">
