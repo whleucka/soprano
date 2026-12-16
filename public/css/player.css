@@ -663,7 +663,11 @@ body:has(.ls) {
 /* A phone ------------------------------------------------------------------ */
 
 @media (max-width: 767.98px) {
-    :root { --ls-bar-height: 8.5rem; }
+    :root { --ls-tabs-height: 3.25rem; --ls-bar-height: 8.5rem; }
+
+    /* With nothing playing the tabs are still fixed at the foot: the page
+       keeps their room, or its last row sits under them. */
+    .ls:has(> #player[hidden]) { --ls-bar-height: var(--ls-tabs-height); }
 
     .ls { grid-template-columns: minmax(0, 1fr); padding-top: var(--player-gap); }
 
@@ -682,7 +686,7 @@ body:has(.ls) {
         z-index: 1031;
         display: flex;
         justify-content: space-around;
-        height: 3.25rem;
+        height: var(--ls-tabs-height);
         margin: 0;
         padding: 0;
         list-style: none;
@@ -707,7 +711,7 @@ body:has(.ls) {
 
     /* The bar: the progress line on top, then what plays and its controls. */
     .ls-bar {
-        bottom: 3.25rem;
+        bottom: var(--ls-tabs-height);
         height: auto;
         grid-template-columns: minmax(0, 1fr) auto;
         grid-template-areas: "seek seek" "now controls";
