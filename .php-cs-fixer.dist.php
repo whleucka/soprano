@@ -19,6 +19,10 @@ $finder = PhpCsFixer\Finder::create()
 
 return (new PhpCsFixer\Config())
     ->setRiskyAllowed(false)
+    // The image runs PHP 8.6 (docker/php/Dockerfile), ahead of the newest
+    // syntax the fixer knows. These rules are layout and imports, which 8.6
+    // does not change; without this the check refuses to run at all.
+    ->setUnsupportedPhpVersionAllowed(true)
     ->setRules([
         '@PSR12' => true,
 

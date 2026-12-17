@@ -195,6 +195,29 @@ code, kbd, samp, pre {
     --bs-btn-active-border-color: var(--danger);
 }
 
+/* Delete, and the like: solid only where the page means it. */
+.btn-danger {
+    --bs-btn-color: var(--on-danger);
+    --bs-btn-bg: var(--danger);
+    --bs-btn-border-color: var(--danger);
+    --bs-btn-hover-color: var(--on-danger);
+    --bs-btn-hover-bg: var(--danger-ink);
+    --bs-btn-hover-border-color: var(--danger-ink);
+    --bs-btn-active-color: var(--on-danger);
+    --bs-btn-active-bg: var(--danger-ink);
+    --bs-btn-active-border-color: var(--danger-ink);
+    --bs-btn-disabled-color: var(--on-danger);
+    --bs-btn-disabled-bg: var(--danger);
+    --bs-btn-disabled-border-color: var(--danger);
+}
+
+.btn-link {
+    --bs-btn-color: var(--accent);
+    --bs-btn-hover-color: var(--accent-hover);
+    --bs-btn-active-color: var(--accent-hover);
+    --bs-btn-disabled-color: var(--muted);
+}
+
 /* After the variants: Bootstrap's own .btn-sm follows .btn, and so must this. */
 .btn-sm {
     --bs-btn-padding-y: 0.25rem;
@@ -269,6 +292,38 @@ code, kbd, samp, pre {
 .form-select:disabled {
     background-color: var(--sunk);
     color: var(--muted);
+}
+
+/* Checkboxes, radios and switches. Bootstrap paints them white with its own
+   blue, and draws the check and the switch's knob as SVGs with the colour
+   written in, which a theme cannot reach. The knob is a gradient here, from
+   the theme's own colours. The tick keeps Bootstrap's white image: the one
+   checkbox is on the sign-in page, which is always the fallback palette and
+   its dark accent. A checkbox under a light accent needs its tick drawn too. */
+.form-check-input {
+    background-color: var(--surface);
+    border-color: var(--line-strong);
+}
+
+.form-check-input:checked {
+    background-color: var(--accent);
+    border-color: var(--accent);
+}
+
+.form-check-input:focus {
+    border-color: var(--accent);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.form-switch .form-check-input,
+.form-switch .form-check-input:focus {
+    background-image: radial-gradient(circle closest-side, var(--muted) 0 78%, transparent 84%);
+    background-size: 1em 1em;
+}
+
+.form-switch .form-check-input:checked {
+    background-image: radial-gradient(circle closest-side, var(--on-accent) 0 78%, transparent 84%);
 }
 
 /* Bootstrap's validation glyph is one of its loudest tells, and the message
@@ -348,6 +403,23 @@ code, kbd, samp, pre {
     border-left-color: var(--accent);
 }
 
+/* Something to see to, such as an address not yet verified: the theme's
+   caution, washed into the ground as the accent is above. */
+.alert-warning {
+    --bs-alert-color: var(--ink);
+    --bs-alert-bg: color-mix(in srgb, var(--warn) 12%, var(--surface));
+    --bs-alert-border-color: color-mix(in srgb, var(--warn) 35%, transparent);
+    border-left-color: var(--warn);
+}
+
+/* A plain note, such as a podcast the directory could not reach. */
+.alert-secondary {
+    --bs-alert-color: var(--ink);
+    --bs-alert-bg: var(--sunk);
+    --bs-alert-border-color: var(--line);
+    border-left-color: var(--line-strong);
+}
+
 /* Bootstrap 5.2 writes each alert's link colour as a literal
    rather than reading --bs-alert-link-color, so it is set on the link. */
 .alert-primary .alert-link { color: var(--accent); }
@@ -372,6 +444,15 @@ code, kbd, samp, pre {
     --bs-dropdown-link-active-bg: var(--accent);
     --bs-dropdown-link-disabled-color: var(--muted);
     --bs-dropdown-header-color: var(--muted);
+}
+
+/* Badges ------------------------------------------------------------------- */
+
+/* Bootstrap 5.2 writes this one's text white whatever the background, which
+   is unreadable on a light accent. */
+.text-bg-primary {
+    color: var(--on-accent) !important;
+    background-color: var(--accent) !important;
 }
 
 /* Cards -------------------------------------------------------------------- */

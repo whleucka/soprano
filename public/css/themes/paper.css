@@ -11,6 +11,9 @@
  *              so a colour that has one must keep the two in step.
  *   --chevron  A url(), because the select arrow is an SVG data URI and a
  *              custom property cannot reach inside one. Swap the whole image.
+ *   --tile-*   Search's genre tiles: a hue band, a saturation and two
+ *              lightnesses rather than colours, because the page draws twelve
+ *              hues from them. --on-tile is the name's colour on a tile.
  *
  * A second theme is this file with different values, wrapped in
  * [data-theme="its-name"]. The first selector below is the fallback for a
@@ -65,4 +68,14 @@
     --scrim: rgba(17, 16, 14, 0.38);
     --mark: #f6eecd;
     --chevron: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%236c6659' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+
+    /* Search's genre tiles: each tile's hue (0-330) is turned into
+       from + hue x spread, at this saturation, from this lightness to that.
+       Clear, mid-strength hues: the page is quiet enough to carry them. */
+    --tile-hue-from: 0;
+    --tile-hue-spread: 1;
+    --tile-sat: 48%;
+    --tile-light: 46%;
+    --tile-dark: 33%;
+    --on-tile: #ffffff;
 }

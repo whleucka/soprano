@@ -47,5 +47,15 @@
     --scrim: rgba(0, 0, 0, 0.62);
     --chevron: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23a09a80' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
 
+    /* Search's genre tiles: each tile's hue (0-330) is turned into
+       from + hue x spread, at this saturation, from this lightness to that.
+       The woodblock's faded inks. */
+    --tile-hue-from: 0;
+    --tile-hue-spread: 1;
+    --tile-sat: 28%;
+    --tile-light: 40%;
+    --tile-dark: 28%;
+    --on-tile: #f2ecd0;
+
     color-scheme: dark;
 }

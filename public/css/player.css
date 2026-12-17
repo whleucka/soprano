@@ -16,7 +16,12 @@
     --tile-hue: 0;
 }
 
-body:has(.ls) {
+/* The ground is painted on the shell, where the player theme's tokens are
+   defined (data-player-theme on #shell). On body they were undefined, the
+   declaration fell away, and every theme showed the browser's own canvas:
+   white under a light palette, near-black under a dark one. The window around
+   the shell, seen past an overscroll, takes the same colour from base.css. */
+.ls {
     background: var(--player-ground);
     color: var(--player-ink);
 }
@@ -314,7 +319,8 @@ body:has(.ls) {
 }
 
 /* Search's genre tiles, coloured as Echo's were. The page gives each tile
-   one of twelve hues from its name; the theme says how strong. */
+   one of twelve hues from its name; the theme says how strong, and may
+   narrow the twelve to a band (from + hue x spread). */
 .ls .browse-tile {
     min-height: 5.5rem;
     display: flex;
@@ -322,8 +328,10 @@ body:has(.ls) {
     justify-content: space-between;
     border: 0;
     background: linear-gradient(135deg,
-        hsl(var(--tile-hue, 0) var(--player-tile-sat) var(--player-tile-light)),
-        hsl(calc(var(--tile-hue, 0) + 15) var(--player-tile-sat) var(--player-tile-dark)));
+        hsl(calc(var(--player-tile-hue-from) + var(--tile-hue, 0) * var(--player-tile-hue-spread))
+            var(--player-tile-sat) var(--player-tile-light)),
+        hsl(calc(var(--player-tile-hue-from) + (var(--tile-hue, 0) + 15) * var(--player-tile-hue-spread))
+            var(--player-tile-sat) var(--player-tile-dark)));
     color: var(--player-on-tile);
 }
 
@@ -710,7 +718,10 @@ body:has(.ls) {
 /* A phone ------------------------------------------------------------------ */
 
 @media (max-width: 767.98px) {
-    :root { --ls-tabs-height: 3.25rem; --ls-bar-height: 8.5rem; }
+    :root {
+        --ls-tabs-height: 3.25rem;
+        --ls-bar-height: 8.5rem;
+    }
 
     /* With nothing playing the tabs are still fixed at the foot: the page
        keeps their room, or its last row sits under them. */
@@ -801,7 +812,7 @@ body:has(.ls) {
         padding: var(--s-2) var(--s-4) var(--s-5);
         overflow-y: auto;
         border-top: 0;
-        background: linear-gradient(180deg, var(--player-raised), var(--player-ground) 55%);
+        background: linear-gradient(180deg, var(--player-panel), var(--player-ground) 55%);
     }
 
     .ls-bar.is-open .ls-bar-close {

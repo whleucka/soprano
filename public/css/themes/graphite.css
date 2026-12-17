@@ -56,6 +56,16 @@
     --scrim: rgba(0, 0, 0, 0.62);
     --chevron: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%239a9384' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
 
+    /* Search's genre tiles: each tile's hue (0-330) is turned into
+       from + hue x spread, at this saturation, from this lightness to that.
+       Muted, so the tiles sit in the graphite rather than on it. */
+    --tile-hue-from: 0;
+    --tile-hue-spread: 1;
+    --tile-sat: 30%;
+    --tile-light: 36%;
+    --tile-dark: 25%;
+    --on-tile: #f7f4ed;
+
     /* Browser furniture (form controls, scrollbars) has to be told too, or a
        native select renders light inside a dark page. */
     color-scheme: dark;

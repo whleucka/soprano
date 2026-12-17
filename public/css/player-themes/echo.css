@@ -12,7 +12,9 @@
  * loads. */
 
 [data-player-theme="echo"] {
-    --player-ground: var(--sunk);
+    /* --paper, the palette's own recessed ground: --sunk sits too near
+       --surface in the light palettes for the panels to show against it. */
+    --player-ground: var(--paper);
     --player-panel: var(--surface);
     --player-raised: var(--paper);
     --player-line: var(--line);
@@ -38,11 +40,14 @@
     --player-track: var(--line-strong);
 
     /* Search's genre tiles: a gradient in each tile's own hue (player.css
-       names the twelve), at this saturation and from this lightness to that. */
-    --player-tile-sat: 62%;
-    --player-tile-light: 46%;
-    --player-tile-dark: 32%;
-    --player-on-tile: #ffffff;
+       names the twelve). How strong, and over which hues, is the palette's:
+       a vivid rainbow suits Paper and would break Phosphor's one amber. */
+    --player-tile-hue-from: var(--tile-hue-from);
+    --player-tile-hue-spread: var(--tile-hue-spread);
+    --player-tile-sat: var(--tile-sat);
+    --player-tile-light: var(--tile-light);
+    --player-tile-dark: var(--tile-dark);
+    --player-on-tile: var(--on-tile);
 
     /* The loading bar: Echo's rainbow, whatever the palette. */
     --player-loading-1: #b30404;
