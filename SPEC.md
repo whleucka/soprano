@@ -331,6 +331,6 @@ Add to this table as gaps appear; link the hydra PR when one exists.
 - [x] P3 Enrichment
 - [x] P4 Streaming + player API
 - [x] P5 Controllers
-- [ ] P6 Frontend
-- [ ] P7 Admin
-- [ ] P8 Data import & cutover (importer done; staging next)
+- [x] P6 Frontend
+- [x] P7 Admin
+- [x] P8 Data import & cutover (switched over December 2026)

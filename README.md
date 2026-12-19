@@ -1,91 +1,100 @@
-# Hydra App
+# Soprano
 
-The skeleton every [Hydra PHP framework](https://hydra.williamhleucka.com) project starts from.
-Documentation: [hydra.williamhleucka.com/docs](https://hydra.williamhleucka.com/docs/).
+Self-hosted music server with a web player. Music, radio, and podcasts.
+Built on the [Hydra PHP framework](https://hydra.williamhleucka.com).
 
-## Status
+## Features
 
-> **Experimental.** This is a personal project, built in the open for my own use.
+- Stream your own library, with Opus transcoding for lossless files
+- Search across music, playlists, stations and podcasts
+- Play queue with shuffle, repeat, crossfade and replay gain
+- Playlists: liked tracks, public playlists, and collaborative ones by invite link
+- Mood and activity stations, artist radio and nightly mixes, dealt from audio
+  analysis (Essentia) and your listening history
+- Curated internet radio
+- Podcasts with saved progress (needs a ListenNotes API key)
+- Synced lyrics via LRCLIB
+- Artist images via MusicBrainz and Wikidata
+- Profiles, following other listeners, and a year in review (Wrapped)
+- Remember me, and two-factor sign-in
+- Admin dashboard: users, activity, logs, jobs and scheduled tasks
 
-- Breaking changes are expected, between any two versions and without notice.
-- Anyone curious enough to use it is doing so at their own risk.
+## Stack
+
+- PHP on Hydra, with plain PHP templates and htmx
+- MariaDB, Redis, nginx and Docker Compose
 
 ## Requirements
 
-- **PHP 8.4+** and **Composer**
-- **Docker** + Compose (for the full stack: PHP-FPM, nginx, MariaDB, Redis)
+- Docker and Docker Compose
+- A music library on disk
 
-`composer.json` pins `config.platform.php` to the oldest version above, so the
-committed lock installs on every version the skeleton claims rather than only on
-the one it happened to be generated with.
-
-## Setup
+## Quick start
 
 ```bash
-cp .env.example .env             # runs as-is; set APP_DEBUG=true for local dev
-composer install                 # resolves the framework packages
-php bin/console key:generate     # writes a fresh APP_KEY into .env
+git clone https://github.com/whleucka/soprano.git
+cd soprano
+cp .env.example .env
 ```
 
-The defaults are the safe ones, not the convenient ones: `APP_DEBUG=false`, and
-the Docker base stack builds with `prod.ini`. `./bin/dev` layers the development
-overrides on top, so debugging is something you ask for rather than something
-you remember to turn off.
-
-## Run
-
-**With Docker (full stack):**
+In `.env`, set `MUSIC_DIR` to your library, and `DB_USERNAME`, `DB_PASSWORD`
+and `DB_ROOT_PASSWORD`. The library is mounted read-only. Then:
 
 ```bash
-./bin/dev up -d --build          # PHP-FPM + nginx + MariaDB + Redis
+./bin/dev up -d --build
+./bin/exec composer install
+./hydra key:generate
+./hydra migrate:run
+./hydra make:user --role=admin
+./hydra soprano:sync
+./bin/dev restart
 ```
 
-Open **http://localhost:8080** (the port is `APP_PORT` in `.env`).
+Open `http://localhost:8084` (the port is `APP_PORT` in `.env`) and sign in.
+There is no sign-up page: accounts are made with `./hydra make:user` or in the
+admin.
 
-`./bin/dev` also opens `storage/logs`, `storage/uploads` and `storage/public` to
-every user (mode 1777): PHP-FPM writes the log and uploaded files as www-data,
-and the scheduler writes the log as root. It also links `public/storage` to the
-public disk so nginx can serve it.
+The scheduler keeps the library in step with the disk, and fills in audio
+features, lyrics and images in the background.
 
-**In production:** `./bin/prod` runs the same stack behind Caddy on the host.
-The whole path, from an empty server to https and shipping a change, is
-https://hydra.williamhleucka.com/docs/deploy.html.
+## Production
 
-**Without Docker (public site only):**
+`./bin/prod` runs the stack with nginx published on `127.0.0.1:APP_PORT`, for a
+reverse proxy on the host to serve over https. In `.env`, set at least:
+
+```ini
+APP_URL=https://music.example.com
+FORCE_HTTPS=true
+SESSION_SECURE=true
+REDIS_PASSWORD=a-long-random-password
+```
+
+The [Hydra deploy guide](https://hydra.williamhleucka.com/docs/deploy.html)
+covers the path from an empty server to shipping a change.
+
+## Console
+
+`./hydra` runs the console inside the php container, and lists every command
+when given none.
 
 ```bash
-composer start                   # php -S localhost:8000 -t public/
+./hydra soprano:sync           # read the library: tracks, artists, albums, covers
+./hydra soprano:lyrics         # backfill lyrics from LRCLIB
+./hydra soprano:artist-images  # backfill artist images
+./hydra soprano:features       # backfill audio features with Essentia
+./hydra soprano:transcode      # warm the Opus cache
 ```
 
-Open **http://localhost:8000**.
-
-## The console
+## Development
 
 ```bash
-./hydra                          # the command list
-./hydra admin:check
-./hydra make:source invoice --writable
+composer qa                        # static analysis, style, tests
+node --test "tests/js/**/*.test.mjs"   # the browser scripts
 ```
 
-`./hydra` is `./bin/exec bin/console` — the console inside the php container,
-which is where the database and Redis are reachable. `php bin/console` works
-directly too, on a machine with the extensions installed.
+`AGENTS.md` says where things go. `SPEC.md` is the record of the rebuild on
+Hydra.
 
-## Checks
+## License
 
-```bash
-composer qa                      # static analysis, style, tests
-```
-
-The three also run on their own as `composer stan`, `composer lint` and
-`composer test`; `composer lint:fix` applies the style fixes instead of
-reporting them. CI runs the same tools on PHP 8.4, 8.5 and 8.6, and once more
-against the framework's `main` branch, so a change upstream that breaks the
-skeleton fails before it is released rather than after.
-
----
-
-Everything else (commands, architecture, configuration, migrations, tests)
-lives in the wiki: https://hydra.williamhleucka.com/docs/. `AGENTS.md` is the
-short form for coding agents: the commands, where things go, and one way to
-do each thing.
+MIT
