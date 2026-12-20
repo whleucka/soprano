@@ -1,5 +1,7 @@
 # Soprano
 
+<img width="1400" height="788" alt="image" src="https://github.com/user-attachments/assets/269a3423-852d-4d31-add6-43b25c64f83c" />
+
 Self-hosted music server with a web player. Music, radio, and podcasts.
 Built on the [Hydra PHP framework](https://hydra.williamhleucka.com).
 
