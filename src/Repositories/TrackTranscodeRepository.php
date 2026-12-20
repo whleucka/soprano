@@ -53,7 +53,7 @@ final class TrackTranscodeRepository
     }
 
     /**
-     * No portable upsert (SPEC §7): a second record for the same track, from
+     * No portable upsert: a second record for the same track, from
      * two encodes at once, updates the first.
      */
     public function record(int $trackId, bool $needed, int $mtime, ?float $gain, ?int $bytes): void

@@ -71,7 +71,7 @@ final class ConventionsTest extends TestCase
             }
         }
 
-        $this->assertSame([], $tagged, 'A phase is SPEC.md\'s, not the code\'s: say what the code does now, without which phase made it.');
+        $this->assertSame([], $tagged, 'Say what the code does now, not which build phase made it.');
     }
 
     /**

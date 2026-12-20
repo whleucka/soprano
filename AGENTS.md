@@ -1,10 +1,9 @@
 # AGENTS.md
 
-**This app is Soprano being rebuilt on Hydra.** The plan, its phases and the
-framework gaps are in `SPEC.md`: read it first. The old Echo app at
-~/projects/soprano is the live tree that production serves from: read it for
-reference, never edit it from here. A framework change is made in the hydra
-checkout beside this one, not worked around in `vendor/`.
+**Soprano is a self-hosted music server built on Hydra.** `main` is what
+production runs. A framework change is made in the hydra checkout beside this
+one, not worked around in `vendor/`. `specs/` holds the design notes, written
+as each part was built: they explain decisions and are not kept up to date.
 
 How to work in a Hydra application, for coding agents and the people working
 beside them. The wiki is the long form: https://hydra.williamhleucka.com/docs/.
@@ -110,9 +109,11 @@ Soprano's own:
   as a play, is a constant on the repository that owns the table
   (`TrackPlayRepository::COUNTS`). `tests/Unit/ConventionsTest.php` holds
   the line.
-- **Comments** say why the code is the way it is now. A phase belongs to
-  `SPEC.md`, and Echo is named only where it is still a constraint (its
-  hashes, its URLs).
+- **Comments** say why the code is the way it is now, not which build phase
+  made it. Echo, the framework Soprano used before Hydra, is named only where
+  it is still a constraint (its hashes, its URLs).
+- **Tests run on SQLite**, production on MariaDB. SQL only MariaDB has is not
+  exercised by the suite: keep it portable where that costs nothing.
 - **Who is listening** comes from `src/Auth/CurrentUser.php` (`id()`, an
   int), not the guard cast in each controller. A method that acts for
   someone takes the user first: `toggleLike($userId, $hash)`.
@@ -134,6 +135,18 @@ Soprano's own:
 - **URLs**: a library thing is singular (`/album/{hash}`, `/artist/…`,
   `/track/…`), a collection plural (`/playlists/{hash}`, `/podcasts/{hash}`).
   Echo's links are out there, so this stays as it is.
+
+## The framework
+
+`composer.json` installs released `hydrakit/*` packages, which is what CI and
+production use. To build or fix a framework block, install from the checkout
+beside this one with `COMPOSER=composer.dev.json composer install`; Docker also
+needs the `../hydra` mount in `docker-compose.local.yml.example`. Go back to
+released mode before committing a lock.
+
+The repository started from the Hydra app skeleton, the `upstream` remote
+(fetch only). Take its released tags, never its `main`: `git fetch upstream
+--tags`, merge the tag, `composer update 'hydrakit/*'`, `composer qa`.
 
 ## Boundaries
 

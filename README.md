@@ -92,8 +92,7 @@ composer qa                        # static analysis, style, tests
 node --test "tests/js/**/*.test.mjs"   # the browser scripts
 ```
 
-`AGENTS.md` says where things go. `SPEC.md` is the record of the rebuild on
-Hydra.
+`AGENTS.md` says where things go, and `specs/` holds the design notes.
 
 ## License
 

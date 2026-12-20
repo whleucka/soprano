@@ -11,7 +11,7 @@ use Hydra\Session\Contracts\SessionInterface;
 /**
  * Where a guest was going when they were sent to sign in, so signing in
  * takes them there rather than home: an invite link opened before signing
- * in is the case. Hydra's AuthenticateMiddleware does not keep it (SPEC §7),
+ * in is the case. Hydra's AuthenticateMiddleware does not keep it,
  * so a page that wants it says so with remember().
  *
  * Only a path on this site is kept, and it is used once.
